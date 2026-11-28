@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка — СВОЯК</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        body { background: var(--c-bg); color: var(--c-text); min-height: 100vh; }
+
+        .admin-header {
+            padding: 20px 30px; background: var(--c-bg-alt);
+            border-bottom: 1px solid var(--c-border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .admin-header h1 { font-family: var(--font-heading); font-size: 24px; letter-spacing: 2px; }
+        .admin-header .back-link {
+            color: var(--c-green); font-size: 14px; font-weight: 600;
+            text-decoration: none; transition: color 0.3s;
+        }
+        .admin-header .back-link:hover { color: var(--c-green-light); }
+
+        .admin-layout {
+            display: grid; grid-template-columns: 240px 1fr;
+            min-height: calc(100vh - 70px);
+        }
+        @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } }
+
+        .admin-sidebar {
+            background: var(--c-bg-alt); border-right: 1px solid var(--c-border);
+            padding: 20px 0;
+        }
+        .admin-sidebar button {
+            display: block; width: 100%; padding: 14px 24px; text-align: left;
+            background: none; border: none; color: var(--c-text-dim);
+            font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+            letter-spacing: 1px; cursor: pointer; transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .admin-sidebar button:hover { color: var(--c-text); background: var(--c-surface); }
+        .admin-sidebar button.active {
+            color: var(--c-green); border-left-color: var(--c-green);
+            background: var(--c-surface);
+        }
+
+        .admin-content { padding: 30px; overflow-y: auto; }
+        .admin-section h2 {
+            font-family: var(--font-heading); font-size: 28px; margin-bottom: 24px;
+            letter-spacing: 2px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .admin-card {
+            background: var(--c-bg-alt); border: 1px solid var(--c-border);
+            border-radius: var(--radius-md); padding: 24px; margin-bottom: 20px;
+        }
+        .admin-card h3 {
+            font-family: var(--font-heading); font-size: 18px; margin-bottom: 16px;
+            color: var(--c-green); letter-spacing: 1px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 12px; font-weight: 600;
+            letter-spacing: 1px; text-transform: uppercase;
+            color: var(--c-text-dim); margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 12px 14px; background: var(--c-surface);
+            border: 1px solid var(--c-border); border-radius: var(--radius-sm);
+            color: var(--c-text); font-family: var(--font-body); font-size: 14px;
+            outline: none; transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--c-green); }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th, .admin-table td {
+            padding: 12px; text-align: left; border-bottom: 1px solid var(--c-border);
+            font-size: 14px;
+        }
+        .admin-table th {
+            font-family: var(--font-heading); font-size: 12px;
+            letter-spacing: 1px; text-transform: uppercase; color: var(--c-text-dim);
+        }
+        .admin-table input {
+            background: var(--c-surface); border: 1px solid var(--c-border);
+            border-radius: 6px; padding: 6px 10px; color: var(--c-text);
+            font-family: var(--font-body); font-size: 13px; width: 100%;
+        }
+        .admin-table input:focus { border-color: var(--c-green); outline: none; }
+
+        .btn-save {
+            padding: 12px 28px; background: var(--c-green); color: #fff;
+            border: none; border-radius: var(--radius-full);
+            font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+            letter-spacing: 1px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-save:hover { background: var(--c-green-light); transform: translateY(-2px); }
+
+        /* ===== ЗАКАЗЫ ===== */
+        .order-card { margin-bottom: 16px; }
+        .order-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--c-border);
+        }
+        .order-id {
+            font-family: var(--font-heading); font-size: 18px;
+            font-weight: 700; letter-spacing: 1px;
+        }
+        .order-date { font-size: 13px; color: var(--c-text-dim); margin-top: 4px; }
+        .order-status {
+            padding: 6px 14px; border-radius: var(--radius-full);
+            font-size: 12px; font-weight: 700; letter-spacing: 1px;
+        }
+        .status-pending { background: rgba(243,156,18,0.15); color: #f39c12; }
+        .status-accepted { background: rgba(45,138,78,0.15); color: var(--c-green); }
+        .status-rejected { background: rgba(231,76,60,0.15); color: var(--c-red); }
+
+        .order-customer {
+            background: var(--c-surface); padding: 14px;
+            border-radius: var(--radius-sm); margin-bottom: 16px;
+            font-size: 14px; line-height: 1.8;
+        }
+        .order-customer a { color: var(--c-green); }
+
+        .order-items { margin-bottom: 16px; }
+        .order-item-row {
+            display: grid; grid-template-columns: 1fr auto auto;
+            gap: 16px; padding: 8px 0;
+            border-bottom: 1px solid var(--c-border); font-size: 14px;
+        }
+        .order-item-row span:last-child { color: var(--c-green); font-weight: 600; }
+
+        .order-total {
+            display: flex; justify-content: space-between;
+            padding: 14px 0; border-top: 2px solid var(--c-border);
+            font-family: var(--font-heading); font-size: 20px; font-weight: 700;
+        }
+        .order-total span:last-child { color: var(--c-green); font-size: 24px; }
+
+        .order-actions { display: flex; gap: 12px; margin-top: 16px; }
+        .btn-accept, .btn-reject {
+            flex: 1; padding: 14px; border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-heading); font-size: 14px;
+            font-weight: 700; letter-spacing: 1px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .btn-accept { background: var(--c-green); color: #fff; }
+        .btn-accept:hover { background: var(--c-green-light); transform: translateY(-2px); }
+        .btn-reject { background: var(--c-red); color: #fff; }
+        .btn-reject:hover { background: #c0392b; transform: translateY(-2px); }
+
+        .filter-btn {
+            padding: 10px 20px; background: var(--c-bg-alt);
+            border: 1px solid var(--c-border); border-radius: var(--radius-full);
+            color: var(--c-text-dim); font-family: var(--font-heading);
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover { border-color: var(--c-green); color: var(--c-text); }
+        .filter-btn.active {
+            background: var(--c-green); border-color: var(--c-green); color: #fff;
+        }
+        .order-filters { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+
+        #admin-toast {
+            position: fixed; bottom: 30px; right: 30px;
+            padding: 16px 24px; background: var(--c-green); color: #fff;
+            border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+            z-index: 3000; box-shadow: var(--shadow-green);
+            animation: fadeInUp 0.4s;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>⚙️ АДМИНКА СВОЯК</h1>
+        <a href="index.html" class="back-link">← На сайт</a>
+    </div>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar" id="adminSidebar"></aside>
+        <main class="admin-content" id="adminContent"></main>
+    </div>
+
+    <script src="data/content.js"></script>
+    <script src="data/menu.js"></script>
+    <script src="data/tariffs.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
