@@ -4,142 +4,628 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админка — СВОЯК</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png">
-    <link rel="manifest" href="site.webmanifest">
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <style>
+        /* ===== ПАЛИТРА (та же что на сайте) ===== */
+        :root {
+            --c-bg: #EDE8DC;
+            --c-bg-alt: #F4F0E6;
+            --c-surface: #FFFFFF;
+            --c-border: #1A1A1A;
+            --c-border-soft: #C9C2B0;
+            --c-text: #1A1A1A;
+            --c-text-dim: #6B6558;
+            --c-green: #2D4A32;
+            --c-green-light: #3F6347;
+            --c-green-dark: #1B2E1F;
+            --c-gold: #8A7A4A;
+            --c-red: #8B2A1A;
+            --c-cream: #F4F0E6;
+
+            --font-display: 'Anton', sans-serif;
+            --font-sub: 'Oswald', sans-serif;
+            --font-serif: 'Playfair Display', serif;
+            --font-body: 'Montserrat', sans-serif;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-full: 999px;
+            --transition: 0.3s ease;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: #0a0a0a;
-            color: #f0f0f0;
+            background: var(--c-bg);
+            color: var(--c-text);
+            font-family: var(--font-body);
             min-height: 100vh;
         }
 
+        /* ===== ФОН (как на сайте) ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            background-color: var(--c-bg);
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='1' fill='%231A1A1A' opacity='0.07'/%3E%3C/svg%3E");
+            background-size: 220px 220px, 28px 28px;
+            background-repeat: repeat, repeat;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 50% at 12% 15%, rgba(45,74,50,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 45% at 88% 25%, rgba(138,122,74,0.09) 0%, transparent 60%);
+        }
+
+        /* ===== LOGIN ===== */
         .login-screen {
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
+            padding: 20px;
         }
         .login-box {
-            background: #111;
-            border: 1px solid #2a2a2a;
-            border-radius: 12px;
-            padding: 40px;
+            background: var(--c-bg-alt);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-lg);
+            padding: 48px 40px;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
+            box-shadow: 10px 10px 0 var(--c-border);
+            position: relative;
         }
-        .login-box h2 { font-size: 24px; margin-bottom: 24px; text-align: center; }
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid var(--c-border-soft);
+            border-radius: var(--radius-md);
+            pointer-events: none;
+        }
+        .login-box h2 {
+            font-family: var(--font-display);
+            font-size: 28px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .login-box .login-sub {
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: var(--c-text-dim);
+            text-align: center;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
         .login-box input {
-            width: 100%; padding: 14px; background: #161616;
-            border: 1px solid #2a2a2a; border-radius: 8px;
-            color: #f0f0f0; font-size: 16px; margin-bottom: 16px; outline: none;
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--c-bg);
+            border: 2px solid var(--c-border-soft);
+            border-radius: var(--radius-sm);
+            color: var(--c-text);
+            font-family: var(--font-body);
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color 0.3s;
         }
-        .login-box input:focus { border-color: #2d8a4e; }
+        .login-box input:focus { border-color: var(--c-green); }
         .login-box button {
-            width: 100%; padding: 14px; background: #2d8a4e;
-            color: #fff; border: none; border-radius: 8px;
-            font-size: 16px; font-weight: 600; cursor: pointer;
+            width: 100%;
+            padding: 14px;
+            background: var(--c-green);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sub);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 4px 4px 0 var(--c-border);
         }
-        .login-box button:hover { background: #3da85e; }
-        .login-error { color: #e74c3c; text-align: center; margin-top: 12px; font-size: 14px; display: none; }
+        .login-box button:hover {
+            background: var(--c-border);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--c-border);
+        }
+        .login-error {
+            color: var(--c-red);
+            text-align: center;
+            margin-top: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font-sub);
+            letter-spacing: 1px;
+            display: none;
+        }
 
-        .admin-panel { display: none; }
+        /* ===== ADMIN PANEL ===== */
+        .admin-panel { display: none; min-height: 100vh; }
+
         .admin-header {
-            padding: 20px 30px; background: #111;
-            border-bottom: 1px solid #2a2a2a;
-            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 40px;
+            background: var(--c-bg);
+            border-bottom: 2px solid var(--c-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        .admin-header h1 { font-size: 20px; }
+        .admin-header h1 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .admin-header h1 span { color: var(--c-green); }
+        .admin-header-right { display: flex; align-items: center; gap: 16px; }
+        .admin-link {
+            font-family: var(--font-sub);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--c-text);
+            text-decoration: none;
+            padding: 8px 16px;
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-full);
+            transition: all 0.3s;
+        }
+        .admin-link:hover { background: var(--c-border); color: var(--c-bg); }
         .logout-btn {
-            padding: 8px 16px; background: transparent;
-            border: 1px solid #2a2a2a; color: #888;
-            border-radius: 6px; cursor: pointer; font-size: 14px;
+            padding: 8px 16px;
+            background: var(--c-red);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-full);
+            font-family: var(--font-sub);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
         }
-        .logout-btn:hover { border-color: #e74c3c; color: #e74c3c; }
+        .logout-btn:hover { background: var(--c-border); transform: translateY(-2px); }
 
-        .admin-content { padding: 30px; max-width: 1200px; margin: 0 auto; }
+        /* ===== LAYOUT ===== */
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: calc(100vh - 66px);
+        }
+        @media (max-width: 768px) { .admin-layout { grid-template-columns: 1fr; } }
 
-        .filters { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+        .admin-sidebar {
+            background: var(--c-bg-alt);
+            border-right: 2px solid var(--c-border);
+            padding: 24px 0;
+        }
+        .admin-sidebar-title {
+            font-family: var(--font-sub);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--c-text-dim);
+            padding: 0 24px 12px;
+            border-bottom: 1px solid var(--c-border-soft);
+            margin-bottom: 12px;
+        }
+        .admin-sidebar button {
+            display: block;
+            width: calc(100% - 32px);
+            margin: 0 16px 8px;
+            padding: 14px 18px;
+            text-align: left;
+            background: var(--c-bg);
+            border: 2px solid var(--c-border-soft);
+            border-radius: var(--radius-sm);
+            color: var(--c-text);
+            font-family: var(--font-sub);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .admin-sidebar button:hover { border-color: var(--c-border); transform: translateX(4px); }
+        .admin-sidebar button.active {
+            background: var(--c-green);
+            border-color: var(--c-border);
+            color: var(--c-cream);
+            box-shadow: 3px 3px 0 var(--c-border);
+        }
+        .admin-sidebar button .badge {
+            float: right;
+            background: var(--c-red);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .admin-sidebar button.active .badge { background: var(--c-cream); color: var(--c-text); }
+
+        .admin-content { padding: 40px; max-width: 1200px; }
+        .admin-content h2 {
+            font-family: var(--font-display);
+            font-size: 36px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .admin-content .subtitle {
+            font-family: var(--font-serif);
+            font-style: italic;
+            color: var(--c-text-dim);
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        /* ===== КНОПКИ ===== */
+        .btn-clear-all {
+            padding: 12px 24px;
+            background: var(--c-red);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sub);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 3px 3px 0 var(--c-border);
+            transition: all 0.3s;
+        }
+        .btn-clear-all:hover {
+            background: var(--c-border);
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--c-border);
+        }
+
+        .btn-save {
+            padding: 12px 28px;
+            background: var(--c-green);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sub);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--c-border);
+            transition: all 0.3s;
+        }
+        .btn-save:hover {
+            background: var(--c-border);
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--c-border);
+        }
+
+        .btn-add {
+            padding: 10px 20px;
+            background: var(--c-green);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sub);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .btn-add:hover { background: var(--c-border); }
+
+        .btn-remove {
+            padding: 6px 12px;
+            background: var(--c-red);
+            color: var(--c-cream);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--font-sub);
+            transition: all 0.3s;
+        }
+        .btn-remove:hover { background: var(--c-border); }
+
+        .btn-accept, .btn-reject, .btn-delete {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sub);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 3px 3px 0 var(--c-border);
+        }
+        .btn-accept { background: var(--c-green); color: var(--c-cream); }
+        .btn-accept:hover { background: var(--c-border); transform: translate(-2px, -2px); }
+        .btn-reject { background: var(--c-red); color: var(--c-cream); }
+        .btn-reject:hover { background: var(--c-border); transform: translate(-2px, -2px); }
+        .btn-delete { background: #555; color: var(--c-cream); }
+        .btn-delete:hover { background: var(--c-border); transform: translate(-2px, -2px); }
+
+        /* ===== FILTERS ===== */
+        .filters { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
         .filter-btn {
-            padding: 10px 20px; background: #111;
-            border: 1px solid #2a2a2a; color: #888;
-            border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600;
+            padding: 10px 20px;
+            background: var(--c-bg-alt);
+            border: 2px solid var(--c-border-soft);
+            border-radius: var(--radius-full);
+            color: var(--c-text);
+            font-family: var(--font-sub);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
         }
-        .filter-btn:hover { border-color: #2d8a4e; color: #f0f0f0; }
-        .filter-btn.active { background: #2d8a4e; border-color: #2d8a4e; color: #fff; }
+        .filter-btn:hover { border-color: var(--c-border); transform: translateY(-2px); }
+        .filter-btn.active {
+            background: var(--c-border);
+            color: var(--c-cream);
+            border-color: var(--c-border);
+        }
 
+        /* ===== CARDS ===== */
         .order-card {
-            background: #111; border: 1px solid #2a2a2a;
-            border-radius: 12px; padding: 24px; margin-bottom: 16px;
+            background: var(--c-bg-alt);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+            position: relative;
         }
+        .order-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c-border); }
         .order-header {
-            display: flex; justify-content: space-between; align-items: flex-start;
-            margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed var(--c-border-soft);
         }
-        .order-id { font-size: 18px; font-weight: 700; }
-        .order-date { font-size: 13px; color: #888; margin-top: 4px; }
-        .order-status { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-        .status-pending { background: rgba(243,156,18,0.15); color: #f39c12; }
-        .status-accepted { background: rgba(45,138,78,0.15); color: #2d8a4e; }
-        .status-rejected { background: rgba(231,76,60,0.15); color: #e74c3c; }
+        .order-id { font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; }
+        .order-date { font-size: 12px; color: var(--c-text-dim); margin-top: 4px; font-family: var(--font-sub); letter-spacing: 1px; }
+        .order-status {
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-family: var(--font-sub);
+            border: 2px solid var(--c-border);
+        }
+        .status-pending { background: var(--c-gold); color: var(--c-text); }
+        .status-accepted, .status-confirmed { background: var(--c-green); color: var(--c-cream); }
+        .status-rejected { background: var(--c-red); color: var(--c-cream); }
 
         .order-customer {
-            background: #161616; padding: 14px; border-radius: 8px;
-            margin-bottom: 16px; font-size: 14px; line-height: 1.8;
+            background: var(--c-bg);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.8;
+            border: 1px solid var(--c-border-soft);
         }
-        .order-customer a { color: #2d8a4e; }
+        .order-customer strong { font-family: var(--font-sub); letter-spacing: 1px; }
+        .order-customer a { color: var(--c-green); font-weight: 600; }
 
         .order-items { margin-bottom: 16px; }
         .order-item-row {
-            display: grid; grid-template-columns: 1fr auto auto;
-            gap: 16px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px;
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 16px;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--c-border-soft);
+            font-size: 14px;
         }
-        .order-item-row span:last-child { color: #2d8a4e; font-weight: 600; }
+        .order-item-row:last-child { border-bottom: none; }
+        .order-item-row span:last-child { color: var(--c-green); font-weight: 700; font-family: var(--font-display); font-size: 15px; }
 
         .order-total {
-            display: flex; justify-content: space-between;
-            padding: 14px 0; border-top: 2px solid #2a2a2a;
-            font-size: 20px; font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-top: 2px solid var(--c-border);
+            font-family: var(--font-display);
+            font-size: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
-        .order-total span:last-child { color: #2d8a4e; font-size: 24px; }
+        .order-total span:last-child { color: var(--c-green); font-size: 24px; }
 
         .order-actions { display: flex; gap: 12px; margin-top: 16px; }
-        .btn-accept, .btn-reject {
-            flex: 1; padding: 14px; border: none; border-radius: 8px;
-            font-size: 14px; font-weight: 700; cursor: pointer;
+        @media (max-width: 768px) { .order-actions { flex-direction: column; } }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--c-text-dim);
+            background: var(--c-bg-alt);
+            border: 2px dashed var(--c-border-soft);
+            border-radius: var(--radius-md);
         }
-        .btn-accept { background: #2d8a4e; color: #fff; }
-        .btn-accept:hover { background: #3da85e; }
-        .btn-reject { background: #e74c3c; color: #fff; }
-        .btn-reject:hover { background: #c0392b; }
+        .empty-state div { font-size: 56px; margin-bottom: 16px; }
+        .empty-state p { font-family: var(--font-serif); font-style: italic; font-size: 16px; }
 
-        .empty-state { text-align: center; padding: 60px 20px; color: #888; }
-        .empty-state div { font-size: 48px; margin-bottom: 16px; }
+        /* ===== EDIT FORMS ===== */
+        .edit-form {
+            background: var(--c-bg-alt);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .edit-form::before {
+            content: '';
+            position: absolute;
+            top: 6px; left: 6px; right: 6px; bottom: 6px;
+            border: 1px solid var(--c-border-soft);
+            border-radius: var(--radius-sm);
+            pointer-events: none;
+        }
+        .edit-form h3 {
+            font-family: var(--font-display);
+            font-size: 22px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            color: var(--c-green);
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-family: var(--font-sub);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--c-text-dim);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--c-bg);
+            border: 2px solid var(--c-border-soft);
+            border-radius: var(--radius-sm);
+            color: var(--c-text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--c-green); }
+        .form-group textarea { min-height: 80px; resize: vertical; }
 
-        .toast {
-            position: fixed; bottom: 30px; right: 30px;
-            padding: 16px 24px; background: #2d8a4e; color: #fff;
-            border-radius: 8px; font-size: 14px; font-weight: 600;
-            z-index: 3000; transform: translateY(100px); opacity: 0;
+        .admin-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+        .admin-table th, .admin-table td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--c-border-soft);
+            font-size: 13px;
+        }
+        .admin-table th {
+            font-family: var(--font-sub);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--c-text-dim);
+        }
+        .admin-table input {
+            background: var(--c-bg);
+            border: 1px solid var(--c-border-soft);
+            border-radius: 4px;
+            padding: 6px 8px;
+            color: var(--c-text);
+            font-size: 13px;
+            width: 100%;
+        }
+        .admin-table input:focus { border-color: var(--c-green); outline: none; }
+
+        /* ===== GALLERY PHOTO CARD ===== */
+        .photo-card {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: var(--c-bg-alt);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .photo-card img {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--c-border);
+        }
+        .photo-card .photo-info { flex: 1; }
+        .photo-card .photo-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .photo-card .photo-url { font-size: 12px; color: var(--c-text-dim); word-break: break-all; }
+
+        /* ===== TOAST ===== */
+        #toast {
+            position: fixed;
+            bottom: 30px; left: 30px;
+            padding: 14px 22px;
+            background: var(--c-border);
+            color: var(--c-bg);
+            border: 2px solid var(--c-border);
+            border-radius: var(--radius-full);
+            font-family: var(--font-sub);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            z-index: 3000;
+            transform: translateY(100px);
+            opacity: 0;
             transition: all 0.4s;
+            box-shadow: 4px 4px 0 var(--c-green);
         }
-        .toast.show { transform: translateY(0); opacity: 1; }
+        #toast.show { transform: translateY(0); opacity: 1; }
     </style>
 </head>
 <body>
     <!-- Login Screen -->
     <div class="login-screen" id="loginScreen">
         <div class="login-box">
-            <h2>🔐 Вход в админку</h2>
+            <h2>🔐 Вход</h2>
+            <div class="login-sub">Админ-панель СВОЯК</div>
             <input type="password" id="passwordInput" placeholder="Введите пароль" autofocus>
             <button onclick="checkPassword()">Войти</button>
             <div class="login-error" id="loginError">Неверный пароль</div>
@@ -149,26 +635,23 @@
     <!-- Admin Panel -->
     <div class="admin-panel" id="adminPanel">
         <div class="admin-header">
-            <h1>📦 Заказы — СВОЯК</h1>
-            <button class="logout-btn" onclick="logout()">Выйти</button>
+            <h1>СВОЯК <span>•</span> АДМИН</h1>
+            <div class="admin-header-right">
+                <a href="index.html" class="admin-link">← На сайт</a>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
         </div>
 
-        <div class="admin-content">
-            <div class="filters">
-                <button class="filter-btn active" data-status="all" onclick="filterOrders('all')">Все</button>
-                <button class="filter-btn" data-status="pending" onclick="filterOrders('pending')">⏳ Ожидают</button>
-                <button class="filter-btn" data-status="accepted" onclick="filterOrders('accepted')">✅ Принятые</button>
-                <button class="filter-btn" data-status="rejected" onclick="filterOrders('rejected')">❌ Отклонённые</button>
-            </div>
-
-            <div id="ordersList"></div>
+        <div class="admin-layout">
+            <aside class="admin-sidebar" id="adminSidebar"></aside>
+            <main class="admin-content" id="adminContent"></main>
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <div id="toast"></div>
 
     <script>
-        // ===== FIREBASE КОНФИГ =====
+        // ===== FIREBASE =====
         const firebaseConfig = {
             apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
             authDomain: "svoyak-club.firebaseapp.com",
@@ -179,17 +662,18 @@
             appId: "1:812947631555:web:2d630f71a43b1170992176"
         };
 
-        // Инициализация Firebase
         if (!firebase.apps || firebase.apps.length === 0) {
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.database();
 
         const PASSWORD = 'Pa55worD';
+        let currentSection = 'orders';
         let currentFilter = 'all';
         let allOrders = {};
+        let allBookings = {};
 
-        // Проверяем авторизацию при загрузке
+        // ===== АВТОРИЗАЦИЯ =====
         if (sessionStorage.getItem('admin_auth') === 'true') {
             showAdmin();
         }
@@ -200,10 +684,9 @@
                 sessionStorage.setItem('admin_auth', 'true');
                 showAdmin();
             } else {
-                document.getElementById('loginError').style.display = 'block';
-                setTimeout(() => {
-                    document.getElementById('loginError').style.display = 'none';
-                }, 3000);
+                const err = document.getElementById('loginError');
+                err.style.display = 'block';
+                setTimeout(() => err.style.display = 'none', 3000);
             }
         }
 
@@ -214,7 +697,9 @@
         function showAdmin() {
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('adminPanel').style.display = 'block';
-            listenToOrders();
+            renderSidebar();
+            renderSection('orders');
+            listenToData();
         }
 
         function logout() {
@@ -222,46 +707,145 @@
             location.reload();
         }
 
-        // Слушаем заказы в реальном времени
-        function listenToOrders() {
+        // ===== REALTIME =====
+        function listenToData() {
             db.ref('orders').on('value', (snapshot) => {
                 allOrders = snapshot.val() || {};
-                renderOrders();
+                if (currentSection === 'orders') renderContent();
+                updateBadges();
+            });
+
+            db.ref('bookings').on('value', (snapshot) => {
+                allBookings = snapshot.val() || {};
+                if (currentSection === 'bookings') renderContent();
+                updateBadges();
             });
         }
 
-        function filterOrders(status) {
-            currentFilter = status;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.status === status);
+        function updateBadges() {
+            const ordersPending = Object.values(allOrders).filter(o => o.status === 'pending').length;
+            const bookingsPending = Object.values(allBookings).filter(b => b.status === 'pending').length;
+
+            document.querySelectorAll('.admin-sidebar button').forEach(btn => {
+                const section = btn.dataset.section;
+                const badge = btn.querySelector('.badge');
+                if (badge) badge.remove();
+
+                let count = 0;
+                if (section === 'orders') count = ordersPending;
+                if (section === 'bookings') count = bookingsPending;
+
+                if (count > 0) {
+                    const b = document.createElement('span');
+                    b.className = 'badge';
+                    b.textContent = count;
+                    btn.appendChild(b);
+                }
             });
-            renderOrders();
         }
 
-        function renderOrders() {
+        // ===== SIDEBAR =====
+        function renderSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.innerHTML = '<div class="admin-sidebar-title">Разделы</div>';
+
+            const sections = [
+                { id: 'orders', label: '📦 Заказы' },
+                { id: 'bookings', label: '🎱 Бронирования' },
+                { id: 'menu', label: '📋 Меню' },
+                { id: 'tariffs', label: '💰 Тарифы' },
+                { id: 'content', label: '📝 Контент' },
+                { id: 'gallery', label: '🖼️ Галерея' },
+            ];
+
+            sections.forEach(s => {
+                const btn = document.createElement('button');
+                btn.textContent = s.label;
+                btn.dataset.section = s.id;
+                if (s.id === currentSection) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    currentSection = s.id;
+                    currentFilter = 'all';
+                    document.querySelectorAll('.admin-sidebar button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderContent();
+                });
+                sidebar.appendChild(btn);
+            });
+        }
+
+        function renderSection(id) {
+            currentSection = id;
+            currentFilter = 'all';
+            renderSidebar();
+            renderContent();
+        }
+
+        function renderContent() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = '';
+
+            if (currentSection === 'orders') renderOrders(content);
+            else if (currentSection === 'bookings') renderBookings(content);
+            else if (currentSection === 'menu') renderMenu(content);
+            else if (currentSection === 'tariffs') renderTariffs(content);
+            else if (currentSection === 'content') renderContentEdit(content);
+            else if (currentSection === 'gallery') renderGallery(content);
+        }
+
+        // ===== ЗАКАЗЫ =====
+        function renderOrders(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Заказы из меню';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Заявки на еду и напитки';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'btn-clear-all';
+            clearBtn.textContent = '🗑️ Очистить все заказы';
+            clearBtn.onclick = () => {
+                if (confirm('Удалить ВСЕ заказы? Это действие нельзя отменить.')) {
+                    db.ref('orders').remove().then(() => {
+                        showToast('✅ Все заказы удалены');
+                        renderContent();
+                    });
+                }
+            };
+            container.appendChild(clearBtn);
+
+            const filters = document.createElement('div');
+            filters.className = 'filters';
+            [
+                { id: 'all', label: 'Все' },
+                { id: 'pending', label: '⏳ Ожидают' },
+                { id: 'accepted', label: '✅ Принятые' },
+                { id: 'rejected', label: '❌ Отклонённые' },
+            ].forEach(f => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn' + (currentFilter === f.id ? ' active' : '');
+                btn.textContent = f.label;
+                btn.onclick = () => { currentFilter = f.id; renderContent(); };
+                filters.appendChild(btn);
+            });
+            container.appendChild(filters);
+
             const orders = Object.values(allOrders);
             const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
-
-            // Сортировка: pending сверху, потом по дате (новые сверху)
             filtered.sort((a, b) => {
                 if (a.status === 'pending' && b.status !== 'pending') return -1;
                 if (a.status !== 'pending' && b.status === 'pending') return 1;
                 return new Date(b.date) - new Date(a.date);
             });
 
-            const container = document.getElementById('ordersList');
-
             if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <div>📭</div>
-                        <p>Заказов ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p>
-                    </div>
-                `;
+                container.innerHTML += `<div class="empty-state"><div>📭</div><p>Заказов ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p></div>`;
                 return;
             }
 
-            container.innerHTML = filtered.map(order => {
+            filtered.forEach(order => {
                 const statusClass = order.status === 'pending' ? 'status-pending' :
                                    order.status === 'accepted' ? 'status-accepted' : 'status-rejected';
                 const statusText = order.status === 'pending' ? '⏳ Ожидает' :
@@ -277,57 +861,506 @@
                     <div class="order-item-row">
                         <span>${item.name}</span>
                         <span>${item.qty} × ${item.price} ₽</span>
-                        <span><strong>${item.qty * item.price} ₽</strong></span>
+                        <span>${item.qty * item.price} ₽</span>
                     </div>
                 `).join('');
 
-                return `
-                    <div class="order-card">
-                        <div class="order-header">
-                            <div>
-                                <div class="order-id">${order.id}</div>
-                                <div class="order-date">${dateStr}</div>
-                            </div>
-                            <div class="order-status ${statusClass}">${statusText}</div>
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                card.innerHTML = `
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">${order.id}</div>
+                            <div class="order-date">${dateStr}</div>
                         </div>
-                        <div class="order-customer">
-                            <div><strong>👤 ${order.customer.name}</strong></div>
-                            <div>📞 <a href="tel:${order.customer.phone}">${order.customer.phone}</a></div>
-                            ${order.customer.table ? `<div>🎱 Стол: ${order.customer.table}</div>` : ''}
-                            ${order.customer.comment ? `<div>💬 ${order.customer.comment}</div>` : ''}
+                        <div class="order-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="order-customer">
+                        <div><strong>👤 ${order.customer.name}</strong></div>
+                        <div>📞 <a href="tel:${order.customer.phone}">${order.customer.phone}</a></div>
+                        ${order.customer.table ? `<div>🎱 Стол: ${order.customer.table}</div>` : ''}
+                        ${order.customer.comment ? `<div>💬 ${order.customer.comment}</div>` : ''}
+                    </div>
+                    <div class="order-items">${itemsHtml}</div>
+                    <div class="order-total">
+                        <span>Итого:</span>
+                        <span>${order.total.toLocaleString('ru-RU')} ₽</span>
+                    </div>
+                    ${order.status === 'pending' ? `
+                        <div class="order-actions">
+                            <button class="btn-accept" onclick="updateOrderStatus('${order.id}', 'accepted')">✅ Принять</button>
+                            <button class="btn-reject" onclick="updateOrderStatus('${order.id}', 'rejected')">❌ Отклонить</button>
                         </div>
-                        <div class="order-items">${itemsHtml}</div>
-                        <div class="order-total">
-                            <span>Итого:</span>
-                            <span>${order.total.toLocaleString('ru-RU')} ₽</span>
-                        </div>
-                        ${order.status === 'pending' ? `
-                            <div class="order-actions">
-                                <button class="btn-accept" onclick="updateStatus('${order.id}', 'accepted')">✅ Принять</button>
-                                <button class="btn-reject" onclick="updateStatus('${order.id}', 'rejected')">❌ Отклонить</button>
-                            </div>
-                        ` : ''}
+                    ` : ''}
+                    <div class="order-actions">
+                        <button class="btn-delete" onclick="deleteOrder('${order.id}')">🗑️ Удалить</button>
                     </div>
                 `;
-            }).join('');
+                container.appendChild(card);
+            });
         }
 
-        function updateStatus(orderId, status) {
+        function updateOrderStatus(orderId, status) {
             db.ref('orders/' + orderId + '/status').set(status)
-                .then(() => {
-                    showToast(status === 'accepted' ? '✅ Заказ принят' : '❌ Заказ отклонён');
-                })
-                .catch(err => {
-                    console.error('Ошибка:', err);
-                    showToast('❌ Ошибка обновления');
-                });
+                .then(() => showToast(status === 'accepted' ? '✅ Заказ принят' : '❌ Заказ отклонён'))
+                .catch(() => showToast('❌ Ошибка'));
         }
 
+        function deleteOrder(orderId) {
+            if (confirm('Удалить этот заказ?')) {
+                db.ref('orders/' + orderId).remove()
+                    .then(() => showToast('🗑️ Заказ удалён'))
+                    .catch(() => showToast('❌ Ошибка'));
+            }
+        }
+
+        // ===== БРОНИРОВАНИЯ =====
+        function renderBookings(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Бронирования столов';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Заявки на бронь игрового стола';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'btn-clear-all';
+            clearBtn.textContent = '🗑️ Очистить все бронирования';
+            clearBtn.onclick = () => {
+                if (confirm('Удалить ВСЕ бронирования?')) {
+                    db.ref('bookings').remove().then(() => {
+                        showToast('✅ Все бронирования удалены');
+                        renderContent();
+                    });
+                }
+            };
+            container.appendChild(clearBtn);
+
+            const filters = document.createElement('div');
+            filters.className = 'filters';
+            [
+                { id: 'all', label: 'Все' },
+                { id: 'pending', label: '⏳ Ожидают' },
+                { id: 'confirmed', label: '✅ Подтверждённые' },
+                { id: 'rejected', label: '❌ Отклонённые' },
+            ].forEach(f => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn' + (currentFilter === f.id ? ' active' : '');
+                btn.textContent = f.label;
+                btn.onclick = () => { currentFilter = f.id; renderContent(); };
+                filters.appendChild(btn);
+            });
+            container.appendChild(filters);
+
+            const bookings = Object.values(allBookings);
+            const filtered = currentFilter === 'all' ? bookings : bookings.filter(b => b.status === currentFilter);
+            filtered.sort((a, b) => {
+                if (a.status === 'pending' && b.status !== 'pending') return -1;
+                if (a.status !== 'pending' && b.status === 'pending') return 1;
+                return new Date(b.date) - new Date(a.date);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML += `<div class="empty-state"><div>📭</div><p>Бронирований ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p></div>`;
+                return;
+            }
+
+            filtered.forEach(b => {
+                const statusClass = b.status === 'pending' ? 'status-pending' :
+                                   b.status === 'confirmed' ? 'status-confirmed' : 'status-rejected';
+                const statusText = b.status === 'pending' ? '⏳ Ожидает' :
+                                  b.status === 'confirmed' ? '✅ Подтверждено' : '❌ Отклонено';
+
+                const date = new Date(b.date);
+                const dateStr = date.toLocaleString('ru-RU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+
+                const card = document.createElement('div');
+                card.className = 'order-card';
+                card.innerHTML = `
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">${b.id}</div>
+                            <div class="order-date">${dateStr}</div>
+                        </div>
+                        <div class="order-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="order-customer">
+                        <div><strong>👤 ${b.name}</strong></div>
+                        <div>📞 <a href="tel:${b.phone}">${b.phone}</a></div>
+                        <div>📅 Дата: <strong>${b.date}</strong></div>
+                        <div>🕐 Время: <strong>${b.time}</strong></div>
+                        <div>⏱ Продолжительность: <strong>${b.hours} ч</strong></div>
+                        <div>👥 Гости: <strong>${b.people}</strong></div>
+                        ${b.comment ? `<div>💬 ${b.comment}</div>` : ''}
+                    </div>
+                    ${b.status === 'pending' ? `
+                        <div class="order-actions">
+                            <button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button>
+                            <button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button>
+                        </div>
+                    ` : ''}
+                    <div class="order-actions">
+                        <button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateBookingStatus(bookingId, status) {
+            db.ref('bookings/' + bookingId + '/status').set(status)
+                .then(() => showToast(status === 'confirmed' ? '✅ Бронь подтверждена' : '❌ Бронь отклонена'))
+                .catch(() => showToast('❌ Ошибка'));
+        }
+
+        function deleteBooking(bookingId) {
+            if (confirm('Удалить это бронирование?')) {
+                db.ref('bookings/' + bookingId).remove()
+                    .then(() => showToast('🗑️ Бронирование удалено'))
+                    .catch(() => showToast('❌ Ошибка'));
+            }
+        }
+
+        // ===== МЕНЮ =====
+        function renderMenu(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Редактирование меню';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Цены, товары и категории';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            db.ref('menu').once('value').then(snapshot => {
+                const menuData = snapshot.val();
+                const menu = menuData ? Object.values(menuData) : getDefaultMenu();
+
+                menu.forEach((cat, catIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'edit-form';
+
+                    const h3 = document.createElement('h3');
+                    h3.textContent = `${cat.icon} ${cat.name}`;
+                    card.appendChild(h3);
+
+                    const table = document.createElement('table');
+                    table.className = 'admin-table';
+                    table.innerHTML = `<thead><tr><th>Код</th><th>Наименование</th><th>Цена</th><th>Фото</th><th></th></tr></thead>`;
+                    const tbody = document.createElement('tbody');
+
+                    cat.items.forEach((item, itemIdx) => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><input type="text" value="${item.code}" data-cat="${catIdx}" data-idx="${itemIdx}" data-field="code"></td>
+                            <td><input type="text" value="${item.name}" data-cat="${catIdx}" data-idx="${itemIdx}" data-field="name"></td>
+                            <td><input type="number" value="${item.price}" data-cat="${catIdx}" data-idx="${itemIdx}" data-field="price"></td>
+                            <td><input type="text" value="${item.image || ''}" data-cat="${catIdx}" data-idx="${itemIdx}" data-field="image" placeholder="pepperoni.jpg"></td>
+                            <td><button class="btn-remove" onclick="removeMenuItem(${catIdx}, ${itemIdx})">✕</button></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    table.appendChild(tbody);
+                    card.appendChild(table);
+
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'btn-add';
+                    addBtn.textContent = '+ Добавить товар';
+                    addBtn.onclick = () => addMenuItem(catIdx, menu);
+                    card.appendChild(addBtn);
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.className = 'btn-save';
+                    saveBtn.textContent = '💾 Сохранить категорию';
+                    saveBtn.style.marginTop = '16px';
+                    saveBtn.onclick = () => saveMenuCategory(catIdx, menu);
+                    card.appendChild(saveBtn);
+
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function getDefaultMenu() {
+            return [
+                { id: 'drinks', name: 'Безалкогольные напитки', icon: '🥤', items: [] },
+                { id: 'coffee', name: 'Кофе и чай', icon: '☕', items: [] },
+                { id: 'food', name: 'Еда', icon: '🍕', items: [] },
+                { id: 'snacks', name: 'Снеки', icon: '🥜', items: [] },
+                { id: 'beer', name: 'Пиво', icon: '🍻', items: [] },
+                { id: 'billiard', name: 'Бильярдные принадлежности', icon: '🎱', items: [] },
+            ];
+        }
+
+        function addMenuItem(catIdx, menu) {
+            menu[catIdx].items.push({ code: '', name: 'Новый товар', price: 0, image: '' });
+            renderContent();
+        }
+
+        function removeMenuItem(catIdx, itemIdx) {
+            if (confirm('Удалить этот товар?')) {
+                db.ref('menu').once('value').then(snapshot => {
+                    const menu = Object.values(snapshot.val() || {});
+                    menu[catIdx].items.splice(itemIdx, 1);
+                    const menuObj = {};
+                    menu.forEach((cat, idx) => menuObj['cat_' + idx] = cat);
+                    db.ref('menu').set(menuObj);
+                    showToast('🗑️ Товар удалён');
+                });
+            }
+        }
+
+        function saveMenuCategory(catIdx, menu) {
+            const inputs = document.querySelectorAll(`[data-cat="${catIdx}"]`);
+            inputs.forEach(input => {
+                const itemIdx = parseInt(input.dataset.idx);
+                const field = input.dataset.field;
+                let value = input.value;
+                if (field === 'price') value = parseInt(value) || 0;
+                menu[catIdx].items[itemIdx][field] = value;
+            });
+            const menuObj = {};
+            menu.forEach((cat, idx) => menuObj['cat_' + idx] = cat);
+            db.ref('menu').set(menuObj);
+            showToast('✅ Категория сохранена');
+        }
+
+        // ===== ТАРИФЫ =====
+        function renderTariffs(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Редактирование тарифов';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Цены и форматы столов';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            db.ref('tariffs').once('value').then(snapshot => {
+                const tariffsData = snapshot.val();
+                const tariffs = tariffsData ? Object.values(tariffsData) : getDefaultTariffs();
+
+                tariffs.forEach((t, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'edit-form';
+
+                    const h3 = document.createElement('h3');
+                    h3.textContent = t.name + (t.featured ? ' ⭐' : '');
+                    card.appendChild(h3);
+
+                    card.innerHTML += `
+                        <div class="form-group"><label>Название</label><input type="text" id="t-name-${idx}" value="${t.name}"></div>
+                        <div class="form-group"><label>Тип</label><input type="text" id="t-type-${idx}" value="${t.type}"></div>
+                        <div class="form-group"><label>Цена (₽)</label><input type="number" id="t-price-${idx}" value="${t.price}"></div>
+                        <div class="form-group"><label>Период</label><input type="text" id="t-period-${idx}" value="${t.period}"></div>
+                        <div class="form-group"><label>Хит?</label><select id="t-featured-${idx}"><option value="false" ${!t.featured ? 'selected' : ''}>Нет</option><option value="true" ${t.featured ? 'selected' : ''}>Да</option></select></div>
+                    `;
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.className = 'btn-save';
+                    saveBtn.textContent = '💾 Сохранить тариф';
+                    saveBtn.onclick = () => {
+                        tariffs[idx].name = document.getElementById(`t-name-${idx}`).value;
+                        tariffs[idx].type = document.getElementById(`t-type-${idx}`).value;
+                        tariffs[idx].price = parseInt(document.getElementById(`t-price-${idx}`).value);
+                        tariffs[idx].period = document.getElementById(`t-period-${idx}`).value;
+                        tariffs[idx].featured = document.getElementById(`t-featured-${idx}`).value === 'true';
+
+                        const tariffsObj = {};
+                        tariffs.forEach((t, i) => tariffsObj['tariff_' + i] = t);
+                        db.ref('tariffs').set(tariffsObj);
+                        showToast('✅ Тариф сохранён');
+                    };
+                    card.appendChild(saveBtn);
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function getDefaultTariffs() {
+            return [
+                { id: 'standard', name: 'СТАНДАРТ', type: 'Русский бильярд', price: 550, period: 'за час', featured: false, features: ['Аренда стола', 'Кий и шары'] },
+                { id: 'premium', name: 'ПРЕМИУМ', type: 'VIP-зона', price: 650, period: 'за час', featured: true, features: ['VIP-стол', 'Отдельная зона'] },
+                { id: 'pool', name: 'ПУЛ', type: 'Американский бильярд', price: 550, period: 'за час', featured: false, features: ['Аренда стола', 'Кий и шары'] },
+            ];
+        }
+
+        // ===== КОНТЕНТ =====
+        function renderContentEdit(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Редактирование контента';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Тексты сайта';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            db.ref('content').once('value').then(snapshot => {
+                const contentData = snapshot.val() || {};
+                const content = {
+                    site: { ...getDefaultContent().site, ...(contentData.site || {}) },
+                    contacts: { ...getDefaultContent().contacts, ...(contentData.contacts || {}) },
+                };
+
+                const card = document.createElement('div');
+                card.className = 'edit-form';
+                card.innerHTML = `
+                    <div class="form-group"><label>Название сайта</label><input type="text" id="c-name" value="${content.site.name}"></div>
+                    <div class="form-group"><label>Подзаголовок</label><input type="text" id="c-tagline" value="${content.site.tagline}"></div>
+                    <div class="form-group"><label>Слоган</label><input type="text" id="c-slogan" value="${content.site.slogan}"></div>
+                    <div class="form-group"><label>Описание</label><textarea id="c-desc">${content.site.description}</textarea></div>
+                    <div class="form-group"><label>Адрес</label><textarea id="c-address">${content.contacts.address.replace('<br>', '\n')}</textarea></div>
+                    <div class="form-group"><label>Телефон (отображение)</label><input type="text" id="c-phone" value="${content.contacts.phone}"></div>
+                    <div class="form-group"><label>Телефон (ссылка)</label><input type="text" id="c-phone-raw" value="${content.contacts.phoneRaw}"></div>
+                    <div class="form-group"><label>Часы работы</label><textarea id="c-hours">${content.contacts.hours.replace('<br>', '\n')}</textarea></div>
+                `;
+
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'btn-save';
+                saveBtn.textContent = '💾 Сохранить контент';
+                saveBtn.onclick = () => {
+                    const newContent = {
+                        site: {
+                            name: document.getElementById('c-name').value,
+                            tagline: document.getElementById('c-tagline').value,
+                            slogan: document.getElementById('c-slogan').value,
+                            description: document.getElementById('c-desc').value,
+                        },
+                        contacts: {
+                            address: document.getElementById('c-address').value.replace(/\n/g, '<br>'),
+                            phone: document.getElementById('c-phone').value,
+                            phoneRaw: document.getElementById('c-phone-raw').value,
+                            hours: document.getElementById('c-hours').value.replace(/\n/g, '<br>'),
+                        }
+                    };
+                    db.ref('content').set(newContent);
+                    showToast('✅ Контент сохранён');
+                };
+                card.appendChild(saveBtn);
+                container.appendChild(card);
+            });
+        }
+
+        function getDefaultContent() {
+            return {
+                site: { name: 'СВОЯК', tagline: 'Бильярдный клуб в Чехове', slogan: 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.', description: 'Профессиональные столы, приятная музыка и атмосфера, в которую хочется возвращаться. Работаем ежедневно с 14:00 до 3:00.' },
+                contacts: { address: 'Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б', phone: '+7 (915) 066-86-86', phoneRaw: '+79150668686', hours: 'Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0' },
+            };
+        }
+
+        // ===== ГАЛЕРЕЯ =====
+        function renderGallery(container) {
+            const h2 = document.createElement('h2');
+            h2.textContent = 'Управление галереей';
+            const subtitle = document.createElement('div');
+            subtitle.className = 'subtitle';
+            subtitle.textContent = 'Добавление и удаление фото';
+            container.appendChild(h2);
+            container.appendChild(subtitle);
+
+            const addForm = document.createElement('div');
+            addForm.className = 'edit-form';
+            addForm.innerHTML = `
+                <h3>Добавить фото</h3>
+                <div class="form-group"><label>URL изображения</label><input type="text" id="gallery-url" placeholder="https://example.com/photo.jpg"></div>
+                <div class="form-group"><label>Название</label><input type="text" id="gallery-title" placeholder="Фото клуба"></div>
+                <button class="btn-add" onclick="addGalleryPhoto()">+ Добавить фото</button>
+            `;
+            container.appendChild(addForm);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.className = 'btn-clear-all';
+            clearBtn.textContent = '🗑️ Очистить всю галерею';
+            clearBtn.onclick = () => {
+                if (confirm('Удалить ВСЕ фото из галереи?')) {
+                    db.ref('gallery').remove().then(() => {
+                        showToast('✅ Галерея очищена');
+                        renderContent();
+                    });
+                }
+            };
+            container.appendChild(clearBtn);
+
+            const listContainer = document.createElement('div');
+            listContainer.id = 'galleryListContainer';
+            container.appendChild(listContainer);
+
+            db.ref('gallery').on('value', (snapshot) => {
+                const galleryData = snapshot.val() || {};
+                const photos = Object.values(galleryData);
+
+                const list = document.getElementById('galleryListContainer');
+                if (!list) return;
+                list.innerHTML = '';
+
+                if (photos.length === 0) {
+                    list.innerHTML = `<div class="empty-state"><div>🖼️</div><p>Галерея пуста</p></div>`;
+                    return;
+                }
+
+                photos.forEach(photo => {
+                    const card = document.createElement('div');
+                    card.className = 'photo-card';
+                    card.innerHTML = `
+                        <img src="${photo.url}" alt="${photo.title}" onerror="this.style.display='none'">
+                        <div class="photo-info">
+                            <div class="photo-title">${photo.title || 'Фото'}</div>
+                            <div class="photo-url">${photo.url}</div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteGalleryPhoto('${photo.id}')">🗑️ Удалить</button>
+                    `;
+                    list.appendChild(card);
+                });
+            });
+        }
+
+        function addGalleryPhoto() {
+            const url = document.getElementById('gallery-url').value.trim();
+            const title = document.getElementById('gallery-title').value.trim();
+
+            if (!url) {
+                showToast('⚠️ Укажите URL');
+                return;
+            }
+
+            const photoId = 'photo_' + Date.now();
+            db.ref('gallery/' + photoId).set({
+                id: photoId,
+                url: url,
+                title: title || 'Фото'
+            }).then(() => {
+                document.getElementById('gallery-url').value = '';
+                document.getElementById('gallery-title').value = '';
+                showToast('✅ Фото добавлено');
+            }).catch(() => showToast('❌ Ошибка'));
+        }
+
+        function deleteGalleryPhoto(photoId) {
+            if (confirm('Удалить это фото?')) {
+                db.ref('gallery/' + photoId).remove()
+                    .then(() => showToast('🗑️ Фото удалено'))
+                    .catch(() => showToast('❌ Ошибка'));
+            }
+        }
+
+        // ===== TOAST =====
         function showToast(message) {
-            const toast = document.getElementById('toast');
+            const existing = document.getElementById('toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'toast';
             toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 2500);
         }
     </script>
 </body>
