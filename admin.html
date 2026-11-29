@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админка — СВОЯК</title>
-    
+
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -32,178 +32,99 @@
             width: 100%;
             max-width: 400px;
         }
-        .login-box h2 {
-            font-size: 24px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
+        .login-box h2 { font-size: 24px; margin-bottom: 24px; text-align: center; }
         .login-box input {
-            width: 100%;
-            padding: 14px;
-            background: #161616;
-            border: 1px solid #2a2a2a;
-            border-radius: 8px;
-            color: #f0f0f0;
-            font-size: 16px;
-            margin-bottom: 16px;
-            outline: none;
+            width: 100%; padding: 14px; background: #161616;
+            border: 1px solid #2a2a2a; border-radius: 8px;
+            color: #f0f0f0; font-size: 16px; margin-bottom: 16px; outline: none;
         }
         .login-box input:focus { border-color: #2d8a4e; }
         .login-box button {
-            width: 100%;
-            padding: 14px;
-            background: #2d8a4e;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
+            width: 100%; padding: 14px; background: #2d8a4e;
+            color: #fff; border: none; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
         }
         .login-box button:hover { background: #3da85e; }
-        .login-error {
-            color: #e74c3c;
-            text-align: center;
-            margin-top: 12px;
-            font-size: 14px;
-            display: none;
-        }
+        .login-error { color: #e74c3c; text-align: center; margin-top: 12px; font-size: 14px; display: none; }
 
         .admin-panel { display: none; }
         .admin-header {
-            padding: 20px 30px;
-            background: #111;
+            padding: 20px 30px; background: #111;
             border-bottom: 1px solid #2a2a2a;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
         }
         .admin-header h1 { font-size: 20px; }
         .logout-btn {
-            padding: 8px 16px;
-            background: transparent;
-            border: 1px solid #2a2a2a;
-            color: #888;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
+            padding: 8px 16px; background: transparent;
+            border: 1px solid #2a2a2a; color: #888;
+            border-radius: 6px; cursor: pointer; font-size: 14px;
         }
         .logout-btn:hover { border-color: #e74c3c; color: #e74c3c; }
 
         .admin-content { padding: 30px; max-width: 1200px; margin: 0 auto; }
 
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
+        .filters { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
         .filter-btn {
-            padding: 10px 20px;
-            background: #111;
-            border: 1px solid #2a2a2a;
-            color: #888;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
+            padding: 10px 20px; background: #111;
+            border: 1px solid #2a2a2a; color: #888;
+            border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600;
         }
         .filter-btn:hover { border-color: #2d8a4e; color: #f0f0f0; }
         .filter-btn.active { background: #2d8a4e; border-color: #2d8a4e; color: #fff; }
 
         .order-card {
-            background: #111;
-            border: 1px solid #2a2a2a;
-            border-radius: 12px;
-            padding: 24px;
-            margin-bottom: 16px;
+            background: #111; border: 1px solid #2a2a2a;
+            border-radius: 12px; padding: 24px; margin-bottom: 16px;
         }
         .order-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #2a2a2a;
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2a2a2a;
         }
         .order-id { font-size: 18px; font-weight: 700; }
         .order-date { font-size: 13px; color: #888; margin-top: 4px; }
-        .order-status {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-        }
+        .order-status { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
         .status-pending { background: rgba(243,156,18,0.15); color: #f39c12; }
         .status-accepted { background: rgba(45,138,78,0.15); color: #2d8a4e; }
         .status-rejected { background: rgba(231,76,60,0.15); color: #e74c3c; }
 
         .order-customer {
-            background: #161616;
-            padding: 14px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 14px;
-            line-height: 1.8;
+            background: #161616; padding: 14px; border-radius: 8px;
+            margin-bottom: 16px; font-size: 14px; line-height: 1.8;
         }
         .order-customer a { color: #2d8a4e; }
 
         .order-items { margin-bottom: 16px; }
         .order-item-row {
-            display: grid;
-            grid-template-columns: 1fr auto auto;
-            gap: 16px;
-            padding: 8px 0;
-            border-bottom: 1px solid #2a2a2a;
-            font-size: 14px;
+            display: grid; grid-template-columns: 1fr auto auto;
+            gap: 16px; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px;
         }
         .order-item-row span:last-child { color: #2d8a4e; font-weight: 600; }
 
         .order-total {
-            display: flex;
-            justify-content: space-between;
-            padding: 14px 0;
-            border-top: 2px solid #2a2a2a;
-            font-size: 20px;
-            font-weight: 700;
+            display: flex; justify-content: space-between;
+            padding: 14px 0; border-top: 2px solid #2a2a2a;
+            font-size: 20px; font-weight: 700;
         }
         .order-total span:last-child { color: #2d8a4e; font-size: 24px; }
 
         .order-actions { display: flex; gap: 12px; margin-top: 16px; }
         .btn-accept, .btn-reject {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
+            flex: 1; padding: 14px; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
         }
         .btn-accept { background: #2d8a4e; color: #fff; }
         .btn-accept:hover { background: #3da85e; }
         .btn-reject { background: #e74c3c; color: #fff; }
         .btn-reject:hover { background: #c0392b; }
 
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #888;
-        }
+        .empty-state { text-align: center; padding: 60px 20px; color: #888; }
         .empty-state div { font-size: 48px; margin-bottom: 16px; }
 
         .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            padding: 16px 24px;
-            background: #2d8a4e;
-            color: #fff;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            z-index: 3000;
-            transform: translateY(100px);
-            opacity: 0;
+            position: fixed; bottom: 30px; right: 30px;
+            padding: 16px 24px; background: #2d8a4e; color: #fff;
+            border-radius: 8px; font-size: 14px; font-weight: 600;
+            z-index: 3000; transform: translateY(100px); opacity: 0;
             transition: all 0.4s;
         }
         .toast.show { transform: translateY(0); opacity: 1; }
@@ -243,17 +164,15 @@
 
     <script>
         // ===== FIREBASE КОНФИГ =====
-        // ЗАМЕНИ НА СВОЙ ИЗ FIREBASE CONSOLE!
         const firebaseConfig = {
-          apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
-          authDomain: "svoyak-club.firebaseapp.com",
-          projectId: "svoyak-club",
-          storageBucket: "svoyak-club.firebasestorage.app",
-          messagingSenderId: "812947631555",
-          appId: "1:812947631555:web:2d630f71a43b1170992176",
-          measurementId: "G-XM1C5XXPEQ"
+            apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
+            authDomain: "svoyak-club.firebaseapp.com",
+            databaseURL: "https://svoyak-club-default-rtdb.europe-west1.firebasedatabase.app", // ⚠️ ВСТАВЬ СЮДА СВОЙ URL
+            projectId: "svoyak-club",
+            storageBucket: "svoyak-club.firebasestorage.app",
+            messagingSenderId: "812947631555",
+            appId: "1:812947631555:web:2d630f71a43b1170992176"
         };
-
 
         // Инициализация Firebase
         if (!firebase.apps || firebase.apps.length === 0) {
@@ -317,7 +236,7 @@
         function renderOrders() {
             const orders = Object.values(allOrders);
             const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
-            
+
             // Сортировка: pending сверху, потом по дате (новые сверху)
             filtered.sort((a, b) => {
                 if (a.status === 'pending' && b.status !== 'pending') return -1;
@@ -326,7 +245,7 @@
             });
 
             const container = document.getElementById('ordersList');
-            
+
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
@@ -342,7 +261,7 @@
                                    order.status === 'accepted' ? 'status-accepted' : 'status-rejected';
                 const statusText = order.status === 'pending' ? '⏳ Ожидает' :
                                   order.status === 'accepted' ? '✅ Принят' : '❌ Отклонён';
-                
+
                 const date = new Date(order.date);
                 const dateStr = date.toLocaleString('ru-RU', {
                     day: '2-digit', month: '2-digit', year: 'numeric',
