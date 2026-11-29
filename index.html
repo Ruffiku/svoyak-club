@@ -118,10 +118,8 @@
         .menu-arrow:active { transform: scale(0.95); }
 
         .menu-categories-wrap { flex: 1; position: relative; overflow: hidden; min-height: 300px; }
-        .menu-category-slide { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; transform: translateX(40px); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+        .menu-category-slide { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; transform: translateX(30px); transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }
         .menu-category-slide.active { position: relative; opacity: 1; transform: translateX(0); pointer-events: auto; }
-        .menu-category-slide.exit-left { transform: translateX(-40px); }
-        .menu-category-slide.exit-right { transform: translateX(40px); }
 
         .menu-category { background: var(--c-bg); border: 2px solid var(--c-border); border-radius: var(--radius-lg); padding: 32px; }
         .menu-category-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--c-border); }
@@ -260,42 +258,15 @@
             .about-banner { height: 360px; }
         }
         @media (max-width: 768px) {
-            /* ШАПКА — фиксированная высота, всё в одну строку */
-            .navbar { 
-                padding: 10px 16px; 
-                flex-wrap: nowrap; 
-                gap: 8px; 
-                height: 60px; 
-            }
-            .navbar .logo-link { 
-                flex: 1; 
-                min-width: 0; 
-            }
-            .navbar .logo-name { 
-                font-size: 18px; 
-                letter-spacing: 1px; 
-            }
-            .navbar .logo-img { 
-                width: 36px; 
-                height: 36px; 
-            }
-            .navbar .pill-badge { 
-                font-size: 9px; 
-                padding: 6px 12px; 
-                letter-spacing: 0.5px;
-                white-space: nowrap;
-                flex-shrink: 0;
-            }
-            .navbar .burger { 
-                padding: 8px; 
-                flex-shrink: 0;
-            }
-            .navbar .burger span { 
-                width: 22px; 
-            }
+            .navbar { padding: 10px 16px; flex-wrap: nowrap; gap: 8px; height: 60px; }
+            .navbar .logo-link { flex: 1; min-width: 0; }
+            .navbar .logo-name { font-size: 18px; letter-spacing: 1px; }
+            .navbar .logo-img { width: 36px; height: 36px; }
+            .navbar .pill-badge { font-size: 9px; padding: 6px 12px; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+            .navbar .burger { padding: 8px; flex-shrink: 0; }
+            .navbar .burger span { width: 22px; }
             .nav-links { display: none; }
             .burger { display: flex; }
-            
             .hero { padding: 140px 0 50px; }
             .hero h1 { font-size: clamp(40px, 12vw, 70px); }
             .hero-meta { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -303,7 +274,6 @@
             .hero-buttons { width: 100%; flex-direction: column; gap: 12px; }
             .hero-buttons .btn { width: 100%; }
             .hero-badge-yandex { margin-left: 0; width: 100%; display: flex; justify-content: center; }
-            
             .section { padding: 60px 0; }
             .container { padding: 0 20px; }
             .section__title { font-size: clamp(28px, 8vw, 40px); }
@@ -312,7 +282,6 @@
             .about-banner { height: 240px; margin-bottom: 24px; }
             .about-banner img { filter: blur(0.8px) saturate(0.95); }
             .about-banner-badge { left: 16px; bottom: 16px; font-size: 10px; padding: 8px 14px; }
-            
             .menu-items-grid { grid-template-columns: 1fr; }
             .tariffs-grid { grid-template-columns: 1fr; }
             .tariff-card.featured { transform: none; }
@@ -320,13 +289,11 @@
             .booking-form { padding: 20px; }
             .booking-row { grid-template-columns: 1fr; }
             .contacts-grid { grid-template-columns: 1fr; }
-            
             #toast { left: 50% !important; right: auto !important; bottom: 80px !important; transform: translateX(-50%) translateY(100px) !important; max-width: 90%; text-align: center; font-size: 12px; padding: 12px 20px; }
             #toast.show { transform: translateX(-50%) translateY(0) !important; }
             .cart-fab { bottom: 20px; right: 20px; width: 56px; height: 56px; }
             .footer { padding: 24px 20px; }
             .footer-content { flex-direction: column; text-align: center; }
-            
             .menu-slider { flex-direction: column; gap: 12px; }
             .menu-arrow { width: 40px; height: 40px; font-size: 18px; }
             .menu-categories-wrap { width: 100%; min-height: auto; }
