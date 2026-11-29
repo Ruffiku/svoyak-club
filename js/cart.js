@@ -1,13 +1,12 @@
 // ===== FIREBASE КОНФИГ =====
-// ЗАМЕНИ НА СВОЙ ИЗ FIREBASE CONSOLE!
 const firebaseConfig = {
-  apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
-  authDomain: "svoyak-club.firebaseapp.com",
-  projectId: "svoyak-club",
-  storageBucket: "svoyak-club.firebasestorage.app",
-  messagingSenderId: "812947631555",
-  appId: "1:812947631555:web:2d630f71a43b1170992176",
-  measurementId: "G-XM1C5XXPEQ"
+    apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
+    authDomain: "svoyak-club.firebaseapp.com",
+    databaseURL: "https://svoyak-club-default-rtdb.europe-west1.firebasedatabase.app", // ⚠️ ВСТАВЬ СЮДА СВОЙ URL ИЗ FIREBASE CONSOLE
+    projectId: "svoyak-club",
+    storageBucket: "svoyak-club.firebasestorage.app",
+    messagingSenderId: "812947631555",
+    appId: "1:812947631555:web:2d630f71a43b1170992176"
 };
 
 // Инициализация Firebase
