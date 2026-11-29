@@ -48,19 +48,20 @@ function buildHero() {
 
     const videoBlock = document.createElement('div');
     videoBlock.className = 'hero-video-block';
-
+    
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://rutube.ru/play/embed/9c62dd94ae187d4be2f7e9555ddc7a12?autoplay=1&muted=1';
-    iframe.setAttribute('allow', 'clipboard-write; autoplay; fullscreen; encrypted-media;');
-    iframe.setAttribute('webkitAllowFullScreen', '');
-    iframe.setAttribute('mozallowfullscreen', '');
+    iframe.src = 'https://rutube.ru/play/embed/9c62dd94ae187d4be2f7e9555ddc7a12?autoplay=1&muted=1&p=1';
+    iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock');
     iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('title', 'СВОЯК — видео');
-
+    // Для iOS/Safari
+    iframe.setAttribute('playsinline', '');
+    
     const videoBadge = document.createElement('div');
     videoBadge.className = 'hero-video-badge pill-badge pill-badge--light';
-    videoBadge.textContent = 'Видео клуба';
-
+    videoBadge.textContent = '▶ Видео клуба';
+    
     videoBlock.appendChild(iframe);
     videoBlock.appendChild(videoBadge);
 
