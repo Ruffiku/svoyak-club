@@ -1,4 +1,3 @@
-// Весь текстовый контент сайта
 const SITE_CONTENT = {
     site: {
         name: 'СВОЯК',
@@ -6,7 +5,6 @@ const SITE_CONTENT = {
         slogan: 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.',
         description: 'Профессиональные столы, приятная музыка и атмосфера, в которую хочется возвращаться. Работаем ежедневно с 14:00 до 3:00.',
     },
-
     nav: [
         { id: 'about', label: 'О клубе' },
         { id: 'menu', label: 'Меню' },
@@ -14,7 +12,6 @@ const SITE_CONTENT = {
         { id: 'gallery', label: 'Галерея' },
         { id: 'contacts', label: 'Контакты' },
     ],
-
     about: {
         label: 'О клубе',
         title: 'Почему СВОЯК',
@@ -37,7 +34,6 @@ const SITE_CONTENT = {
             },
         ],
     },
-
     contacts: {
         label: 'Контакты',
         title: 'Как нас найти',
@@ -47,9 +43,8 @@ const SITE_CONTENT = {
         phoneRaw: '+79150668686',
         hours: 'Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0',
         messengers: 'Telegram / WhatsApp:<br>+7 (915) 066-86-86',
-        mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2245.0!2d37.4608!3d55.1483!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNTXCsDA4JzU0LjAiTiAzN8KwMjcnMzguOSJF!5e0!3m2!1sru!2sru!4v1',
+        mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2244.8!2d37.465194!3d55.157056!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNTXCsDA5JzI1LjQiTiAzN8KwMjcnNTQuNyJF!5e0!3m2!1sru!2sru!4v1',
     },
-
     footer: {
         copy: '© 2026 Бильярдный клуб СВОЯК, Чехов',
         socials: [

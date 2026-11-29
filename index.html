@@ -87,7 +87,8 @@
         .accent { color: var(--c-green); }
 
         .hero-scroll {
-            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 50px; left: 50% !important;
+            transform: translateX(-50%) !important;
             z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
             color: var(--c-text-dim); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
             opacity: 0; animation: fadeInUp 0.8s 2s forwards;
@@ -196,9 +197,12 @@
         }
 
         /* ===== TARIFFS ===== */
+        #tariffs .grid {
+            gap: 48px !important;
+        }
         .tariff-card {
             background: var(--c-bg-alt); border: 1px solid var(--c-border);
-            border-radius: var(--radius-lg); padding: 40px 30px; text-align: center;
+            border-radius: var(--radius-lg); padding: 48px 32px; text-align: center;
             transition: all 0.4s; position: relative;
         }
         .tariff-card.featured { border-color: var(--c-green); transform: scale(1.04); }
@@ -239,8 +243,11 @@
         .gallery-overlay p { font-size: 12px; color: var(--c-text-dim); margin-top: 4px; }
 
         /* ===== CONTACTS ===== */
+        #contacts .contacts-info {
+            gap: 48px !important;
+        }
         .contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
-        .contact-item { display: flex; align-items: flex-start; gap: 16px; }
+        .contact-item { display: flex; align-items: flex-start; gap: 24px; }
         .contact-icon {
             width: 52px; height: 52px; background: var(--c-bg-alt);
             border: 1px solid var(--c-border); border-radius: var(--radius-md);
@@ -422,15 +429,11 @@
     </style>
 </head>
 <body>
-    <!-- Контейнер — всё генерится через JS -->
     <div id="app"></div>
 
-    <!-- Данные -->
     <script src="data/content.js"></script>
     <script src="data/menu.js"></script>
     <script src="data/tariffs.js"></script>
-
-    <!-- Логика -->
     <script src="js/components.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/app.js"></script>

@@ -1,4 +1,3 @@
-// Тарифы на столы
 const TARIFFS_DATA = [
     {
         id: 'standard',
@@ -9,7 +8,7 @@ const TARIFFS_DATA = [
         featured: false,
         features: [
             'Аренда стола',
-            'Кий и шары'
+            'Кий и шары',
         ],
     },
     {
@@ -21,11 +20,11 @@ const TARIFFS_DATA = [
         featured: true,
         features: [
             'VIP-стол',
-            'Отдельная зона'
+            'Отдельная зона',
         ],
     },
     {
-        id: 'tournament',
+        id: 'pool',
         name: 'ПУЛ',
         type: 'Американский бильярд',
         price: 550,
@@ -33,7 +32,7 @@ const TARIFFS_DATA = [
         featured: false,
         features: [
             'Аренда стола',
-            'Кий и шары'
+            'Кий и шары',
         ],
     },
 ];
