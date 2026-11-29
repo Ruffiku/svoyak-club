@@ -1,3 +1,5 @@
+let currentMenuIndex = 0;
+
 document.addEventListener('DOMContentLoaded', async () => {
     await loadSiteData();
     Cart.init();
@@ -35,7 +37,6 @@ function buildHero() {
     top.innerHTML = `<a href="#booking" class="pill-badge">Бронь по телефону</a>`;
 
     const h1 = document.createElement('h1');
-    // Шар 8 встроен в слово СВОЯК вместо буквы О
     h1.innerHTML = `СВ<span class="hero-ball"><span class="ball-shine"></span><span class="ball-eight">8</span></span>ЯК<span class="green">БИЛЬЯРД</span>`;
 
     const meta = document.createElement('div');
@@ -112,14 +113,12 @@ function buildAbout() {
         <p class="section__desc">${SITE_CONTENT.about.description}</p>
     `;
 
-    // ===== БАННЕР С ФОТО ЗАЛА =====
     const bannerUrl = (SITE_CONTENT.about && SITE_CONTENT.about.banner) || 'club.jpg';
     const banner = document.createElement('div');
     banner.className = 'about-banner reveal';
     banner.innerHTML = `
         <img src="${bannerUrl}" alt="Игровой зал СВОЯК" loading="lazy">
-        <span class="about-banner-badge pill-badge pill-badge--light">🎱 Зал • Столы Riley 12 ft</span>
-        <span class="about-banner-caption">Свет, сукно и правильная атмосфера</span>
+        <span class="about-banner-badge pill-badge pill-badge--light">🎱 Чехов • ул. Полиграфистов, 1</span>
     `;
 
     const grid = document.createElement('div');
@@ -155,23 +154,94 @@ function buildMenu() {
 
     const nav = document.createElement('div');
     nav.className = 'menu-nav reveal';
-    MENU_DATA.forEach(cat => {
-        const btn = document.createElement('a');
-        btn.href = `#menu-${cat.id}`;
-        btn.className = 'menu-nav-btn';
+    MENU_DATA.forEach((cat, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'menu-nav-btn' + (idx === 0 ? ' active' : '');
         btn.textContent = `${cat.icon} ${cat.name}`;
+        btn.dataset.index = idx;
+        btn.addEventListener('click', () => switchMenuCategory(idx));
         nav.appendChild(btn);
     });
 
+    const slider = document.createElement('div');
+    slider.className = 'menu-slider reveal';
+
+    const arrowLeft = document.createElement('button');
+    arrowLeft.className = 'menu-arrow menu-arrow-left';
+    arrowLeft.innerHTML = '‹';
+    arrowLeft.setAttribute('aria-label', 'Предыдущая категория');
+    arrowLeft.addEventListener('click', () => {
+        const newIndex = (currentMenuIndex - 1 + MENU_DATA.length) % MENU_DATA.length;
+        switchMenuCategory(newIndex);
+    });
+
     const categoriesWrap = document.createElement('div');
-    categoriesWrap.style.cssText = 'display:flex;flex-direction:column;gap:40px;';
-    MENU_DATA.forEach(cat => categoriesWrap.appendChild(Components.menuCategory(cat)));
+    categoriesWrap.className = 'menu-categories-wrap';
+    MENU_DATA.forEach((cat, idx) => {
+        const slide = document.createElement('div');
+        slide.className = 'menu-category-slide' + (idx === 0 ? ' active' : '');
+        slide.dataset.index = idx;
+        slide.appendChild(Components.menuCategory(cat));
+        categoriesWrap.appendChild(slide);
+    });
+
+    const arrowRight = document.createElement('button');
+    arrowRight.className = 'menu-arrow menu-arrow-right';
+    arrowRight.innerHTML = '›';
+    arrowRight.setAttribute('aria-label', 'Следующая категория');
+    arrowRight.addEventListener('click', () => {
+        const newIndex = (currentMenuIndex + 1) % MENU_DATA.length;
+        switchMenuCategory(newIndex);
+    });
+
+    slider.appendChild(arrowLeft);
+    slider.appendChild(categoriesWrap);
+    slider.appendChild(arrowRight);
 
     container.appendChild(header);
     container.appendChild(nav);
-    container.appendChild(categoriesWrap);
+    container.appendChild(slider);
     section.appendChild(container);
     return section;
+}
+
+function switchMenuCategory(newIndex) {
+    if (newIndex === currentMenuIndex) return;
+    if (newIndex < 0 || newIndex >= MENU_DATA.length) return;
+
+    const direction = newIndex > currentMenuIndex ? 1 : -1;
+    const slides = document.querySelectorAll('.menu-category-slide');
+    const tabs = document.querySelectorAll('.menu-nav-btn');
+
+    slides[currentMenuIndex].classList.remove('active');
+    slides[currentMenuIndex].classList.add(direction > 0 ? 'exit-left' : '');
+    tabs[currentMenuIndex].classList.remove('active');
+
+    currentMenuIndex = newIndex;
+    slides[currentMenuIndex].classList.remove('exit-left');
+    slides[currentMenuIndex].classList.add('active');
+    tabs[currentMenuIndex].classList.add('active');
+
+    const menuSection = document.getElementById('menu');
+    if (menuSection) {
+        const rect = menuSection.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+            menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    setTimeout(() => {
+        const activeSlide = slides[currentMenuIndex];
+        activeSlide.querySelectorAll('.menu-item-add').forEach(btn => {
+            btn.addEventListener('click', () => {
+                Cart.add({
+                    code: btn.dataset.code,
+                    name: btn.dataset.name,
+                    price: parseInt(btn.dataset.price)
+                });
+            });
+        });
+    }, 50);
 }
 
 function buildTariffs() {
