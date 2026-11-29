@@ -8,8 +8,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
     <style>
-        /* ===== ГЛОБАЛЬНЫЙ ФОН ===== */
         body::before {
             content: '';
             position: fixed;
@@ -23,7 +27,6 @@
             background-repeat: no-repeat, repeat;
         }
 
-        /* ===== NAVBAR ===== */
         .navbar {
             position: fixed; top: 0; left: 0; width: 100%;
             padding: 16px 50px; display: flex; align-items: center; justify-content: space-between;
@@ -69,7 +72,6 @@
         }
         .mobile-menu a:hover { color: var(--c-green); }
 
-        /* ===== HERO ===== */
         .hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .hero-bg {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
@@ -99,7 +101,6 @@
             animation: scrollLine 2s infinite;
         }
 
-        /* ===== ABOUT CARDS ===== */
         .about-card {
             background: var(--c-bg-alt); border: 1px solid var(--c-border);
             border-radius: var(--radius-lg); padding: 36px 28px;
@@ -121,7 +122,6 @@
         .about-card h3 { font-family: var(--font-heading); font-size: 20px; font-weight: 600; letter-spacing: 1px; margin-bottom: 10px; }
         .about-card p { color: var(--c-text-dim); font-size: 14px; line-height: 1.7; }
 
-        /* ===== MENU ===== */
         .menu-nav {
             display: flex; flex-wrap: wrap; gap: 10px;
             justify-content: center; margin-bottom: 40px;
@@ -196,7 +196,6 @@
             gap: 14px;
         }
 
-        /* ===== TARIFFS ===== */
         #tariffs .grid {
             gap: 48px !important;
         }
@@ -226,7 +225,6 @@
         .tariff-features li:last-child { border-bottom: none; }
         .tariff-features .check { color: var(--c-green); font-weight: 700; font-size: 16px; }
 
-        /* ===== GALLERY ===== */
         .gallery-item {
             position: relative; border-radius: var(--radius-md); overflow: hidden;
             aspect-ratio: 4/3; cursor: pointer; background: var(--c-bg-alt); border: 1px solid var(--c-border);
@@ -242,7 +240,6 @@
         .gallery-overlay h4 { font-family: var(--font-heading); font-size: 18px; font-weight: 600; letter-spacing: 1px; }
         .gallery-overlay p { font-size: 12px; color: var(--c-text-dim); margin-top: 4px; }
 
-        /* ===== CONTACTS ===== */
         #contacts .contacts-info {
             gap: 48px !important;
         }
@@ -276,7 +273,6 @@
         }
         .map-container:hover iframe { filter: grayscale(0.3) brightness(0.8) contrast(1.1); }
 
-        /* ===== FOOTER ===== */
         .footer { padding: 40px 50px; background: var(--c-bg); border-top: 1px solid var(--c-border); }
         .footer-content {
             max-width: 1200px; margin: 0 auto;
@@ -296,7 +292,6 @@
             background: var(--c-green); border-color: var(--c-green); transform: translateY(-3px);
         }
 
-        /* ===== CART FAB ===== */
         .cart-fab {
             position: fixed; bottom: 30px; right: 30px;
             width: 64px; height: 64px; border-radius: 50%;
@@ -322,7 +317,6 @@
             padding: 0 6px; font-family: var(--font-body);
         }
 
-        /* ===== CART MODAL ===== */
         .modal-overlay {
             position: fixed; top: 0; left: 0;
             width: 100%; height: 100%;
@@ -400,7 +394,6 @@
         .cart-form input::placeholder, .cart-form textarea::placeholder { color: var(--c-text-dim); }
         #cartSubmitBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* ===== TOAST ===== */
         #toast {
             position: fixed; bottom: 30px; right: 30px;
             padding: 16px 24px; background: var(--c-green); color: #fff;
@@ -410,7 +403,6 @@
         }
         #toast.show { transform: translateY(0); opacity: 1; }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 1024px) {
             .navbar { padding: 14px 24px; }
             .navbar.scrolled { padding: 10px 24px; }

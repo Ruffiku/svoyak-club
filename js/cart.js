@@ -1,4 +1,22 @@
-// Корзина заказов
+// ===== FIREBASE КОНФИГ =====
+// ЗАМЕНИ НА СВОЙ ИЗ FIREBASE CONSOLE!
+const firebaseConfig = {
+  apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
+  authDomain: "svoyak-club.firebaseapp.com",
+  projectId: "svoyak-club",
+  storageBucket: "svoyak-club.firebasestorage.app",
+  messagingSenderId: "812947631555",
+  appId: "1:812947631555:web:2d630f71a43b1170992176",
+  measurementId: "G-XM1C5XXPEQ"
+};
+
+// Инициализация Firebase
+if (!firebase.apps || firebase.apps.length === 0) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+
+// ===== КОРЗИНА =====
 const Cart = {
     items: [],
 
@@ -29,7 +47,6 @@ const Cart = {
         this.save();
         Components.toast(`✓ ${item.name} добавлен в корзину`);
 
-        // Анимация FAB
         const fab = document.getElementById('cartFab');
         if (fab) {
             fab.style.transform = 'scale(1.2)';
@@ -67,11 +84,7 @@ const Cart = {
         const fab = document.getElementById('cartFab');
         if (countEl) countEl.textContent = this.getCount();
         if (fab) {
-            if (this.getCount() > 0) {
-                fab.classList.add('has-items');
-            } else {
-                fab.classList.remove('has-items');
-            }
+            fab.classList.toggle('has-items', this.getCount() > 0);
         }
     },
 
@@ -98,7 +111,6 @@ const Cart = {
         const submitBtn = document.getElementById('cartSubmitBtn');
 
         if (!list) return;
-
         list.innerHTML = '';
 
         if (this.items.length === 0) {
@@ -134,31 +146,43 @@ const Cart = {
             id: 'ORD-' + Date.now().toString(36).toUpperCase(),
             date: new Date().toISOString(),
             customer: { name, phone, table, comment },
-            items: [...this.items],
+            items: JSON.parse(JSON.stringify(this.items)),
             total: this.getTotal(),
-            status: 'pending', // pending / accepted / rejected
+            status: 'pending',
         };
 
-        // Сохраняем заказ
-        try {
-            const orders = JSON.parse(localStorage.getItem('svoyak_orders') || '[]');
-            orders.push(order);
-            localStorage.setItem('svoyak_orders', JSON.stringify(orders));
-        } catch (e) {
-            console.error('Ошибка сохранения заказа:', e);
+        const submitBtn = document.getElementById('cartSubmitBtn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
         }
 
-        // Очищаем корзину
-        this.items = [];
-        this.save();
-        this.closeModal();
+        // Отправляем в Firebase
+        db.ref('orders/' + order.id).set(order)
+            .then(() => {
+                this.items = [];
+                this.save();
+                this.closeModal();
 
-        // Очищаем форму
-        document.getElementById('cartName').value = '';
-        document.getElementById('cartPhone').value = '';
-        document.getElementById('cartTable').value = '';
-        document.getElementById('cartComment').value = '';
+                document.getElementById('cartName').value = '';
+                document.getElementById('cartPhone').value = '';
+                document.getElementById('cartTable').value = '';
+                document.getElementById('cartComment').value = '';
 
-        Components.toast('✅ Заказ оформлен! Ожидайте подтверждения.');
+                Components.toast('✅ Заказ оформлен! Ожидайте подтверждения.');
+
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Оформить заказ';
+                }
+            })
+            .catch(err => {
+                console.error('Ошибка отправки:', err);
+                Components.toast('❌ Ошибка отправки. Попробуйте ещё раз.');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Оформить заказ';
+                }
+            });
     },
 };
