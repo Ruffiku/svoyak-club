@@ -1,0 +1,60 @@
+/* ===== RESET ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+}
+body {
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+ul { list-style: none; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #EDE8DC; }
+::-webkit-scrollbar-thumb { background: #C9C2B0; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2D4A32; }
+
+/* ===== ANIMATIONS (используются в index.html) ===== */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollLine {
+    0%   { transform: scaleY(0); transform-origin: top; }
+    50%  { transform: scaleY(1); transform-origin: top; }
+    51%  { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(1.5); }
+}
+
+/* ===== LOGO ===== */
+.logo-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    object-fit: contain;
+    transition: transform 0.4s;
+    background: transparent;
+}
+.hero-logo {
+    width: 220px;
+    margin: 0 auto 30px;
+    opacity: 0;
+    animation: fadeInUp 1s 0.3s forwards;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.25));
+}
+.footer-logo .logo-img {
+    display: none;
+}
