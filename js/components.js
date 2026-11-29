@@ -1,7 +1,5 @@
-// ===== КОМПОНЕНТЫ САЙТА =====
 const Components = {
 
-    // ===== NAVBAR =====
     navbar() {
         const nav = document.createElement('nav');
         nav.className = 'navbar';
@@ -57,7 +55,6 @@ const Components = {
         return nav;
     },
 
-    // ===== MOBILE MENU =====
     mobileMenu() {
         const menu = document.createElement('div');
         menu.className = 'mobile-menu';
@@ -88,7 +85,6 @@ const Components = {
         return menu;
     },
 
-    // ===== ABOUT CARD =====
     aboutCard(card) {
         const el = document.createElement('div');
         el.className = 'about-card';
@@ -100,7 +96,6 @@ const Components = {
         return el;
     },
 
-    // ===== MENU CATEGORY =====
     menuCategory(cat) {
         const el = document.createElement('div');
         el.className = 'menu-category';
@@ -124,7 +119,10 @@ const Components = {
             const imgDiv = document.createElement('div');
             imgDiv.className = 'menu-item-img';
             if (item.image) {
-                imgDiv.innerHTML = `<img src="menu-images/${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='<div class=\\'menu-item-placeholder\\'>🍽️</div>'">`;
+                const imgSrc = item.image.startsWith('http')
+                    ? item.image
+                    : `menu-images/${item.image}`;
+                imgDiv.innerHTML = `<img src="${imgSrc}" alt="${item.name}" onerror="this.parentElement.innerHTML='<div class=\\'menu-item-placeholder\\'>🍽️</div>'">`;
             } else {
                 imgDiv.innerHTML = '<div class="menu-item-placeholder">🍽️</div>';
             }
@@ -145,24 +143,9 @@ const Components = {
         });
 
         el.appendChild(grid);
-
-        // Обработчики кнопок "+"
-        setTimeout(() => {
-            el.querySelectorAll('.menu-item-add').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    Cart.add({
-                        code: btn.dataset.code,
-                        name: btn.dataset.name,
-                        price: parseInt(btn.dataset.price)
-                    });
-                });
-            });
-        }, 0);
-
         return el;
     },
 
-    // ===== TARIFF CARD =====
     tariffCard(t) {
         const el = document.createElement('div');
         el.className = 'tariff-card' + (t.featured ? ' featured' : '');
@@ -182,7 +165,6 @@ const Components = {
         return el;
     },
 
-    // ===== FOOTER =====
     footer() {
         const footer = document.createElement('footer');
         footer.className = 'footer';
@@ -218,7 +200,6 @@ const Components = {
         return footer;
     },
 
-    // ===== CART FAB =====
     cartButton() {
         const btn = document.createElement('button');
         btn.className = 'cart-fab';
@@ -228,7 +209,6 @@ const Components = {
         return btn;
     },
 
-    // ===== CART MODAL =====
     cartModal() {
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay';
@@ -255,26 +235,19 @@ const Components = {
             </div>
         `;
 
-        // Закрытие по крестику
         setTimeout(() => {
             const closeBtn = document.getElementById('cartModalClose');
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => Cart.closeModal());
-            }
+            if (closeBtn) closeBtn.addEventListener('click', () => Cart.closeModal());
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) Cart.closeModal();
             });
-
             const submitBtn = document.getElementById('cartSubmitBtn');
-            if (submitBtn) {
-                submitBtn.addEventListener('click', () => Cart.submit());
-            }
+            if (submitBtn) submitBtn.addEventListener('click', () => Cart.submit());
         }, 0);
 
         return overlay;
     },
 
-    // ===== CART ITEM ROW =====
     cartItemRow(item) {
         const row = document.createElement('div');
         row.className = 'cart-item-row';
@@ -302,7 +275,6 @@ const Components = {
         return row;
     },
 
-    // ===== TOAST =====
     toast(message) {
         const existing = document.getElementById('toast');
         if (existing) existing.remove();
