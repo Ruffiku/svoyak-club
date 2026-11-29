@@ -1,0 +1,21 @@
+{
+  "name": "СВОЯК — Бильярдный клуб",
+  "short_name": "СВОЯК",
+  "description": "Бильярдный клуб в Чехове",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#2d8a4e",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
