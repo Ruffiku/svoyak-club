@@ -42,12 +42,12 @@ const Components = {
         const burger = document.createElement('button');
         burger.className = 'burger';
         burger.innerHTML = '<span></span><span></span><span></span>';
-        burger.addEventListener('click', () => {
-            burger.classList.toggle('active');
-            const mobileMenu = document.getElementById('mobileMenu');
-            if (mobileMenu) mobileMenu.classList.toggle('active');
-            document.body.style.overflow = burger.classList.contains('active') ? 'hidden' : '';
-        });
+        // Обработчик добавляется в app.js
+        
+        nav.appendChild(logoLink);
+        nav.appendChild(navLinks);
+        nav.appendChild(burger);
+        return nav;
 
         nav.appendChild(logoLink);
         nav.appendChild(navLinks);
