@@ -32,10 +32,11 @@ function buildHero() {
 
     const top = document.createElement('div');
     top.className = 'hero-top';
-    top.innerHTML = `<a href="tel:${SITE_CONTENT.contacts.phoneRaw}" class="pill-badge">Бронь по телефону</a>`;
+    top.innerHTML = `<a href="#booking" class="pill-badge">Бронь по телефону</a>`;
 
     const h1 = document.createElement('h1');
-    h1.innerHTML = `СВОЯК<span class="hero-ball"><span class="ball-shine"></span><span class="ball-eight">8</span></span><span class="green">БИЛЬЯРД</span>`;
+    // Шар 8 встроен в слово СВОЯК вместо буквы О
+    h1.innerHTML = `СВ<span class="hero-ball"><span class="ball-shine"></span><span class="ball-eight">8</span></span>ЯК<span class="green">БИЛЬЯРД</span>`;
 
     const meta = document.createElement('div');
     meta.className = 'hero-meta';
@@ -48,20 +49,19 @@ function buildHero() {
 
     const videoBlock = document.createElement('div');
     videoBlock.className = 'hero-video-block';
-    
+
     const iframe = document.createElement('iframe');
     iframe.src = 'https://rutube.ru/play/embed/9c62dd94ae187d4be2f7e9555ddc7a12?autoplay=1&muted=1&p=1';
     iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock');
     iframe.setAttribute('allowfullscreen', '');
     iframe.setAttribute('frameborder', '0');
-    iframe.setAttribute('title', 'СВОЯК — видео');
-    // Для iOS/Safari
     iframe.setAttribute('playsinline', '');
-    
+    iframe.setAttribute('title', 'СВОЯК — видео');
+
     const videoBadge = document.createElement('div');
     videoBadge.className = 'hero-video-badge pill-badge pill-badge--light';
     videoBadge.textContent = '▶ Видео клуба';
-    
+
     videoBlock.appendChild(iframe);
     videoBlock.appendChild(videoBadge);
 
@@ -112,6 +112,16 @@ function buildAbout() {
         <p class="section__desc">${SITE_CONTENT.about.description}</p>
     `;
 
+    // ===== БАННЕР С ФОТО ЗАЛА =====
+    const bannerUrl = (SITE_CONTENT.about && SITE_CONTENT.about.banner) || 'club.jpg';
+    const banner = document.createElement('div');
+    banner.className = 'about-banner reveal';
+    banner.innerHTML = `
+        <img src="${bannerUrl}" alt="Игровой зал СВОЯК" loading="lazy">
+        <span class="about-banner-badge pill-badge pill-badge--light">🎱 Зал • Столы Riley 12 ft</span>
+        <span class="about-banner-caption">Свет, сукно и правильная атмосфера</span>
+    `;
+
     const grid = document.createElement('div');
     grid.className = 'about-grid';
     SITE_CONTENT.about.cards.forEach(card => {
@@ -121,6 +131,7 @@ function buildAbout() {
     });
 
     container.appendChild(header);
+    container.appendChild(banner);
     container.appendChild(grid);
     section.appendChild(container);
     return section;
@@ -165,14 +176,14 @@ function buildMenu() {
 
 function buildTariffs() {
     const section = document.createElement('section');
-    section.className = 'tariffs section section--alt';
+    section.className = 'tariffs section';
     section.id = 'tariffs';
 
     const container = document.createElement('div');
     container.className = 'container';
 
     const header = document.createElement('div');
-    header.className = 'section__header reveal';
+    header.className = 'section__header centered reveal';
     header.innerHTML = `
         <span class="section__label">Тарифы</span>
         <h2 class="section__title">Выбери свой формат</h2>
@@ -229,7 +240,7 @@ function buildGallery() {
 
 function buildBooking() {
     const section = document.createElement('section');
-    section.className = 'booking section section--alt';
+    section.className = 'booking section';
     section.id = 'booking';
 
     const container = document.createElement('div');
@@ -355,7 +366,7 @@ function buildBooking() {
 
 function buildContacts() {
     const section = document.createElement('section');
-    section.className = 'contacts section';
+    section.className = 'contacts section section--alt';
     section.id = 'contacts';
 
     const container = document.createElement('div');
@@ -429,7 +440,15 @@ function initInteractions() {
             const href = a.getAttribute('href');
             if (href === '#') return;
             const target = document.querySelector(href);
-            if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const b = document.querySelector('.burger');
+                const m = document.getElementById('mobileMenu');
+                if (b) b.classList.remove('active');
+                if (m) m.classList.remove('active');
+                document.body.style.overflow = '';
+            }
         });
     });
 }
