@@ -209,19 +209,21 @@ function switchMenuCategory(newIndex) {
     if (newIndex === currentMenuIndex) return;
     if (newIndex < 0 || newIndex >= MENU_DATA.length) return;
 
-    const direction = newIndex > currentMenuIndex ? 1 : -1;
     const slides = document.querySelectorAll('.menu-category-slide');
     const tabs = document.querySelectorAll('.menu-nav-btn');
 
-    slides[currentMenuIndex].classList.remove('active');
-    slides[currentMenuIndex].classList.add(direction > 0 ? 'exit-left' : '');
-    tabs[currentMenuIndex].classList.remove('active');
+    // Сбрасываем все слайды и вкладки
+    slides.forEach(slide => {
+        slide.classList.remove('active', 'exit-left', 'exit-right');
+    });
+    tabs.forEach(tab => tab.classList.remove('active'));
 
+    // Активируем новый слайд
     currentMenuIndex = newIndex;
-    slides[currentMenuIndex].classList.remove('exit-left');
     slides[currentMenuIndex].classList.add('active');
     tabs[currentMenuIndex].classList.add('active');
 
+    // Скроллим к меню если нужно
     const menuSection = document.getElementById('menu');
     if (menuSection) {
         const rect = menuSection.getBoundingClientRect();
@@ -230,6 +232,7 @@ function switchMenuCategory(newIndex) {
         }
     }
 
+    // Перепривязываем обработчики кнопок "+"
     setTimeout(() => {
         const activeSlide = slides[currentMenuIndex];
         activeSlide.querySelectorAll('.menu-item-add').forEach(btn => {
