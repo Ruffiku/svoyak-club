@@ -529,6 +529,8 @@
         }
 
         /* ===== БРОНИ СТОЛА ===== */
+        .table-option.table-pending { opacity: .75; border-color: rgba(240,192,64,.5); position: relative; }
+        .table-option.table-pending::after { content: '⏳ ждёт подтверждения'; position: absolute; bottom: 4px; left: 0; right: 0; font-size: 9px; color: #f0c040; text-align: center; }
         .table-bookings {
             display: none;
             flex-direction: column;
@@ -1135,6 +1137,35 @@
             return h * 60 + m;
         }
 
+        // Статусы-«заглушки» не блокируют стол (отклонённые/архивные можно пересоздать)
+        const NON_BLOCKING_STATUSES = ['rejected', 'cancelled', 'completed', 'archived'];
+
+        function isBookingActive(b) {
+            return !b.status || !NON_BLOCKING_STATUSES.includes(b.status);
+        }
+
+
+        // Статус конфликтующей брони для стола (по текущему выбранному времени)
+        function bookingStatusOf(tableNum) {
+            const date = document.querySelector('input[name="date"]').value;
+            const time = document.querySelector('select[name="time"]').value;
+            const hours = parseInt(document.querySelector('select[name="hours"]').value);
+            if (!date || !time) return null;
+            const newStart = timeToMinutes(time);
+            const newEnd = newStart + hours * 60;
+            let st = null;
+            Object.values(lastBookingsCache).forEach(booking => {
+                if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
+                    const bs = timeToMinutes(booking.time);
+                    const be = bs + booking.hours * 60;
+                    if (newStart < be && newEnd > bs) {
+                        st = booking.status || 'pending';
+                    }
+                }
+            });
+            return st;
+        }
+
         function checkAvailability() {
             const tariff = document.getElementById('selectedTariff').value;
             const date = document.querySelector('input[name="date"]').value;
@@ -1157,7 +1188,7 @@
                         
                         let isOccupied = false;
                         Object.values(bookings).forEach(booking => {
-                            if (booking.table === tableNum && booking.date === date) {
+                            if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
                                 const bookStart = timeToMinutes(booking.time);
                                 const bookEnd = bookStart + booking.hours * 60;
                                 if (newStart < bookEnd && newEnd > bookStart) {
@@ -1166,18 +1197,29 @@
                             }
                         });
                         
-                        if (isOccupied) {
-                            tableEl.classList.add('disabled');
+                        const isAdminBlocked = isOccupied && bookingStatusOf(tableNum) === 'confirmed';
+                        const isPendingMine = isOccupied && bookingStatusOf(tableNum) === 'pending';
+                        tableEl.classList.toggle('disabled', isAdminBlocked);
+                        tableEl.classList.toggle('table-pending', isPendingMine && !isAdminBlocked);
+                        if (isAdminBlocked) {
                             tableEl.classList.remove('selected');
                             if (parseInt(document.getElementById('selectedTable').value) === tableNum) {
                                 document.getElementById('selectedTable').value = '';
                             }
-                        } else {
-                            tableEl.classList.remove('disabled');
                         }
                     });
                 });
         }
+
+        // ===== КЭШ БРОНЕЙ + ЖИВАЯ СИНХРОНИЗАЦИЯ С FIREBASE =====
+        let lastBookingsCache = {};
+        db.ref('bookings').on('value', snap => {
+            lastBookingsCache = snap.val() || {};
+            // при любом изменении в админке пересчитываем доступность столов
+            checkAvailability();
+            const selectedTable = document.getElementById('selectedTable').value;
+            if (selectedTable) loadTableBookings(parseInt(selectedTable));
+        });
 
         // ===== ЗАГРУЗКА БРОНЕЙ СТОЛА =====
         function loadTableBookings(tableNum) {
@@ -1191,7 +1233,7 @@
                 .then(snap => {
                     const bookings = snap.val() || {};
                     const tableBookings = Object.values(bookings)
-                        .filter(b => b.table === tableNum)
+                        .filter(b => b.table === tableNum && isBookingActive(b))
                         .sort((a, b) => {
                             if (a.date !== b.date) return a.date.localeCompare(b.date);
                             return timeToMinutes(a.time) - timeToMinutes(b.time);
@@ -1241,7 +1283,7 @@
                     let isOccupied = false;
                     
                     Object.values(bookings).forEach(booking => {
-                        if (booking.table === table && booking.date === date) {
+                        if (booking.table === table && booking.date === date && isBookingActive(booking)) {
                             const bookStart = timeToMinutes(booking.time);
                             const bookEnd = bookStart + booking.hours * 60;
                             if (newStart < bookEnd && newEnd > bookStart) {
@@ -1256,6 +1298,8 @@
                     }
                     
                     const data = {
+                        id: 'BK-' + Date.now().toString(36).toUpperCase(), // читаемый ID для админ-панели
+                        status: 'pending', // без статуса админ не сможет принять/отклонить бронь
                         name: formData.get('name').trim(),
                         phone: formData.get('phone').trim(),
                         date: date,
@@ -1273,7 +1317,7 @@
                     btn.disabled = true;
                     btn.textContent = 'Отправка...';
                     
-                    return db.ref('bookings').push(data);
+                    return Booking.submit(data);
                 })
                 .then(() => {
                     form.reset();
