@@ -189,6 +189,7 @@
         function logout() { sessionStorage.removeItem('admin_auth'); location.reload(); }
         function listenToData() {
             db.ref('orders').on('value', (snapshot) => { allOrders = snapshot.val() || {}; if (currentSection === 'orders') renderContent(); updateBadges(); });
+            db.ref('menu').on('value', () => { if (currentSection === 'menu') renderContent(); });
             db.ref('bookings').on('value', (snapshot) => { allBookings = snapshot.val() || {}; if (currentSection === 'bookings') renderContent(); updateBadges(); });
         }
         function updateBadges() {
@@ -253,7 +254,7 @@
                 filters.appendChild(btn);
             });
             container.appendChild(filters);
-            const orders = Object.values(allOrders);
+            const orders = Object.entries(allOrders).map(([key, o]) => ({ ...o, id: o.id || 'ORD-' + key }));
             const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
             filtered.sort((a, b) => { if (a.status === 'pending' && b.status !== 'pending') return -1; if (a.status !== 'pending' && b.status === 'pending') return 1; return new Date(b.date) - new Date(a.date); });
             if (filtered.length === 0) { container.innerHTML += `<div class="empty-state"><div>📭</div><p>Заказов ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p></div>`; return; }
@@ -283,7 +284,7 @@
                 filters.appendChild(btn);
             });
             container.appendChild(filters);
-            const bookings = Object.values(allBookings);
+            const bookings = Object.entries(allBookings).map(([key, b]) => ({ ...b, id: b.id || 'BK-' + key }));
             const filtered = currentFilter === 'all' ? bookings : bookings.filter(b => b.status === currentFilter);
             filtered.sort((a, b) => { if (a.status === 'pending' && b.status !== 'pending') return -1; if (a.status !== 'pending' && b.status === 'pending') return 1; return new Date(b.date) - new Date(a.date); });
             if (filtered.length === 0) { container.innerHTML += `<div class="empty-state"><div>📭</div><p>Бронирований ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p></div>`; return; }

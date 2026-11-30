@@ -437,6 +437,12 @@
 
             db.ref('orders/' + order.id).set(order)
                 .then(() => {
+                    // Живая синхронизация: следим за статусом этого заказа
+                    db.ref('orders/' + order.id + '/status').on('value', s => {
+                        const st = s.val();
+                        if (st === 'accepted') showToast('✅ Заказ ' + order.id + ' принят!');
+                        if (st === 'rejected') showToast('❌ Заказ ' + order.id + ' отклонён');
+                    });
                     cart = [];
                     saveCart();
                     document.getElementById('cartModal').classList.remove('active');
