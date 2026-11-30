@@ -698,17 +698,62 @@
             opacity: 1;
         }
 
+        /* ===== ДЫМОК (только ПК) ===== */
+        .smoke-layer { display: none; }
+        .smoke-puff {
+            position: absolute;
+            bottom: -160px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 40%,
+                        rgba(220,220,225,0.16),
+                        rgba(200,200,210,0.07) 45%,
+                        transparent 70%);
+            filter: blur(28px);
+            pointer-events: none;
+            animation: smokeRise linear infinite;
+        }
+        @keyframes smokeRise {
+            0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+            15%  { opacity: 0.55; }
+            60%  { opacity: 0.35; }
+            100% { transform: translateY(-95vh) translateX(80px) scale(1.8); opacity: 0; }
+        }
+
+        /* ===== МЕРЦАНИЕ СЛОГАНА (перегоревшая лампа, только ПК) ===== */
+        @keyframes faultyBulbFlicker {
+            0%     { opacity: 1;    text-shadow: 0 4px 30px rgba(0,0,0,0.6), 0 0 18px rgba(245,242,237,0.25); }
+            8%     { opacity: 0.15; text-shadow: none; }
+            10%    { opacity: 0.9;  text-shadow: 0 4px 30px rgba(0,0,0,0.6), 0 0 22px rgba(245,242,237,0.35); }
+            12%    { opacity: 0.2;  text-shadow: none; }
+            14%    { opacity: 1; }
+            32%    { opacity: 1; }
+            33%    { opacity: 0.1;  text-shadow: none; }
+            34.5%  { opacity: 0.85; }
+            36%    { opacity: 0.15; text-shadow: none; }
+            37.5%  { opacity: 1;    text-shadow: 0 4px 30px rgba(0,0,0,0.6), 0 0 20px rgba(245,242,237,0.3); }
+            62%    { opacity: 1; }
+            63%    { opacity: 0.25; text-shadow: none; }
+            64%    { opacity: 1; }
+            66%    { opacity: 0.1; }
+            67%    { opacity: 0.95; }
+            100%   { opacity: 1;    text-shadow: 0 4px 30px rgba(0,0,0,0.6), 0 0 18px rgba(245,242,237,0.25); }
+        }
+
         /* ===== ПК ВЕРСИЯ (>1024px) ===== */
         @media (min-width: 1025px) {
             /* Логотип скрыт в ПК версии */
             .hero-logo-wrap { display: none; }
 
-            /* Слоган: меньше размером, в одну строку, ниже на 25% */
+            /* Дымок виден только на ПК */
+            .smoke-layer { display: block; }
+
+            /* Слоган: меньше размером, в одну строку, ниже на 25% + мерцание */
             .hero-center { top: calc(290px + 25vh); }
             .hero-slogan {
                 font-size: clamp(22px, 2.4vw, 38px);
                 letter-spacing: 3px;
                 white-space: nowrap;
+                animation: faultyBulbFlicker 5s linear infinite;
             }
 
             /* Кнопки справа — крупнее */
@@ -812,6 +857,15 @@
 <body>
     <section class="hero">
         <div class="hero-bg"></div>
+
+        <!-- Дымок (только ПК) -->
+        <div class="smoke-layer" style="position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;">
+            <div class="smoke-puff" style="left:8%;  width:340px; height:340px; animation-duration:16s; animation-delay:0s;"></div>
+            <div class="smoke-puff" style="left:28%; width:260px; height:260px; animation-duration:20s; animation-delay:5s;"></div>
+            <div class="smoke-puff" style="left:50%; width:400px; height:400px; animation-duration:24s; animation-delay:2s;"></div>
+            <div class="smoke-puff" style="left:70%; width:280px; height:280px; animation-duration:18s; animation-delay:9s;"></div>
+            <div class="smoke-puff" style="left:86%; width:360px; height:360px; animation-duration:22s; animation-delay:13s;"></div>
+        </div>
 
         <div class="hero-logo-wrap">
             <img src="logo.png" alt="СВОЯК" class="hero-logo">
