@@ -98,6 +98,7 @@
             text-shadow: 0 4px 30px rgba(0,0,0,0.6);
             line-height: 1.15;
             transition: opacity 0.3s ease;
+            white-space: nowrap;
         }
 
         /* ===== КНОПКИ ===== */
@@ -457,18 +458,29 @@
         /* ===== ВЫБОР СТОЛА ===== */
         .table-selector {
             display: none;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 16px;
             margin-top: 8px;
         }
         .table-selector.visible {
             display: grid;
         }
+        /* Кнопки столов — в виде прямоугольных бильярдных столов, одного размера */
         .table-option {
-            aspect-ratio: 1;
-            background: rgba(255,255,255,0.05);
-            border: 2px solid rgba(255,255,255,0.15);
-            border-radius: 50%;
+            width: 100%;
+            aspect-ratio: 2 / 1;
+            background:
+                radial-gradient(circle at 15% 25%, rgba(245,242,237,0.9) 0 4px, transparent 5px),
+                radial-gradient(circle at 15% 75%, rgba(245,242,237,0.9) 0 4px, transparent 5px),
+                radial-gradient(circle at 85% 25%, rgba(245,242,237,0.9) 0 4px, transparent 5px),
+                radial-gradient(circle at 85% 75%, rgba(245,242,237,0.9) 0 4px, transparent 5px),
+                radial-gradient(circle at 50% 12%, rgba(20,20,20,0.85) 0 6px, transparent 7px),
+                radial-gradient(circle at 50% 88%, rgba(20,20,20,0.85) 0 6px, transparent 7px),
+                linear-gradient(rgba(45,74,50,0.35), rgba(45,74,50,0.35)),
+                #2f5d3a;
+            border: 6px solid #5c3a21;
+            border-radius: 14px;
+            box-shadow: inset 0 0 18px rgba(0,0,0,0.45), 0 4px 14px rgba(0,0,0,0.3);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -479,18 +491,18 @@
         }
         .table-option:hover:not(.disabled) {
             border-color: var(--c-green);
-            background: rgba(45,74,50,0.15);
-            transform: scale(1.05);
+            transform: scale(1.03);
         }
         .table-option.selected {
             border-color: var(--c-green);
-            background: rgba(45,74,50,0.3);
-            box-shadow: 0 0 20px rgba(45,74,50,0.4);
+            box-shadow: inset 0 0 18px rgba(0,0,0,0.45), 0 0 20px rgba(45,74,50,0.6);
         }
         .table-option.disabled {
-            opacity: 0.3;
+            opacity: 0.35;
             cursor: not-allowed;
-            background: rgba(139,42,26,0.2);
+            background:
+                linear-gradient(rgba(139,42,26,0.45), rgba(139,42,26,0.45)),
+                #2f5d3a;
             border-color: var(--c-red);
         }
         .table-option.disabled::after {
@@ -505,13 +517,15 @@
             font-size: 32px;
             font-weight: 700;
             color: var(--c-text);
+            text-shadow: 0 2px 6px rgba(0,0,0,0.7);
         }
         .table-label {
             font-size: 10px;
-            color: var(--c-text-dim);
-            margin-top: 4px;
+            color: rgba(245,242,237,0.75);
+            margin-top: 2px;
             text-transform: uppercase;
             letter-spacing: 1px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.7);
         }
 
         /* ===== БРОНИ СТОЛА ===== */
@@ -682,6 +696,28 @@
             opacity: 1;
         }
 
+        /* ===== ПК ВЕРСИЯ (>1024px) ===== */
+        @media (min-width: 1025px) {
+            /* Логотип скрыт в ПК версии */
+            .hero-logo-wrap { display: none; }
+
+            /* Слоган: меньше размером, в одну строку, ниже на 25% */
+            .hero-center { top: calc(290px + 25vh); }
+            .hero-slogan {
+                font-size: clamp(22px, 2.4vw, 38px);
+                letter-spacing: 3px;
+                white-space: nowrap;
+            }
+
+            /* Кнопки справа — крупнее */
+            .hero-btn {
+                padding: 22px 48px;
+                font-size: 17px;
+                letter-spacing: 3px;
+                min-width: 280px;
+            }
+        }
+
         /* ===== АДАПТИВ ===== */
         @media (max-width: 1024px) {
             .hero-logo-wrap { top: 30px; left: 30px; }
@@ -780,7 +816,7 @@
         </div>
 
         <div class="hero-center">
-            <div class="hero-slogan">ИГРАЙ. ОТДЫХАЙ.<br>ПОБЕЖДАЙ.</div>
+            <div class="hero-slogan">ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.</div>
         </div>
 
         <div class="hero-right">
@@ -897,7 +933,7 @@
                     <input type="hidden" name="tariff" id="selectedTariff" required>
                     <input type="hidden" name="price" id="selectedPrice">
                 </div>
-                
+
                 <!-- Выбор стола -->
                 <div class="form-group">
                     <label>Выберите стол *</label>
@@ -1052,12 +1088,12 @@
             document.getElementById('selectedPrice').value = price;
             document.getElementById('selectedTable').value = '';
             document.getElementById('tableBookings').classList.remove('visible');
-            
+
             const selector = document.getElementById('tableSelector');
             selector.innerHTML = '';
-            
+
             const tables = tableConfig[tariff];
-            
+
             if (tables.length === 1) {
                 // VIP - один стол, автоматически
                 document.getElementById('selectedTable').value = tables[0];
@@ -1081,7 +1117,7 @@
                 });
                 selector.classList.add('visible');
             }
-            
+
             checkAvailability();
         }
 
@@ -1104,21 +1140,21 @@
             const date = document.querySelector('input[name="date"]').value;
             const time = document.querySelector('select[name="time"]').value;
             const hours = parseInt(document.querySelector('select[name="hours"]').value);
-            
+
             if (!tariff || !date || !time) return;
-            
+
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
-            
+
             db.ref('bookings').once('value')
                 .then(snap => {
                     const bookings = snap.val() || {};
                     const tables = tableConfig[tariff];
-                    
+
                     tables.forEach(tableNum => {
                         const tableEl = document.querySelector(`.table-option:nth-child(${tables.indexOf(tableNum) + 1})`);
                         if (!tableEl) return;
-                        
+
                         let isOccupied = false;
                         Object.values(bookings).forEach(booking => {
                             if (booking.table === tableNum && booking.date === date) {
@@ -1129,7 +1165,7 @@
                                 }
                             }
                         });
-                        
+
                         if (isOccupied) {
                             tableEl.classList.add('disabled');
                             tableEl.classList.remove('selected');
@@ -1147,10 +1183,10 @@
         function loadTableBookings(tableNum) {
             const bookingsDiv = document.getElementById('tableBookings');
             const listDiv = document.getElementById('bookingsList');
-            
+
             bookingsDiv.classList.add('visible');
             listDiv.innerHTML = '<div class="no-bookings">Загрузка...</div>';
-            
+
             db.ref('bookings').once('value')
                 .then(snap => {
                     const bookings = snap.val() || {};
@@ -1160,7 +1196,7 @@
                             if (a.date !== b.date) return a.date.localeCompare(b.date);
                             return timeToMinutes(a.time) - timeToMinutes(b.time);
                         });
-                    
+
                     if (tableBookings.length === 0) {
                         listDiv.innerHTML = '<div class="no-bookings">Броней пока нет</div>';
                     } else {
@@ -1181,7 +1217,7 @@
             e.preventDefault();
             const form = e.target;
             const formData = new FormData(form);
-            
+
             if (!document.getElementById('selectedTariff').value) {
                 showToast('⚠️ Выберите тариф');
                 return;
@@ -1190,7 +1226,7 @@
                 showToast('⚠️ Выберите стол');
                 return;
             }
-            
+
             // Финальная проверка доступности
             const date = formData.get('date');
             const time = formData.get('time');
@@ -1198,12 +1234,12 @@
             const table = parseInt(document.getElementById('selectedTable').value);
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
-            
+
             db.ref('bookings').once('value')
                 .then(snap => {
                     const bookings = snap.val() || {};
                     let isOccupied = false;
-                    
+
                     Object.values(bookings).forEach(booking => {
                         if (booking.table === table && booking.date === date) {
                             const bookStart = timeToMinutes(booking.time);
@@ -1213,12 +1249,12 @@
                             }
                         }
                     });
-                    
+
                     if (isOccupied) {
                         showToast('❌ Этот стол уже занят на выбранное время');
                         return;
                     }
-                    
+
                     const data = {
                         name: formData.get('name').trim(),
                         phone: formData.get('phone').trim(),
@@ -1232,11 +1268,11 @@
                         comment: formData.get('comment').trim(),
                         createdAt: new Date().toISOString()
                     };
-                    
+
                     const btn = document.getElementById('bookingSubmitBtn');
                     btn.disabled = true;
                     btn.textContent = 'Отправка...';
-                    
+
                     return db.ref('bookings').push(data);
                 })
                 .then(() => {
@@ -1294,7 +1330,7 @@
         (function() {
             const sloganEl = document.querySelector('.hero-slogan');
             const words = ['ИГРАЙ', 'ПОБЕЖДАЙ', 'ОТДЫХАЙ'];
-            const fullText = 'ИГРАЙ. ОТДЫХАЙ.<br>ПОБЕЖДАЙ.';
+            const fullText = 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.';
             const mq = window.matchMedia('(max-width: 768px)');
             let currentWord = 0;
             let intervalId = null;
