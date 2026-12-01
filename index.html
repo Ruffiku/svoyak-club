@@ -61,7 +61,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .modal.modal-booking{max-width:960px}
 .booking-layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
 
-/* ===== BOOKING CHART (вместо таблицы слева) ===== */
+/* ===== BOOKING CHART ===== */
 .schedule-side{position:sticky;top:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:16px}
 .schedule-side-title{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .schedule-side-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-green-light);box-shadow:0 0 8px var(--c-green-light)}
@@ -87,13 +87,6 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .booking-chart-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
 .booking-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
 .booking-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
-<div class="schedule-types">
-    <div><b>№1–3</b> — <span class="t-rus">русский бильярд</span></div>
-    <div><b>№4</b> — <span class="t-vip">VIP-зона</span></div>
-    <div><b>№5–6</b> — <span class="t-pool">пул (американский)</span></div>
-</div>
-
-.schedule-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
 
 /* Сноска с типами столов + подписи типов в графике */
 .schedule-types{margin-top:10px;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.4;color:var(--c-text-dim)}
@@ -103,7 +96,9 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .schedule-types .t-pool{color:var(--c-yellow)}
 .booking-chart-row-label{flex-direction:column;gap:2px;padding:6px 4px}
 .row-type{font-family:var(--font-body);font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--c-text-dim)}
-    
+
+.schedule-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
+
 .booking-form{display:flex;flex-direction:column;gap:16px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-group{display:flex;flex-direction:column;gap:6px}
@@ -325,7 +320,6 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
     .form-row{grid-template-columns:1fr}.tariff-selector{grid-template-columns:1fr}
     .contact-info-grid{grid-template-columns:1fr}.modal-gallery{grid-template-columns:repeat(3,1fr)}
     .modal{padding:24px 18px}#toast{bottom:70px}
-    /* График броней в модалке — НАВЕРХ на мобильном */
     .schedule-side{order:-1;position:static;margin-bottom:16px}
     .schedule-scroll{max-height:220px}
     .scale-bar{height:26px}.scale-hours span{font-size:7px}
@@ -405,7 +399,6 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
             <button class="admin-tab" data-tab="texts">Тексты сайта</button>
         </div>
 
-        <!-- БРОНИРОВАНИЯ -->
         <div class="admin-panel active" id="panel-bookings">
             <div class="admin-stats" id="bookingStats"></div>
             <div class="admin-filters" id="bookingFilters">
@@ -420,7 +413,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                 <div class="form-group"><label>Дата</label><input type="date" id="manualDate" onchange="renderHotelChart()"></div>
                 <div class="form-group"><label>Время начала</label><input type="time" id="manualTime" step="900"></div>
                 <div class="form-group"><label>Часов</label><select id="manualHours"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
-                <div class="form-group"><label>Стол</label><select id="manualTable"><option value="1">Стол 1</option><option value="2">Стол 2</option><option value="3">Стол 3</option><option value="4">VIP 4</option><option value="5">Пул 5</option><option value="6">Пул 6</option></select></div>
+                <div class="form-group"><label>Стол</label><select id="manualTable"><option value="1">№1 · Русский</option><option value="2">№2 · Русский</option><option value="3">№3 · Русский</option><option value="4">№4 · VIP</option><option value="5">№5 · Пул</option><option value="6">№6 · Пул</option></select></div>
                 <div class="form-group"><label>Имя гостя</label><input type="text" id="manualName" placeholder="Имя"></div>
                 <div class="form-group"><label>Телефон</label><input type="tel" id="manualPhone" placeholder="+7..."></div>
                 <div class="form-group"><label>Тариф</label><select id="manualTariff"><option value="standard">Русский</option><option value="premium">VIP</option><option value="pool">Пул</option></select></div>
@@ -438,7 +431,6 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
             </div>
         </div>
 
-        <!-- ЗАКАЗЫ -->
         <div class="admin-panel" id="panel-orders">
             <div class="admin-stats" id="orderStats"></div>
             <div class="admin-filters" id="orderFilters">
@@ -451,14 +443,12 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
             <div id="ordersList"></div>
         </div>
 
-        <!-- МЕНЮ -->
         <div class="admin-panel" id="panel-menu">
             <div class="menu-editor" id="menuEditor"></div>
             <button class="btn-add-category" onclick="addMenuCategory()" style="margin-top:12px">+ Добавить категорию</button>
             <button class="btn-save-texts" onclick="saveMenu()" style="margin-top:12px">💾 Сохранить меню</button>
         </div>
 
-        <!-- ТЕКСТЫ -->
         <div class="admin-panel" id="panel-texts">
             <div class="text-editor" id="textEditor"></div>
             <button class="btn-save-texts" onclick="saveSiteTexts()" style="margin-top:12px">💾 Сохранить тексты</button>
@@ -481,6 +471,11 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                     <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
                     <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
                     <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+                </div>
+                <div class="schedule-types">
+                    <div><b>№1–3</b> — <span class="t-rus">русский бильярд</span></div>
+                    <div><b>№4</b> — <span class="t-vip">VIP-зона</span></div>
+                    <div><b>№5–6</b> — <span class="t-pool">пул (американский)</span></div>
                 </div>
                 <div class="schedule-note">Обновляется автоматически</div>
             </aside>
@@ -505,7 +500,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                     <label>Выберите тариф *</label>
                     <div class="tariff-selector">
                         <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Русский</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
-                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">VIP</div><div class="tariff-option-type">Американский бильярд</div><div class="tariff-option-price">650 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">VIP</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
                         <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
                     </div>
                     <input type="hidden" name="tariff" id="selectedTariff" required>
@@ -667,6 +662,7 @@ function formatPhone(input) {
    BOOKING LOGIC
    ============================================================ */
 const tableConfig = { standard: [1,2,3], premium: [4], pool: [5,6] };
+const TABLE_TYPES = {1:'Русский',2:'Русский',3:'Русский',4:'VIP',5:'Пул',6:'Пул'};
 const WORK_HOURS = [14,15,16,17,18,19,20,21,22,23,0,1,2];
 function timeToMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
 function toLinear(h, m) { return ((h < 14 ? h + 24 : h) * 60) + (m || 0); }
@@ -694,7 +690,7 @@ function selectTariff(el, tariff, price) {
     const tables = tableConfig[tariff];
     if (tables.length === 1) {
         document.getElementById('selectedTable').value = tables[0];
-        selector.innerHTML = `<div class="table-option selected" style="cursor:default;"><div class="table-number">${tables[0]}</div><div class="table-label">VIP</div></div>`;
+        selector.innerHTML = `<div class="table-option selected" style="cursor:default;"><div class="table-number">${tables[0]}</div><div class="table-label">${TABLE_TYPES[tables[0]]}</div></div>`;
         selector.classList.add('visible');
     } else {
         tables.forEach(num => {
@@ -724,8 +720,6 @@ function checkAvailability() {
     const hours = parseInt(document.querySelector('select[name="hours"]').value);
     if (!tariff || !date || !time) return;
     const newStart = timeToMinutes(time), newEnd = newStart + hours * 60;
-    const tableConfig = { standard: [1,2,3], premium: [4], pool: [5,6] };
-    const TABLE_TYPES = {1:'Русский',2:'Русский',3:'Русский',4:'VIP',5:'Пул',6:'Пул'};
     tableConfig[tariff].forEach(tableNum => {
         const idx = tableConfig[tariff].indexOf(tableNum);
         const tableEl = document.querySelector(`.table-option:nth-child(${idx + 1})`); if (!tableEl) return;
@@ -753,7 +747,7 @@ function endTimeStr(time, hours) {
 }
 
 /* ============================================================
-   BOOKING CHART (в модалке бронирования — отельный график)
+   BOOKING CHART
    ============================================================ */
 function renderBookingChart() {
     const wrap = document.getElementById('bookingChart');
@@ -802,7 +796,7 @@ function renderBookingChart() {
 }
 
 /* ============================================================
-   TABLE SCALE (доступность конкретного стола)
+   TABLE SCALE
    ============================================================ */
 function renderTableScale() {
     const wrap = document.getElementById('tableScale');
@@ -1025,7 +1019,82 @@ function adminDelete(id) {
 }
 
 /* ============================================================
-   ADMIN: ORDERS (заказы меню)
+   ADMIN: HOTEL CHART
+   ============================================================ */
+function renderHotelChart() {
+    const wrap = document.getElementById('hotelChart');
+    if (!wrap) return;
+    const date = document.getElementById('manualDate').value || new Date().toISOString().slice(0, 10);
+    const allTables = [1,2,3,4,5,6];
+    const dayStart = 14 * 60, dayEnd = (24 + 3) * 60;
+    const totalMinutes = dayEnd - dayStart;
+
+    let html = `<div class="hotel-chart-header">
+        <div class="hotel-chart-label">Стол</div>
+        <div class="hotel-chart-hours">`;
+    for (let h = 14; h < 24; h++) html += `<span>${h}</span>`;
+    for (let h = 0; h < 3; h++) html += `<span>${h}</span>`;
+    html += `</div></div>`;
+
+    allTables.forEach(tableNum => {
+        html += `<div class="hotel-chart-row">
+            <div class="hotel-chart-row-label">№${tableNum}</div>
+            <div class="hotel-chart-row-bar">`;
+
+        Object.values(lastBookingsCache).forEach(b => {
+            if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
+            const [bh, bm] = b.time.split(':').map(Number);
+            const startMin = toLinear(bh, bm) - dayStart;
+            const duration = (b.hours || 1) * 60;
+            if (startMin < 0 || startMin >= totalMinutes) return;
+            const leftPct = (startMin / totalMinutes) * 100;
+            const widthPct = Math.min((duration / totalMinutes) * 100, 100 - leftPct);
+            const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
+            const tip = `${b.time}–${endTimeStr(b.time, b.hours||1)} · ${b.name || ''}`;
+            html += `<div class="hotel-booking-block ${cls}" style="left:${leftPct}%;width:${widthPct}%;">
+                <span>${b.time}</span>
+                <span class="block-tip">${tip}</span>
+            </div>`;
+        });
+
+        html += `</div></div>`;
+    });
+
+    html += `<div class="hotel-chart-legend">
+        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
+        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
+        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+    </div>`;
+
+    wrap.innerHTML = html;
+}
+
+function addManualBooking() {
+    const date = document.getElementById('manualDate').value;
+    const time = document.getElementById('manualTime').value;
+    const hours = parseInt(document.getElementById('manualHours').value);
+    const table = parseInt(document.getElementById('manualTable').value);
+    const name = document.getElementById('manualName').value.trim();
+    const phone = document.getElementById('manualPhone').value.trim();
+    const tariff = document.getElementById('manualTariff').value;
+    const status = document.getElementById('manualStatus').value;
+    if (!date || !time || !name) { showToast('⚠️ Заполните дату, время и имя'); return; }
+    const priceMap = { standard: 550, premium: 650, pool: 550 };
+    const data = {
+        id: 'BK-' + Date.now().toString(36).toUpperCase(), status,
+        name, phone, date, time, tariff, table,
+        price: priceMap[tariff] || 550, hours, people: '—', comment: 'Ручное добавление',
+        createdAt: new Date().toISOString()
+    };
+    db.ref('bookings').push(data).then(() => {
+        showToast('✅ Бронь добавлена');
+        document.getElementById('manualName').value = '';
+        document.getElementById('manualPhone').value = '';
+    }).catch(err => { console.error(err); showToast('❌ Ошибка'); });
+}
+
+/* ============================================================
+   ADMIN: ORDERS
    ============================================================ */
 let orderFilter = 'all';
 document.querySelectorAll('#orderFilters .admin-filter').forEach(btn => {
