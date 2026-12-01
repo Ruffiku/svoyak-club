@@ -465,7 +465,6 @@
         .table-selector.visible {
             display: grid;
         }
-        /* Кнопки столов — в виде прямоугольных бильярдных столов, одного размера */
         .table-option {
             width: 100%;
             aspect-ratio: 2 / 1;
@@ -576,6 +575,112 @@
             text-align: center;
             padding: 12px;
         }
+
+        /* ===== ТАЙМЛАЙН БРОНЕЙ (график) ===== */
+        .schedule-timeline {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-sm);
+        }
+        .schedule-timeline.visible {
+            display: block;
+        }
+        .schedule-timeline-header {
+            font-family: var(--font-sub);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--c-text-dim);
+            margin-bottom: 12px;
+        }
+        .timeline-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .timeline-label {
+            font-size: 10px;
+            color: var(--c-text-dim);
+            min-width: 36px;
+            text-align: right;
+            font-family: var(--font-sub);
+            letter-spacing: 0.5px;
+        }
+        .timeline-bar {
+            flex: 1;
+            height: 28px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .timeline-slot {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+        .timeline-slot.free {
+            background: rgba(45,74,50,0.3);
+            border: 1px solid rgba(45,74,50,0.5);
+        }
+        .timeline-slot.booked {
+            background: rgba(139,42,26,0.5);
+            border: 1px solid rgba(139,42,26,0.7);
+        }
+        .timeline-slot.pending {
+            background: rgba(240,192,64,0.3);
+            border: 1px solid rgba(240,192,64,0.5);
+        }
+        .timeline-slot.selected-time {
+            background: rgba(63,99,71,0.6);
+            border: 1px solid var(--c-green-light);
+            box-shadow: 0 0 8px rgba(45,74,50,0.5);
+        }
+        .timeline-hours {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            padding-left: 44px;
+        }
+        .timeline-hour-mark {
+            font-size: 9px;
+            color: rgba(255,255,255,0.25);
+            font-family: var(--font-sub);
+        }
+        .timeline-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--c-text-dim);
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+        .legend-dot.free { background: rgba(45,74,50,0.5); border: 1px solid rgba(45,74,50,0.8); }
+        .legend-dot.booked { background: rgba(139,42,26,0.6); border: 1px solid rgba(139,42,26,0.9); }
+        .legend-dot.pending { background: rgba(240,192,64,0.4); border: 1px solid rgba(240,192,64,0.7); }
 
         .btn-submit {
             padding: 14px;
@@ -698,25 +803,16 @@
             opacity: 1;
         }
 
-        /* ===== ДЫМОК (только ПК) ===== */
-        .smoke-layer { display: none; }
-        .smoke-puff {
+        /* ===== CANVAS ДЫМ (только ПК) ===== */
+        #smokeCanvas {
             position: absolute;
-            bottom: -160px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 40% 40%,
-                        rgba(220,220,225,0.16),
-                        rgba(200,200,210,0.07) 45%,
-                        transparent 70%);
-            filter: blur(28px);
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
             pointer-events: none;
-            animation: smokeRise linear infinite;
-        }
-        @keyframes smokeRise {
-            0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
-            15%  { opacity: 0.55; }
-            60%  { opacity: 0.35; }
-            100% { transform: translateY(-95vh) translateX(80px) scale(1.8); opacity: 0; }
+            display: none;
         }
 
         /* ===== МЕРЦАНИЕ СЛОГАНА (перегоревшая лампа, только ПК) ===== */
@@ -741,13 +837,11 @@
 
         /* ===== ПК ВЕРСИЯ (>1024px) ===== */
         @media (min-width: 1025px) {
-            /* Логотип скрыт в ПК версии */
             .hero-logo-wrap { display: none; }
 
-            /* Дымок виден только на ПК */
-            .smoke-layer { display: block; }
+            /* Canvas-дым виден только на ПК */
+            #smokeCanvas { display: block; }
 
-            /* Слоган: меньше размером, в одну строку, ниже на 25% + мерцание */
             .hero-center { top: calc(290px + 25vh); }
             .hero-slogan {
                 font-size: clamp(22px, 2.4vw, 38px);
@@ -756,7 +850,6 @@
                 animation: faultyBulbFlicker 5s linear infinite;
             }
 
-            /* Кнопки справа — крупнее */
             .hero-btn {
                 padding: 22px 48px;
                 font-size: 17px;
@@ -775,7 +868,9 @@
             .mini-cards { left: 30px; bottom: 60px; }
         }
         @media (max-width: 768px) {
+            /* === МОБИЛЬНЫЙ ФОН bg2.jpg === */
             .hero-bg {
+                background-image: url('bg2.jpg');
                 background-position: right center;
             }
 
@@ -785,7 +880,6 @@
                 animation: none;
             }
 
-            /* Логотип — СЛЕВА сверху + тень */
             .hero-logo-wrap {
                 top: 16px;
                 left: 16px;
@@ -796,7 +890,6 @@
                 filter: drop-shadow(0 10px 30px rgba(0,0,0,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6));
             }
 
-            /* Слоган — ПО ЦЕНТРУ */
             .hero-center {
                 top: 28%;
                 left: 50%;
@@ -810,7 +903,6 @@
                 min-height: 70px;
             }
 
-            /* Кнопки — ПО ЦЕНТРУ, прозрачные */
             .hero-right {
                 top: 50%;
                 left: 50%;
@@ -851,6 +943,10 @@
             .modal-gallery { grid-template-columns: repeat(3, 1fr); }
             .modal { padding: 24px 18px; }
             #toast { bottom: 70px; }
+
+            /* Таймлайн на мобильных — компактнее */
+            .timeline-bar { height: 22px; }
+            .timeline-label { font-size: 9px; min-width: 30px; }
         }
     </style>
 </head>
@@ -858,14 +954,8 @@
     <section class="hero">
         <div class="hero-bg"></div>
 
-        <!-- Дымок (только ПК) -->
-        <div class="smoke-layer" style="position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;">
-            <div class="smoke-puff" style="left:8%;  width:340px; height:340px; animation-duration:16s; animation-delay:0s;"></div>
-            <div class="smoke-puff" style="left:28%; width:260px; height:260px; animation-duration:20s; animation-delay:5s;"></div>
-            <div class="smoke-puff" style="left:50%; width:400px; height:400px; animation-duration:24s; animation-delay:2s;"></div>
-            <div class="smoke-puff" style="left:70%; width:280px; height:280px; animation-duration:18s; animation-delay:9s;"></div>
-            <div class="smoke-puff" style="left:86%; width:360px; height:360px; animation-duration:22s; animation-delay:13s;"></div>
-        </div>
+        <!-- Canvas-дым (только ПК, управляется JS) -->
+        <canvas id="smokeCanvas"></canvas>
 
         <div class="hero-logo-wrap">
             <img src="logo.png" alt="СВОЯК" class="hero-logo">
@@ -945,11 +1035,11 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Дата *</label>
-                        <input type="date" name="date" required onchange="checkAvailability()">
+                        <input type="date" name="date" required onchange="onDateChange()">
                     </div>
                     <div class="form-group">
                         <label>Время *</label>
-                        <select name="time" required onchange="checkAvailability()">
+                        <select name="time" required onchange="onTimeChange()">
                             <option value="">Выберите время</option>
                             <option value="14:00">14:00</option>
                             <option value="15:00">15:00</option>
@@ -997,8 +1087,20 @@
                     <input type="hidden" name="table" id="selectedTable" required>
                 </div>
 
-                <!-- Брони выбранного стола -->
-                <div class="table-bookings" id="tableBookings">
+                <!-- ТАЙМЛАЙН-ГРАФИК -->
+                <div class="schedule-timeline" id="scheduleTimeline">
+                    <div class="schedule-timeline-header">📅 График бронирования на выбранный день</div>
+                    <div class="timeline-grid" id="timelineGrid"></div>
+                    <div class="timeline-hours" id="timelineHours"></div>
+                    <div class="timeline-legend">
+                        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
+                        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
+                        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+                    </div>
+                </div>
+
+                <!-- Старый список броней (скрыт, заменяется таймлайном) -->
+                <div class="table-bookings" id="tableBookings" style="display:none;">
                     <div class="table-bookings-title">Брони на этот стол</div>
                     <div id="bookingsList"></div>
                 </div>
@@ -1006,7 +1108,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Количество часов</label>
-                        <select name="hours" onchange="checkAvailability()">
+                        <select name="hours" onchange="onHoursChange()">
                             <option value="1">1 час</option>
                             <option value="2" selected>2 часа</option>
                             <option value="3">3 часа</option>
@@ -1072,6 +1174,9 @@
 
     <script src="js/booking.js"></script>
     <script>
+        // ============================
+        // FIREBASE
+        // ============================
         const firebaseConfig = {
             apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
             authDomain: "svoyak-club.firebaseapp.com",
@@ -1084,6 +1189,97 @@
         if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
+        // ============================
+        // CANVAS ДЫМ (только ПК)
+        // ============================
+        (function initSmoke() {
+            const canvas = document.getElementById('smokeCanvas');
+            const ctx = canvas.getContext('2d');
+            let animId = null;
+            let particles = [];
+
+            function resize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            // Оффскрин-штамп частицы
+            const PUFF = 128;
+            const puffCanvas = document.createElement('canvas');
+            puffCanvas.width = PUFF;
+            puffCanvas.height = PUFF;
+            const pctx = puffCanvas.getContext('2d');
+            const grad = pctx.createRadialGradient(PUFF/2, PUFF/2, 0, PUFF/2, PUFF/2, PUFF/2);
+            grad.addColorStop(0, 'rgba(220,220,225,0.7)');
+            grad.addColorStop(0.4, 'rgba(190,190,200,0.25)');
+            grad.addColorStop(1, 'rgba(150,150,160,0)');
+            pctx.fillStyle = grad;
+            pctx.fillRect(0, 0, PUFF, PUFF);
+
+            class Particle {
+                constructor() { this.reset(); }
+                reset() {
+                    const srcX = canvas.width * 0.5;
+                    const srcY = canvas.height * 0.85;
+                    this.x = srcX + (Math.random() - 0.5) * 12;
+                    this.y = srcY;
+                    this.vx = (Math.random() - 0.5) * 0.4;
+                    this.vy = -(Math.random() * 1.0 + 0.5);
+                    this.radius = Math.random() * 6 + 4;
+                    this.maxRadius = this.radius + Math.random() * 50 + 30;
+                    this.alpha = Math.random() * 0.12 + 0.04;
+                    this.life = 1.0;
+                    this.decay = Math.random() * 0.003 + 0.0015;
+                    this.growth = Math.random() * 0.35 + 0.15;
+                    this.turb = Math.random() * 0.025 + 0.01;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vx += (Math.random() - 0.5) * this.turb;
+                    if (this.radius < this.maxRadius) this.radius += this.growth;
+                    this.life -= this.decay;
+                }
+                draw() {
+                    if (this.life <= 0) return;
+                    ctx.globalAlpha = this.alpha * this.life;
+                    ctx.drawImage(puffCanvas, this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
+                }
+            }
+
+            const MAX = 120;
+            for (let i = 0; i < MAX; i++) {
+                const p = new Particle();
+                p.life = Math.random(); // рассинхрон
+                particles.push(p);
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const p of particles) {
+                    if (p.life <= 0) { p.reset(); }
+                    else { p.update(); p.draw(); }
+                }
+                animId = requestAnimationFrame(loop);
+            }
+
+            function startIfDesktop() {
+                if (window.innerWidth > 1024) {
+                    if (!animId) loop();
+                } else {
+                    if (animId) { cancelAnimationFrame(animId); animId = null; }
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            startIfDesktop();
+            window.addEventListener('resize', startIfDesktop);
+        })();
+
+        // ============================
+        // ГАЛЕРЕЯ
+        // ============================
         const galleryContainer = document.getElementById('galleryContainer');
         for (let i = 1; i <= 40; i++) {
             const img = document.createElement('img');
@@ -1094,10 +1290,11 @@
             galleryContainer.appendChild(img);
         }
 
+        // ============================
+        // UI ХЕЛПЕРЫ
+        // ============================
         function toggleCard(el) {
-            if (window.innerWidth <= 768) {
-                el.classList.toggle('expanded');
-            }
+            if (window.innerWidth <= 768) el.classList.toggle('expanded');
         }
 
         function openModal(name) {
@@ -1105,10 +1302,7 @@
             document.body.style.overflow = 'hidden';
             if (name === 'contacts') {
                 const v = document.getElementById('clubVideo');
-                if (v) {
-                    v.currentTime = 0;
-                    v.play().catch(() => {});
-                }
+                if (v) { v.currentTime = 0; v.play().catch(() => {}); }
             }
         }
         function closeModal(name) {
@@ -1130,15 +1324,41 @@
             input.value = formatted;
         }
 
-        // ===== ВЫБОР ТАРИФА И СТОЛА =====
-        const tableConfig = {
-            standard: [1, 2, 3],
-            premium: [4],
-            pool: [5, 6]
-        };
+        // ============================
+        // ТАРИФ / СТОЛ / ДОСТУПНОСТЬ
+        // ============================
+        const tableConfig = { standard: [1,2,3], premium: [4], pool: [5,6] };
+
+        // Рабочие часы: 14:00 – 03:00 (след. день) = 13 слотов по часу
+        const WORK_HOURS = [14,15,16,17,18,19,20,21,22,23,0,1,2];
+        const TOTAL_SLOTS = WORK_HOURS.length; // 13
+
+        function timeToMinutes(time) {
+            const [h, m] = time.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // Конвертация "час дня" → индекс слота (0..12)
+        function hourToSlotIndex(h) {
+            // 14→0, 15→1 ... 23→9, 0→10, 1→11, 2→12
+            if (h >= 14) return h - 14;
+            return h + 10; // 0→10, 1→11, 2→12
+        }
+
+        const NON_BLOCKING_STATUSES = ['rejected', 'cancelled', 'completed', 'archived'];
+        function isBookingActive(b) {
+            return !b.status || !NON_BLOCKING_STATUSES.includes(b.status);
+        }
+
+        let lastBookingsCache = {};
+        db.ref('bookings').on('value', snap => {
+            lastBookingsCache = snap.val() || {};
+            checkAvailability();
+            renderSchedule();
+        });
 
         function selectTariff(el, tariff, price) {
-            document.querySelectorAll('.tariff-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.tariff-option').forEach(o => o.classList.remove('selected'));
             el.classList.add('selected');
             document.getElementById('selectedTariff').value = tariff;
             document.getElementById('selectedPrice').value = price;
@@ -1147,183 +1367,171 @@
 
             const selector = document.getElementById('tableSelector');
             selector.innerHTML = '';
-
             const tables = tableConfig[tariff];
 
             if (tables.length === 1) {
-                // VIP - один стол, автоматически
                 document.getElementById('selectedTable').value = tables[0];
                 selector.innerHTML = `<div class="table-option selected" style="cursor:default;">
                     <div class="table-number">${tables[0]}</div>
                     <div class="table-label">VIP</div>
                 </div>`;
                 selector.classList.add('visible');
-                loadTableBookings(tables[0]);
             } else {
-                // Несколько столов - показать выбор
-                tables.forEach(tableNum => {
-                    const tableEl = document.createElement('div');
-                    tableEl.className = 'table-option';
-                    tableEl.innerHTML = `
-                        <div class="table-number">${tableNum}</div>
-                        <div class="table-label">Стол</div>
-                    `;
-                    tableEl.onclick = () => selectTable(tableEl, tableNum);
-                    selector.appendChild(tableEl);
+                tables.forEach(num => {
+                    const t = document.createElement('div');
+                    t.className = 'table-option';
+                    t.innerHTML = `<div class="table-number">${num}</div><div class="table-label">Стол</div>`;
+                    t.onclick = () => selectTable(t, num);
+                    selector.appendChild(t);
                 });
                 selector.classList.add('visible');
             }
-
             checkAvailability();
+            renderSchedule();
         }
 
         function selectTable(el, tableNum) {
             if (el.classList.contains('disabled')) return;
-            document.querySelectorAll('.table-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.table-option').forEach(o => o.classList.remove('selected'));
             el.classList.add('selected');
             document.getElementById('selectedTable').value = tableNum;
-            loadTableBookings(tableNum);
+            renderSchedule();
         }
 
-        // ===== ПРОВЕРКА ДОСТУПНОСТИ =====
-        function timeToMinutes(time) {
-            const [h, m] = time.split(':').map(Number);
-            return h * 60 + m;
-        }
-
-        // Статусы-«заглушки» не блокируют стол (отклонённые/архивные можно пересоздать)
-        const NON_BLOCKING_STATUSES = ['rejected', 'cancelled', 'completed', 'archived'];
-
-        function isBookingActive(b) {
-            return !b.status || !NON_BLOCKING_STATUSES.includes(b.status);
-        }
-
-
-        // Статус конфликтующей брони для стола (по текущему выбранному времени)
-        function bookingStatusOf(tableNum) {
-            const date = document.querySelector('input[name="date"]').value;
-            const time = document.querySelector('select[name="time"]').value;
-            const hours = parseInt(document.querySelector('select[name="hours"]').value);
-            if (!date || !time) return null;
-            const newStart = timeToMinutes(time);
-            const newEnd = newStart + hours * 60;
-            let st = null;
-            Object.values(lastBookingsCache).forEach(booking => {
-                if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
-                    const bs = timeToMinutes(booking.time);
-                    const be = bs + booking.hours * 60;
-                    if (newStart < be && newEnd > bs) {
-                        st = booking.status || 'pending';
-                    }
-                }
-            });
-            return st;
-        }
+        function onDateChange() { renderSchedule(); checkAvailability(); }
+        function onTimeChange() { renderSchedule(); checkAvailability(); }
+        function onHoursChange() { renderSchedule(); checkAvailability(); }
 
         function checkAvailability() {
             const tariff = document.getElementById('selectedTariff').value;
             const date = document.querySelector('input[name="date"]').value;
             const time = document.querySelector('select[name="time"]').value;
             const hours = parseInt(document.querySelector('select[name="hours"]').value);
-
             if (!tariff || !date || !time) return;
 
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
+            const tables = tableConfig[tariff];
 
-            db.ref('bookings').once('value')
-                .then(snap => {
-                    const bookings = snap.val() || {};
-                    const tables = tableConfig[tariff];
+            tables.forEach(tableNum => {
+                const idx = tables.indexOf(tableNum);
+                const tableEl = document.querySelector(`.table-option:nth-child(${idx + 1})`);
+                if (!tableEl) return;
 
-                    tables.forEach(tableNum => {
-                        const tableEl = document.querySelector(`.table-option:nth-child(${tables.indexOf(tableNum) + 1})`);
-                        if (!tableEl) return;
+                let isOccupied = false;
+                let st = null;
+                Object.values(lastBookingsCache).forEach(b => {
+                    if (b.table === tableNum && b.date === date && isBookingActive(b)) {
+                        const bs = timeToMinutes(b.time);
+                        const be = bs + b.hours * 60;
+                        if (newStart < be && newEnd > bs) {
+                            isOccupied = true;
+                            st = b.status || 'pending';
+                        }
+                    }
+                });
 
-                        let isOccupied = false;
-                        Object.values(bookings).forEach(booking => {
-                            if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
-                                const bookStart = timeToMinutes(booking.time);
-                                const bookEnd = bookStart + booking.hours * 60;
-                                if (newStart < bookEnd && newEnd > bookStart) {
-                                    isOccupied = true;
-                                }
-                            }
-                        });
+                const isAdminBlocked = isOccupied && st === 'confirmed';
+                const isPending = isOccupied && st === 'pending';
+                tableEl.classList.toggle('disabled', isAdminBlocked);
+                tableEl.classList.toggle('table-pending', isPending && !isAdminBlocked);
+                if (isAdminBlocked) {
+                    tableEl.classList.remove('selected');
+                    if (parseInt(document.getElementById('selectedTable').value) === tableNum)
+                        document.getElementById('selectedTable').value = '';
+                }
+            });
+        }
 
-                        const isAdminBlocked = isOccupied && bookingStatusOf(tableNum) === 'confirmed';
-                        const isPendingMine = isOccupied && bookingStatusOf(tableNum) === 'pending';
-                        tableEl.classList.toggle('disabled', isAdminBlocked);
-                        tableEl.classList.toggle('table-pending', isPendingMine && !isAdminBlocked);
-                        if (isAdminBlocked) {
-                            tableEl.classList.remove('selected');
-                            if (parseInt(document.getElementById('selectedTable').value) === tableNum) {
-                                document.getElementById('selectedTable').value = '';
-                            }
+        // ============================
+        // РЕНДЕР ТАЙМЛАЙН-ГРАФИКА
+        // ============================
+        function renderSchedule() {
+            const timelineEl = document.getElementById('scheduleTimeline');
+            const gridEl = document.getElementById('timelineGrid');
+            const hoursEl = document.getElementById('timelineHours');
+
+            const date = document.querySelector('input[name="date"]').value;
+            const tariff = document.getElementById('selectedTariff').value;
+            const selectedTime = document.querySelector('select[name="time"]').value;
+            const selectedHours = parseInt(document.querySelector('select[name="hours"]').value) || 2;
+
+            if (!date || !tariff) {
+                timelineEl.classList.remove('visible');
+                return;
+            }
+
+            timelineEl.classList.add('visible');
+            const tables = tableConfig[tariff];
+
+            // Формируем сетку: одна строка на каждый стол
+            let html = '';
+            tables.forEach(tableNum => {
+                html += `<div class="timeline-row">
+                    <div class="timeline-label">Стол ${tableNum}</div>
+                    <div class="timeline-bar" data-table="${tableNum}">`;
+
+                // 13 слотов
+                for (let s = 0; s < TOTAL_SLOTS; s++) {
+                    const slotStartMin = WORK_HOURS[s] * 60;
+                    const slotEndMin = slotStartMin + 60;
+                    // Обработка перехода через полночь (0,1,2 часа)
+                    let adjustedEnd = slotEndMin;
+                    if (WORK_HOURS[s] < 14) adjustedEnd = slotEndMin + 24 * 60;
+
+                    // Проверяем брони
+                    let status = 'free';
+                    Object.values(lastBookingsCache).forEach(b => {
+                        if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
+                        const bs = timeToMinutes(b.time);
+                        const be = bs + b.hours * 60;
+                        // Тоже обработка полуночи
+                        const bsAdj = WORK_HOURS.includes(parseInt(b.time)) && parseInt(b.time) < 14 ? bs + 24*60 : bs;
+                        const beAdj = WORK_HOURS.includes(parseInt(b.time)) && parseInt(b.time) < 14 ? be + 24*60 : be;
+
+                        if (slotStartMin < be && adjustedEnd > bs) {
+                            status = (b.status === 'confirmed') ? 'booked' : 'pending';
                         }
                     });
-                });
-        }
 
-        // ===== КЭШ БРОНЕЙ + ЖИВАЯ СИНХРОНИЗАЦИЯ С FIREBASE =====
-        let lastBookingsCache = {};
-        db.ref('bookings').on('value', snap => {
-            lastBookingsCache = snap.val() || {};
-            // при любом изменении в админке пересчитываем доступность столов
-            checkAvailability();
-            const selectedTable = document.getElementById('selectedTable').value;
-            if (selectedTable) loadTableBookings(parseInt(selectedTable));
-        });
-
-        // ===== ЗАГРУЗКА БРОНЕЙ СТОЛА =====
-        function loadTableBookings(tableNum) {
-            const bookingsDiv = document.getElementById('tableBookings');
-            const listDiv = document.getElementById('bookingsList');
-
-            bookingsDiv.classList.add('visible');
-            listDiv.innerHTML = '<div class="no-bookings">Загрузка...</div>';
-
-            db.ref('bookings').once('value')
-                .then(snap => {
-                    const bookings = snap.val() || {};
-                    const tableBookings = Object.values(bookings)
-                        .filter(b => b.table === tableNum && isBookingActive(b))
-                        .sort((a, b) => {
-                            if (a.date !== b.date) return a.date.localeCompare(b.date);
-                            return timeToMinutes(a.time) - timeToMinutes(b.time);
-                        });
-
-                    if (tableBookings.length === 0) {
-                        listDiv.innerHTML = '<div class="no-bookings">Броней пока нет</div>';
-                    } else {
-                        listDiv.innerHTML = tableBookings.map(b => `
-                            <div class="booking-item">
-                                <span class="booking-item-date">${b.date}</span>
-                                <span class="booking-item-time">${b.time} (${b.hours}ч)</span>
-                            </div>
-                        `).join('');
+                    // Подсветка выбранного времени
+                    if (selectedTime && tableNum === parseInt(document.getElementById('selectedTable').value)) {
+                        const selStart = timeToMinutes(selectedTime);
+                        const selEnd = selStart + selectedHours * 60;
+                        if (slotStartMin < selEnd && adjustedEnd > selStart) {
+                            status = 'selected-time';
+                        }
                     }
-                })
-                .catch(() => {
-                    listDiv.innerHTML = '<div class="no-bookings">Не удалось загрузить</div>';
-                });
+
+                    const left = (s / TOTAL_SLOTS * 100).toFixed(2);
+                    const width = (1 / TOTAL_SLOTS * 100).toFixed(2);
+                    html += `<div class="timeline-slot ${status}" style="left:${left}%;width:${width}%;" title="${WORK_HOURS[s]}:00 — ${status === 'free' ? 'свободно' : status === 'booked' ? 'занято' : status === 'pending' ? 'ждёт' : 'выбрано'}"></div>`;
+                }
+
+                html += `</div></div>`;
+            });
+
+            gridEl.innerHTML = html;
+
+            // Подписи часов
+            let hoursHtml = '';
+            WORK_HOURS.forEach(h => {
+                hoursHtml += `<span class="timeline-hour-mark">${h}:00</span>`;
+            });
+            hoursEl.innerHTML = hoursHtml;
         }
 
+        // ============================
+        // ОТПРАВКА БРОНИ
+        // ============================
         function submitBooking(e) {
             e.preventDefault();
             const form = e.target;
             const formData = new FormData(form);
 
-            if (!document.getElementById('selectedTariff').value) {
-                showToast('⚠️ Выберите тариф');
-                return;
-            }
-            if (!document.getElementById('selectedTable').value) {
-                showToast('⚠️ Выберите стол');
-                return;
-            }
+            if (!document.getElementById('selectedTariff').value) { showToast('⚠️ Выберите тариф'); return; }
+            if (!document.getElementById('selectedTable').value) { showToast('⚠️ Выберите стол'); return; }
 
-            // Финальная проверка доступности
             const date = formData.get('date');
             const time = formData.get('time');
             const hours = parseInt(formData.get('hours'));
@@ -1331,68 +1539,53 @@
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
 
-            db.ref('bookings').once('value')
-                .then(snap => {
-                    const bookings = snap.val() || {};
-                    let isOccupied = false;
-
-                    Object.values(bookings).forEach(booking => {
-                        if (booking.table === table && booking.date === date && isBookingActive(booking)) {
-                            const bookStart = timeToMinutes(booking.time);
-                            const bookEnd = bookStart + booking.hours * 60;
-                            if (newStart < bookEnd && newEnd > bookStart) {
-                                isOccupied = true;
-                            }
-                        }
-                    });
-
-                    if (isOccupied) {
-                        showToast('❌ Этот стол уже занят на выбранное время');
-                        return;
+            db.ref('bookings').once('value').then(snap => {
+                const bookings = snap.val() || {};
+                let isOccupied = false;
+                Object.values(bookings).forEach(b => {
+                    if (b.table === table && b.date === date && isBookingActive(b)) {
+                        const bs = timeToMinutes(b.time);
+                        const be = bs + b.hours * 60;
+                        if (newStart < be && newEnd > bs) isOccupied = true;
                     }
-
-                    const data = {
-                        id: 'BK-' + Date.now().toString(36).toUpperCase(), // читаемый ID для админ-панели
-                        status: 'pending', // без статуса админ не сможет принять/отклонить бронь
-                        name: formData.get('name').trim(),
-                        phone: formData.get('phone').trim(),
-                        date: date,
-                        time: time,
-                        tariff: formData.get('tariff'),
-                        table: table,
-                        price: parseInt(formData.get('price')),
-                        hours: hours,
-                        people: formData.get('people'),
-                        comment: formData.get('comment').trim(),
-                        createdAt: new Date().toISOString()
-                    };
-
-                    const btn = document.getElementById('bookingSubmitBtn');
-                    btn.disabled = true;
-                    btn.textContent = 'Отправка...';
-
-                    return Booking.submit(data);
-                })
-                .then(() => {
-                    form.reset();
-                    document.querySelectorAll('.tariff-option').forEach(opt => opt.classList.remove('selected'));
-                    document.getElementById('selectedTariff').value = '';
-                    document.getElementById('selectedTable').value = '';
-                    document.getElementById('tableSelector').classList.remove('visible');
-                    document.getElementById('tableBookings').classList.remove('visible');
-                    showToast('✅ Заявка отправлена! Мы перезвоним.');
-                    closeModal('booking');
-                    const btn = document.getElementById('bookingSubmitBtn');
-                    btn.disabled = false;
-                    btn.textContent = 'Забронировать';
-                })
-                .catch(err => {
-                    console.error(err);
-                    showToast('❌ Ошибка. Попробуйте ещё раз.');
-                    const btn = document.getElementById('bookingSubmitBtn');
-                    btn.disabled = false;
-                    btn.textContent = 'Забронировать';
                 });
+                if (isOccupied) { showToast('❌ Стол занят на это время'); return; }
+
+                const data = {
+                    id: 'BK-' + Date.now().toString(36).toUpperCase(),
+                    status: 'pending',
+                    name: formData.get('name').trim(),
+                    phone: formData.get('phone').trim(),
+                    date, time,
+                    tariff: formData.get('tariff'),
+                    table,
+                    price: parseInt(formData.get('price')),
+                    hours,
+                    people: formData.get('people'),
+                    comment: formData.get('comment').trim(),
+                    createdAt: new Date().toISOString()
+                };
+
+                const btn = document.getElementById('bookingSubmitBtn');
+                btn.disabled = true; btn.textContent = 'Отправка...';
+                return Booking.submit(data);
+            }).then(() => {
+                form.reset();
+                document.querySelectorAll('.tariff-option').forEach(o => o.classList.remove('selected'));
+                document.getElementById('selectedTariff').value = '';
+                document.getElementById('selectedTable').value = '';
+                document.getElementById('tableSelector').classList.remove('visible');
+                document.getElementById('scheduleTimeline').classList.remove('visible');
+                showToast('✅ Заявка отправлена! Мы перезвоним.');
+                closeModal('booking');
+                const btn = document.getElementById('bookingSubmitBtn');
+                btn.disabled = false; btn.textContent = 'Забронировать';
+            }).catch(err => {
+                console.error(err);
+                showToast('❌ Ошибка. Попробуйте ещё раз.');
+                const btn = document.getElementById('bookingSubmitBtn');
+                btn.disabled = false; btn.textContent = 'Забронировать';
+            });
         }
 
         function showToast(message) {
@@ -1402,76 +1595,56 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
+        // ============================
+        // МОДАЛКИ: закрытие по клику/ESC
+        // ============================
         document.querySelectorAll('.modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', (e) => {
+            overlay.addEventListener('click', e => {
                 if (e.target === overlay) {
                     overlay.classList.remove('active');
                     document.body.style.overflow = '';
-                    const video = document.querySelector('.modal-video video');
-                    if (video) video.pause();
+                    const v = document.querySelector('.modal-video video');
+                    if (v) v.pause();
                 }
             });
         });
-
-        document.addEventListener('keydown', (e) => {
+        document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay.active').forEach(m => {
-                    m.classList.remove('active');
-                });
+                document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
                 document.body.style.overflow = '';
-                const video = document.querySelector('.modal-video video');
-                if (video) video.pause();
+                const v = document.querySelector('.modal-video video');
+                if (v) v.pause();
             }
         });
 
-        // ===== АНИМАЦИЯ СЛОГАНА (мобильная версия) =====
+        // ============================
+        // АНИМАЦИЯ СЛОГАНА (мобильная)
+        // ============================
         (function() {
             const sloganEl = document.querySelector('.hero-slogan');
             const words = ['ИГРАЙ', 'ПОБЕЖДАЙ', 'ОТДЫХАЙ'];
             const fullText = 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.';
             const mq = window.matchMedia('(max-width: 768px)');
-            let currentWord = 0;
             let intervalId = null;
 
-            function startAnimation() {
+            function start() {
                 if (intervalId) return;
-                currentWord = 0;
+                let cw = 0;
                 sloganEl.innerHTML = words[0];
                 sloganEl.style.opacity = '1';
                 intervalId = setInterval(() => {
-                    currentWord = (currentWord + 1) % words.length;
+                    cw = (cw + 1) % words.length;
                     sloganEl.style.opacity = '0';
-                    setTimeout(() => {
-                        sloganEl.innerHTML = words[currentWord];
-                        sloganEl.style.opacity = '1';
-                    }, 300);
+                    setTimeout(() => { sloganEl.innerHTML = words[cw]; sloganEl.style.opacity = '1'; }, 300);
                 }, 1500);
             }
-
-            function stopAnimation() {
-                if (intervalId) {
-                    clearInterval(intervalId);
-                    intervalId = null;
-                }
+            function stop() {
+                if (intervalId) { clearInterval(intervalId); intervalId = null; }
                 sloganEl.innerHTML = fullText;
                 sloganEl.style.opacity = '1';
             }
-
-            function handleMediaChange(e) {
-                if (e.matches) {
-                    startAnimation();
-                } else {
-                    stopAnimation();
-                }
-            }
-
-            mq.addEventListener('change', handleMediaChange);
-
-            if (mq.matches) {
-                startAnimation();
-            } else {
-                stopAnimation();
-            }
+            mq.addEventListener('change', e => e.matches ? start() : stop());
+            if (mq.matches) start(); else stop();
         })();
     </script>
 </body>
