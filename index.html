@@ -408,7 +408,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                 <div class="form-group"><label>Стол</label><select id="manualTable"><option value="1">Стол 1</option><option value="2">Стол 2</option><option value="3">Стол 3</option><option value="4">VIP 4</option><option value="5">Пул 5</option><option value="6">Пул 6</option></select></div>
                 <div class="form-group"><label>Имя гостя</label><input type="text" id="manualName" placeholder="Имя"></div>
                 <div class="form-group"><label>Телефон</label><input type="tel" id="manualPhone" placeholder="+7..."></div>
-                <div class="form-group"><label>Тариф</label><select id="manualTariff"><option value="standard">Стандарт</option><option value="premium">Премиум</option><option value="pool">Пул</option></select></div>
+                <div class="form-group"><label>Тариф</label><select id="manualTariff"><option value="standard">Русский</option><option value="premium">VIP</option><option value="pool">Пул</option></select></div>
                 <div class="form-group"><label>Статус</label><select id="manualStatus"><option value="confirmed">Подтверждена</option><option value="pending">Ожидает</option></select></div>
                 <button class="btn-manual" onclick="addManualBooking()">+ Добавить бронь</button>
             </div>
@@ -456,7 +456,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
     <div class="modal modal-booking">
         <button class="modal-close" onclick="closeModal('booking')">✕</button>
         <h2>Забронировать стол</h2>
-        <p class="modal-subtitle">Оставьте заявку — мы перезвоним и подтвердим бронь</p>
+        <p class="modal-subtitle">Можно забронировать онлайн или по телефону (в категории "Контакты")</p>
         <div class="booking-layout">
             <aside class="schedule-side">
                 <div class="schedule-side-title">График бронирований</div>
@@ -489,8 +489,8 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                 <div class="form-group">
                     <label>Выберите тариф *</label>
                     <div class="tariff-selector">
-                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Стандарт</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
-                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">Премиум</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Русский</div><div class="tariff-option-type"></div><div class="tariff-option-price">550 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">VIP</div><div class="tariff-option-type">Американский бильярд</div><div class="tariff-option-price">650 ₽/ч</div></div>
                         <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
                     </div>
                     <input type="hidden" name="tariff" id="selectedTariff" required>
