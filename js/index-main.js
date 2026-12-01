@@ -104,6 +104,66 @@
             loadTableBookings(tableNum);
         }
 
+        // ===== ВЫБОР ДАТЫ: стрелки ‹ › + выбор в списке =====
+        (function initDatePicker() {
+            const input = document.getElementById('bookingDate');
+            if (!input) return;
+
+            const toISO = d => {
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${d.getFullYear()}-${m}-${day}`;
+            };
+            const fromISO = s => {
+                const [y, mo, d] = s.split('-').map(Number);
+                return new Date(y, mo - 1, d);
+            };
+            const MIN_DATE = toISO(new Date());               // сегодня
+            const MAX_D = new Date(); MAX_D.setDate(MAX_D.getDate() + 30);
+            const MAX_DATE = toISO(MAX_D);                    // +30 дней
+            input.min = MIN_DATE;
+            input.max = MAX_DATE;
+
+            const shiftDay = delta => {
+                let d;
+                if (input.value && !isNaN(Date.parse(input.value))) {
+                    d = fromISO(input.value);
+                } else {
+                    d = new Date();
+                }
+                d.setDate(d.getDate() + delta);
+                const iso = toISO(d);
+                if (iso < MIN_DATE || iso > MAX_DATE) return; // не выходим за пределы бронирования
+                input.value = iso;
+                updateHint();
+                checkAvailability();
+            };
+
+            const prevBtn = document.getElementById('dpPrev');
+            const nextBtn = document.getElementById('dpNext');
+            if (prevBtn) prevBtn.addEventListener('click', () => shiftDay(-1));
+            if (nextBtn) nextBtn.addEventListener('click', () => shiftDay(1));
+
+            // выбор даты через стандартный список/календарь браузера
+            input.addEventListener('change', () => { updateHint(); checkAvailability(); });
+
+            // подсказка дня недели под полем
+            const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+            const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+            const hint = document.getElementById('dpWeekdays');
+            function updateHint() {
+                if (!hint) return;
+                if (!input.value) { hint.textContent = ''; return; }
+                const d = fromISO(input.value);
+                const today = toISO(new Date());
+                const tomorrow = (() => { const t = new Date(); t.setDate(t.getDate() + 1); return toISO(t); })();
+                const label = input.value === today ? 'сегодня' : input.value === tomorrow ? 'завтра' : WEEKDAYS[d.getDay()];
+                hint.textContent = `${label}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+            }
+            window.__dpUpdateHint = updateHint;
+            updateHint();
+        })();
+
         // ===== ПРОВЕРКА ДОСТУПНОСТИ =====
         function timeToMinutes(time) {
             const [h, m] = time.split(':').map(Number);

@@ -401,6 +401,41 @@
             color: rgba(255,255,255,0.3);
         }
 
+        /* ===== Date picker (стрелки ‹ › + выбор в списке) ===== */
+        .date-picker {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+        }
+        .date-picker input[type="date"] {
+            flex: 1;
+            min-width: 0;
+            color-scheme: dark; /* тёмный нативный календарь-список */
+        }
+        .dp-arrow {
+            width: 44px;
+            flex-shrink: 0;
+            border: 1px solid var(--c-border);
+            background: var(--c-surface);
+            color: var(--c-gold);
+            font-size: 22px;
+            line-height: 1;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+        }
+        .dp-arrow:hover { background: var(--c-green); color: #fff; }
+        .dp-arrow:active { transform: scale(.92); }
+        .dp-weekdays {
+            margin-top: 6px;
+            font-family: var(--font-sub);
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--c-gold);
+            min-height: 16px;
+        }
+
         .tariff-selector {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
