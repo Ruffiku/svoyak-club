@@ -12,22 +12,9 @@
 <style>
 :root{--c-bg:#0a0a0a;--c-bg-light:#141414;--c-surface:#1a1a1a;--c-border:#2a2a2a;--c-text:#f5f2ed;--c-text-dim:#8a8580;--c-green:#2D4A32;--c-green-light:#3F6347;--c-gold:#8A7A4A;--c-red:#8B2A1A;--c-yellow:#c9a227;--font-display:'Playfair Display',serif;--font-sub:'Oswald',sans-serif;--font-body:'Montserrat',sans-serif;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-full:999px}
 *{margin:0;padding:0;box-sizing:border-box}
+html{color-scheme:dark}
 html,body{overflow:hidden;height:100%}
 body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
-
-/* Тёмная тема для нативных контролов браузера (dropdown, пикер даты, скроллбары) */
-html { color-scheme: dark; }
-
-/* Гарантированная читаемость опций на всех мобильных браузерах */
-.form-group select option {
-    background: #141414;
-    color: #f5f2ed;
-    padding: 10px 12px;
-}
-.form-group select option:checked {
-    background: var(--c-green);
-    color: #fff;
-}
 
 .hero{position:relative;height:100vh;width:100%;overflow:hidden}
 .hero-bg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;background-image:url('bg.jpg');background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -72,33 +59,47 @@ html { color-scheme: dark; }
 .modal-subtitle{font-size:13px;color:var(--c-text-dim);margin-bottom:24px}
 
 .modal.modal-booking{max-width:960px}
-.booking-layout{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+.booking-layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
 
-.schedule-side{position:sticky;top:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:18px}
+/* ===== BOOKING CHART (вместо таблицы слева) ===== */
+.schedule-side{position:sticky;top:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:16px}
 .schedule-side-title{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .schedule-side-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-green-light);box-shadow:0 0 8px var(--c-green-light)}
-.schedule-scroll{max-height:440px;overflow-y:auto}
-.schedule-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
-.schedule-table th{text-align:left;font-family:var(--font-sub);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim);padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.12)}
-.schedule-table th.col-date{width:38%}.schedule-table th.col-time{width:42%}.schedule-table th.col-table{width:20%;text-align:center}
-.schedule-table td{padding:9px 0;border-bottom:1px dashed rgba(255,255,255,0.07);color:var(--c-text);vertical-align:middle}
-.schedule-table tr:last-child td{border-bottom:none}
-.schedule-table td.sched-time{color:var(--c-green-light);font-weight:600;white-space:nowrap;font-size:11px}
-.schedule-table td.sched-table{text-align:center}
-.sched-table-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;background:rgba(45,74,50,0.35);border:1px solid rgba(63,99,71,0.6);border-radius:5px;font-family:var(--font-sub);font-size:11px;font-weight:700;color:var(--c-text)}
-.sched-status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
-.sched-status-dot.confirmed{background:var(--c-green-light)}.sched-status-dot.pending{background:#f0c040}
-.schedule-empty{color:var(--c-text-dim);font-size:13px;text-align:center;padding:16px 0}
-.schedule-note{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
+.booking-chart-date{font-size:10px;color:var(--c-text-dim);margin-bottom:10px;font-family:var(--font-sub);letter-spacing:1px;text-transform:uppercase}
+.booking-chart{border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px}
+.booking-chart-header{display:flex;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--font-sub);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim)}
+.booking-chart-label{width:60px;padding:8px;flex-shrink:0;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
+.booking-chart-hours{flex:1;display:flex}
+.booking-chart-hours span{flex:1;text-align:center;padding:8px 0;border-right:1px solid rgba(255,255,255,0.05)}
+.booking-chart-row{display:flex;border-bottom:1px solid rgba(255,255,255,0.05);min-height:40px;position:relative}
+.booking-chart-row:last-child{border-bottom:none}
+.booking-chart-row-label{width:60px;padding:10px 6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-sub);font-size:13px;font-weight:700;color:var(--c-text);border-right:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.02)}
+.booking-chart-row-bar{flex:1;position:relative;background:rgba(45,74,50,0.12)}
+.booking-block{position:absolute;top:5px;bottom:5px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--font-sub);font-weight:600;color:#fff;cursor:pointer;transition:all 0.2s;overflow:hidden;white-space:nowrap;padding:0 4px}
+.booking-block:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.5);z-index:5}
+.booking-block.confirmed{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
+.booking-block.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1);color:#000}
+.booking-block .block-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(10,10,10,0.95);border:1px solid rgba(255,255,255,0.15);color:var(--c-text);font-size:10px;padding:6px 10px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;font-family:var(--font-body);font-weight:400}
+.booking-block:hover .block-tip{opacity:1}
+.booking-chart-legend{display:flex;gap:12px;font-size:10px;color:var(--c-text-dim);flex-wrap:wrap}
+.booking-chart-legend .legend-item{display:flex;align-items:center;gap:5px}
+.booking-chart-legend .legend-dot{width:10px;height:10px;border-radius:3px}
+.booking-chart-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
+.booking-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
+.booking-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
+.schedule-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
 
 .booking-form{display:flex;flex-direction:column;gap:16px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-group{display:flex;flex-direction:column;gap:6px}
 .form-group label{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim)}
 .form-group input,.form-group select,.form-group textarea{padding:12px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color 0.3s}
+.form-group select option{background:#141414;color:#f5f2ed;padding:10px 12px}
+.form-group select option:checked{background:var(--c-green);color:#fff}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--c-green);background:rgba(255,255,255,0.08)}
 .form-group textarea{min-height:60px;resize:vertical}
 .form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,0.3)}
+.form-group input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.8)}
 
 .tariff-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tariff-option{padding:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.3s;text-align:center}
@@ -218,7 +219,7 @@ html { color-scheme: dark; }
 .admin-btn.delete:hover{background:rgba(139,42,26,0.3);border-color:var(--c-red)}
 .admin-empty{text-align:center;padding:40px 20px;color:var(--c-text-dim)}
 
-/* ===== ОТЕЛЬНЫЙ ГРАФИК БРОНЕЙ ===== */
+/* ===== HOTEL CHART (админка) ===== */
 .hotel-chart{margin-top:16px;border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);overflow:hidden}
 .hotel-chart-header{display:flex;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim)}
 .hotel-chart-label{width:80px;padding:10px;flex-shrink:0;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
@@ -241,7 +242,6 @@ html { color-scheme: dark; }
 .hotel-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
 .hotel-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
 
-/* ===== ФОРМА РУЧНОЙ БРОНИ ===== */
 .manual-booking-form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
 .manual-booking-form .form-group{gap:4px}
 .manual-booking-form label{font-size:9px}
@@ -249,7 +249,6 @@ html { color-scheme: dark; }
 .btn-manual{grid-column:1/-1;padding:10px;background:var(--c-gold);border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sub);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
 .btn-manual:hover{background:#a3925a}
 
-/* ===== РЕДАКТОР ТЕКСТОВ ===== */
 .text-editor{display:flex;flex-direction:column;gap:12px}
 .text-field{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
 .text-field label{display:block;font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:8px}
@@ -259,20 +258,19 @@ html { color-scheme: dark; }
 .btn-save-texts{padding:12px;background:var(--c-green);border:none;border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-sub);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
 .btn-save-texts:hover{background:var(--c-green-light)}
 
-/* ===== РЕДАКТОР МЕНЮ ===== */
 .menu-editor{display:flex;flex-direction:column;gap:12px}
 .menu-category{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
 .menu-category-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .menu-category-header h4{font-family:var(--font-sub);font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--c-text)}
-.menu-item{display:grid;grid-template-columns:1fr 80px 80px auto;gap:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:4px;margin-bottom:6px;align-items:center}
+.menu-item{display:grid;grid-template-columns:1fr 80px 80px 110px auto;gap:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:4px;margin-bottom:6px;align-items:center}
 .menu-item input{padding:6px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--c-text);font-size:12px;outline:none}
 .menu-item input:focus{border-color:var(--c-green)}
+.menu-item input.img-input{font-size:11px}
 .btn-add-item,.btn-add-category{padding:8px 14px;background:rgba(45,74,50,0.3);border:1px solid rgba(63,99,71,0.5);border-radius:4px;color:var(--c-text);font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
 .btn-add-item:hover,.btn-add-category:hover{background:var(--c-green)}
 .btn-remove{padding:6px 10px;background:rgba(139,42,26,0.3);border:1px solid rgba(139,42,26,0.5);border-radius:4px;color:var(--c-text);font-size:11px;cursor:pointer;transition:all 0.3s}
 .btn-remove:hover{background:var(--c-red)}
 
-/* ===== ЗАКАЗЫ ===== */
 .order-card{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);margin-bottom:10px}
 .order-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
 .order-id{font-family:monospace;font-size:12px;color:var(--c-text-dim)}
@@ -296,7 +294,37 @@ html { color-scheme: dark; }
 
 @media (min-width:1025px){.hero-logo-wrap{display:none}#smokeCanvas{display:block}.hero-center{top:calc(290px + 25vh)}.hero-slogan{font-size:clamp(22px,2.4vw,38px);letter-spacing:3px;animation:faultyBulbFlicker 5s linear infinite}.hero-btn{padding:22px 48px;font-size:17px;letter-spacing:3px;min-width:280px}}
 @media (max-width:1024px){.hero-logo-wrap{top:30px;left:30px}.hero-logo{width:180px}.hero-center{top:250px;left:30px}.hero-slogan{font-size:clamp(24px,3vw,40px)}.hero-right{right:30px}.mini-cards{left:30px;bottom:60px}.booking-layout{grid-template-columns:1fr}.admin-stats{grid-template-columns:repeat(2,1fr)}.manual-booking-form{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:768px){.hero-bg{background-image:url('bg2.jpg');background-position:right center}.hero-logo-wrap,.hero-center,.hero-right{animation:none}.hero-logo-wrap{top:16px;left:16px;transform:none}.hero-logo{width:130px;filter:drop-shadow(0 10px 30px rgba(0,0,0,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6))}.hero-center{top:28%;left:50%;transform:translateX(-50%);text-align:center;width:90%}.hero-slogan{font-size:32px;letter-spacing:2px;min-height:70px}.hero-right{top:50%;left:50%;right:auto;transform:translateX(-50%);align-items:center}.hero-btn{min-width:auto;padding:12px 24px;font-size:11px;width:220px;background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12)}.mini-cards{display:none}.site-footer{padding:10px 16px}.footer-inner{justify-content:center;gap:8px}.footer-left{flex-direction:column;gap:4px;align-items:center}.footer-copy{font-size:10px}.footer-tagline{font-size:9px}.form-row{grid-template-columns:1fr}.tariff-selector{grid-template-columns:1fr}.contact-info-grid{grid-template-columns:1fr}.modal-gallery{grid-template-columns:repeat(3,1fr)}.modal{padding:24px 18px}#toast{bottom:70px}.schedule-side{order:2;position:static}.schedule-scroll{max-height:220px}.scale-bar{height:26px}.scale-hours span{font-size:7px}.admin-stats{grid-template-columns:1fr 1fr}.admin-table{font-size:11px}.admin-table th,.admin-table td{padding:8px 6px}.booking-comment{max-width:100px}.manual-booking-form{grid-template-columns:1fr}.hotel-chart-label{width:60px}.hotel-chart-row-label{width:60px;font-size:12px}.hotel-chart-hours span{font-size:8px;padding:6px 0}}
+@media (max-width:768px){
+    .hero-bg{background-image:url('bg2.jpg');background-position:right center}
+    .hero-logo-wrap,.hero-center,.hero-right{animation:none}
+    .hero-logo-wrap{top:16px;left:16px;transform:none}
+    .hero-logo{width:130px;filter:drop-shadow(0 10px 30px rgba(0,0,0,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6))}
+    .hero-center{top:28%;left:50%;transform:translateX(-50%);text-align:center;width:90%}
+    .hero-slogan{font-size:32px;letter-spacing:2px;min-height:70px}
+    .hero-right{top:50%;left:50%;right:auto;transform:translateX(-50%);align-items:center}
+    .hero-btn{min-width:auto;padding:12px 24px;font-size:11px;width:220px;background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12)}
+    .mini-cards{display:none}
+    .site-footer{padding:10px 16px}.footer-inner{justify-content:center;gap:8px}
+    .footer-left{flex-direction:column;gap:4px;align-items:center}
+    .footer-copy{font-size:10px}.footer-tagline{font-size:9px}
+    .form-row{grid-template-columns:1fr}.tariff-selector{grid-template-columns:1fr}
+    .contact-info-grid{grid-template-columns:1fr}.modal-gallery{grid-template-columns:repeat(3,1fr)}
+    .modal{padding:24px 18px}#toast{bottom:70px}
+    /* График броней в модалке — НАВЕРХ на мобильном */
+    .schedule-side{order:-1;position:static;margin-bottom:16px}
+    .schedule-scroll{max-height:220px}
+    .scale-bar{height:26px}.scale-hours span{font-size:7px}
+    .booking-chart-row{min-height:34px}
+    .booking-chart-label,.booking-chart-row-label{width:50px;font-size:11px}
+    .booking-chart-hours span{font-size:8px;padding:6px 0}
+    .booking-block{font-size:8px}
+    .admin-stats{grid-template-columns:1fr 1fr}
+    .admin-table{font-size:11px}.admin-table th,.admin-table td{padding:8px 6px}
+    .booking-comment{max-width:100px}
+    .manual-booking-form{grid-template-columns:1fr}
+    .hotel-chart-label{width:60px}.hotel-chart-row-label{width:60px;font-size:12px}.hotel-chart-hours span{font-size:8px;padding:6px 0}
+    .menu-item{grid-template-columns:1fr 70px 70px 90px auto}
+}
 </style>
 </head>
 <body>
@@ -373,9 +401,8 @@ html { color-scheme: dark; }
                 <button class="admin-filter" data-filter="archived">Архив <span class="count" id="cntArchived">0</span></button>
             </div>
 
-            <!-- РУЧНАЯ БРОНЬ -->
             <div class="manual-booking-form">
-                <div class="form-group"><label>Дата</label><input type="date" id="manualDate"></div>
+                <div class="form-group"><label>Дата</label><input type="date" id="manualDate" onchange="renderHotelChart()"></div>
                 <div class="form-group"><label>Время начала</label><input type="time" id="manualTime" step="900"></div>
                 <div class="form-group"><label>Часов</label><select id="manualHours"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
                 <div class="form-group"><label>Стол</label><select id="manualTable"><option value="1">Стол 1</option><option value="2">Стол 2</option><option value="3">Стол 3</option><option value="4">VIP 4</option><option value="5">Пул 5</option><option value="6">Пул 6</option></select></div>
@@ -386,10 +413,8 @@ html { color-scheme: dark; }
                 <button class="btn-manual" onclick="addManualBooking()">+ Добавить бронь</button>
             </div>
 
-            <!-- ОТЕЛЬНЫЙ ГРАФИК -->
             <div class="hotel-chart" id="hotelChart"></div>
 
-            <!-- ТАБЛИЦА -->
             <div class="admin-table-wrap" style="margin-top:16px">
                 <table class="admin-table">
                     <thead><tr><th>ID</th><th>Дата</th><th>Время</th><th>Стол</th><th>Тариф</th><th>Гость</th><th>Телефон</th><th>Статус</th><th>Коммент.</th><th>Действия</th></tr></thead>
@@ -434,8 +459,14 @@ html { color-scheme: dark; }
         <p class="modal-subtitle">Оставьте заявку — мы перезвоним и подтвердим бронь</p>
         <div class="booking-layout">
             <aside class="schedule-side">
-                <div class="schedule-side-title">Актуальные брони</div>
-                <div class="schedule-scroll"><table class="schedule-table"><thead><tr><th class="col-date">Дата</th><th class="col-time">Время</th><th class="col-table">Стол</th></tr></thead><tbody id="scheduleBody"><tr><td colspan="3" class="schedule-empty">Загрузка...</td></tr></tbody></table></div>
+                <div class="schedule-side-title">График бронирований</div>
+                <div class="booking-chart-date" id="bookingChartDate">—</div>
+                <div class="booking-chart" id="bookingChart"></div>
+                <div class="booking-chart-legend">
+                    <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
+                    <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
+                    <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+                </div>
                 <div class="schedule-note">Обновляется автоматически</div>
             </aside>
             <form class="booking-form" onsubmit="submitBooking(event)">
@@ -448,50 +479,51 @@ html { color-scheme: dark; }
                     <div class="form-group"><label>Время *</label>
                         <select name="time" required onchange="onTimeChange()">
                             <option value="">Выберите время</option>
-                            <option value="14:00">14:00</option></option><option value="15:00">15:00
-                            </option><option value="16:00">16:00</option><option value="17:00">17:00</option>
-<option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option>
-<option value="21:00">21:00</option><option value="22:00">22:00</option><option value="23:00">23:00</option>
-<option value="00:00">00:00</option><option value="01:00">01:00</option><option value="02:00">02:00</option>
-</select></div></div>
-<div class="form-group">
-    <label>Выберите тариф *</label>
-    <div class="tariff-selector">
-        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Стандарт</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
-        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">Премиум</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
-        <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
+                            <option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
+                            <option value="23:00">23:00</option><option value="00:00">00:00</option><option value="01:00">01:00</option><option value="02:00">02:00</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Выберите тариф *</label>
+                    <div class="tariff-selector">
+                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Стандарт</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">Премиум</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
+                    </div>
+                    <input type="hidden" name="tariff" id="selectedTariff" required>
+                    <input type="hidden" name="price" id="selectedPrice">
+                </div>
+                <div class="form-group">
+                    <label>Выберите стол *</label>
+                    <div class="table-selector" id="tableSelector"></div>
+                    <input type="hidden" name="table" id="selectedTable" required>
+                </div>
+                <div class="table-scale" id="tableScale">
+                    <div class="scale-header"><span>Доступность <span class="scale-table-tag" id="scaleTableTag"></span> · <span id="scaleDateLabel"></span></span></div>
+                    <div class="scale-bar" id="scaleBar"></div>
+                    <div class="scale-hours" id="scaleHours"></div>
+                    <div class="scale-legend">
+                        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
+                        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
+                        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Количество часов</label>
+                        <select name="hours" onchange="onHoursChange()"><option value="1">1 час</option><option value="2" selected>2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5+ часов</option></select>
+                    </div>
+                    <div class="form-group"><label>Количество человек</label>
+                        <select name="people"><option value="1-2">1-2 человека</option><option value="3-4" selected>3-4 человека</option><option value="5-6">5-6 человек</option><option value="7+">7+ человек</option></select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Комментарий</label><textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea></div>
+                <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
+            </form>
+        </div>
     </div>
-    <input type="hidden" name="tariff" id="selectedTariff" required>
-    <input type="hidden" name="price" id="selectedPrice">
-</div>
-<div class="form-group">
-    <label>Выберите стол *</label>
-    <div class="table-selector" id="tableSelector"></div>
-    <input type="hidden" name="table" id="selectedTable" required>
-</div>
-<div class="table-scale" id="tableScale">
-    <div class="scale-header"><span>Доступность <span class="scale-table-tag" id="scaleTableTag"></span> · <span id="scaleDateLabel"></span></span></div>
-    <div class="scale-bar" id="scaleBar"></div>
-    <div class="scale-hours" id="scaleHours"></div>
-    <div class="scale-legend">
-        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
-        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
-        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
-    </div>
-</div>
-<div class="form-row">
-    <div class="form-group"><label>Количество часов</label>
-        <select name="hours" onchange="onHoursChange()"><option value="1">1 час</option><option value="2" selected>2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5+ часов</option></select>
-    </div>
-    <div class="form-group"><label>Количество человек</label>
-        <select name="people"><option value="1-2">1-2 человека</option><option value="3-4" selected>3-4 человека</option><option value="5-6">5-6 человек</option><option value="7+">7+ человек</option></select>
-    </div>
-</div>
-<div class="form-group"><label>Комментарий</label><textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea></div>
-<button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
-</form>
-</div>
-</div>
 </div>
 
 <!-- CONTACTS -->
@@ -531,14 +563,11 @@ const firebaseConfig = {
 if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-/* ============================================================
-   ADMIN CREDENTIALS
-   ============================================================ */
 const ADMIN_LOGIN = 'admin';
 const ADMIN_PASS = 'svoyak2026';
 
 /* ============================================================
-   SMOKE (только ПК, снизу до середины, малозаметный)
+   SMOKE
    ============================================================ */
 (function initSmoke() {
     const canvas = document.getElementById('smokeCanvas');
@@ -591,14 +620,14 @@ for (let i = 1; i <= 40; i++) {
 }
 
 /* ============================================================
-   UI HELPERS
+   UI
    ============================================================ */
 function toggleCard(el) { if (window.innerWidth <= 768) el.classList.toggle('expanded'); }
 
 function openModal(name) {
     document.getElementById(name + 'Modal').classList.add('active');
     document.body.style.overflow = 'hidden';
-    if (name === 'booking') { renderScheduleTable(); renderTableScale(); }
+    if (name === 'booking') { renderBookingChart(); renderTableScale(); }
     if (name === 'contacts') { const v = document.getElementById('clubVideo'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } }
     if (name === 'admin') renderAdminPanel();
 }
@@ -633,8 +662,12 @@ function isBookingActive(b) { return !b.status || !NON_BLOCKING.includes(b.statu
 let lastBookingsCache = {};
 db.ref('bookings').on('value', snap => {
     lastBookingsCache = snap.val() || {};
-    checkAvailability(); renderScheduleTable(); renderTableScale(); renderAdminPanel(); renderHotelChart();
-});
+    checkAvailability();
+    renderBookingChart();
+    renderTableScale();
+    renderAdminPanel();
+    renderHotelChart();
+}, err => { console.error('bookings listener error', err); });
 
 function selectTariff(el, tariff, price) {
     document.querySelectorAll('.tariff-option').forEach(o => o.classList.remove('selected'));
@@ -665,7 +698,7 @@ function selectTable(el, tableNum) {
     document.getElementById('selectedTable').value = tableNum;
     renderTableScale();
 }
-function onDateChange() { checkAvailability(); renderTableScale(); }
+function onDateChange() { checkAvailability(); renderTableScale(); renderBookingChart(); }
 function onTimeChange() { checkAvailability(); renderTableScale(); }
 function onHoursChange() { checkAvailability(); renderTableScale(); }
 
@@ -702,23 +735,58 @@ function endTimeStr(time, hours) {
     return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
 }
 
-function renderScheduleTable() {
-    const tbody = document.getElementById('scheduleBody'); if (!tbody) return;
-    const today = new Date().toISOString().slice(0, 10);
-    const rows = Object.values(lastBookingsCache)
-        .filter(b => isBookingActive(b) && b.date && b.date >= today)
-        .sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : timeToMinutes(a.time) - timeToMinutes(b.time));
-    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="3" class="schedule-empty">Броней пока нет 🎱</td></tr>'; return; }
-    tbody.innerHTML = rows.map(b => {
-        const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
-        return `<tr>
-            <td><span class="sched-status-dot ${cls}"></span>${formatDateRu(b.date)}</td>
-            <td class="sched-time">${b.time}–${endTimeStr(b.time, b.hours || 1)}</td>
-            <td class="sched-table"><span class="sched-table-badge">№${b.table}</span></td>
-        </tr>`;
-    }).join('');
+/* ============================================================
+   BOOKING CHART (в модалке бронирования — отельный график)
+   ============================================================ */
+function renderBookingChart() {
+    const wrap = document.getElementById('bookingChart');
+    const dateLabel = document.getElementById('bookingChartDate');
+    if (!wrap) return;
+
+    const date = document.querySelector('input[name="date"]')?.value || new Date().toISOString().slice(0, 10);
+    dateLabel.textContent = formatDateRu(date);
+
+    const allTables = [1,2,3,4,5,6];
+    const dayStart = 14 * 60, dayEnd = (24 + 3) * 60;
+    const totalMinutes = dayEnd - dayStart;
+
+    let html = `<div class="booking-chart-header">
+        <div class="booking-chart-label">Стол</div>
+        <div class="booking-chart-hours">`;
+    for (let h = 14; h < 24; h++) html += `<span>${h}</span>`;
+    for (let h = 0; h < 3; h++) html += `<span>${h}</span>`;
+    html += `</div></div>`;
+
+    allTables.forEach(tableNum => {
+        html += `<div class="booking-chart-row">
+            <div class="booking-chart-row-label">№${tableNum}</div>
+            <div class="booking-chart-row-bar">`;
+
+        Object.values(lastBookingsCache).forEach(b => {
+            if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
+            const [bh, bm] = b.time.split(':').map(Number);
+            const startMin = toLinear(bh, bm) - dayStart;
+            const duration = (b.hours || 1) * 60;
+            if (startMin < 0 || startMin >= totalMinutes) return;
+            const leftPct = (startMin / totalMinutes) * 100;
+            const widthPct = Math.min((duration / totalMinutes) * 100, 100 - leftPct);
+            const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
+            const tip = `${b.time}–${endTimeStr(b.time, b.hours||1)} · ${b.hours||1}ч`;
+            html += `<div class="booking-block ${cls}" style="left:${leftPct}%;width:${widthPct}%;">
+                <span>${b.time}</span>
+                <span class="block-tip">${tip}</span>
+            </div>`;
+        });
+
+        html += `</div></div>`;
+    });
+
+    wrap.innerHTML = html;
 }
 
+/* ============================================================
+   TABLE SCALE (доступность конкретного стола)
+   ============================================================ */
 function renderTableScale() {
     const wrap = document.getElementById('tableScale');
     const bar = document.getElementById('scaleBar');
@@ -756,7 +824,7 @@ function renderTableScale() {
 }
 
 /* ============================================================
-   BOOKING SUBMIT (прямая запись в Firebase)
+   BOOKING SUBMIT
    ============================================================ */
 function submitBooking(e) {
     e.preventDefault();
@@ -937,85 +1005,6 @@ function adminDelete(id) {
         const key = Object.keys(snap.val())[0];
         return db.ref('bookings/' + key).remove();
     }).then(() => showToast('🗑 Бронь удалена')).catch(err => { console.error(err); showToast('❌ Ошибка удаления'); });
-}
-
-/* ============================================================
-   ADMIN: MANUAL BOOKING
-   ============================================================ */
-function addManualBooking() {
-    const date = document.getElementById('manualDate').value;
-    const time = document.getElementById('manualTime').value;
-    const hours = parseInt(document.getElementById('manualHours').value);
-    const table = parseInt(document.getElementById('manualTable').value);
-    const name = document.getElementById('manualName').value.trim();
-    const phone = document.getElementById('manualPhone').value.trim();
-    const tariff = document.getElementById('manualTariff').value;
-    const status = document.getElementById('manualStatus').value;
-    if (!date || !time || !name) { showToast('⚠️ Заполните дату, время и имя'); return; }
-
-    const priceMap = { standard: 550, premium: 650, pool: 550 };
-    const data = {
-        id: 'BK-' + Date.now().toString(36).toUpperCase(),
-        status, name, phone, date, time, tariff, table,
-        price: priceMap[tariff] || 550, hours, people: '—',
-        comment: '(добавлено администратором)',
-        createdAt: new Date().toISOString()
-    };
-    db.ref('bookings').push(data).then(() => {
-        showToast('✅ Бронь добавлена');
-        document.getElementById('manualName').value = '';
-        document.getElementById('manualPhone').value = '';
-    }).catch(err => { console.error(err); showToast('❌ Ошибка'); });
-}
-
-/* ============================================================
-   ADMIN: HOTEL CHART (отельный график броней)
-   ============================================================ */
-function renderHotelChart() {
-    const wrap = document.getElementById('hotelChart'); if (!wrap) return;
-    const date = document.getElementById('manualDate').value || new Date().toISOString().slice(0, 10);
-    const allTables = [1,2,3,4,5,6];
-    const dayStart = 14 * 60, dayEnd = (24 + 3) * 60; // 14:00 – 03:00 = 780 мин
-    const totalMinutes = dayEnd - dayStart; // 780
-
-    let html = `<div class="hotel-chart-header">
-        <div class="hotel-chart-label">Стол</div>
-        <div class="hotel-chart-hours">`;
-    for (let h = 14; h < 24; h++) html += `<span>${h}</span>`;
-    for (let h = 0; h < 3; h++) html += `<span>${h}</span>`;
-    html += `</div></div>`;
-
-    allTables.forEach(tableNum => {
-        html += `<div class="hotel-chart-row">
-            <div class="hotel-chart-row-label">№${tableNum}</div>
-            <div class="hotel-chart-row-bar">`;
-
-        Object.values(lastBookingsCache).forEach(b => {
-            if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
-            const [bh, bm] = b.time.split(':').map(Number);
-            const startMin = toLinear(bh, bm) - dayStart;
-            const duration = (b.hours || 1) * 60;
-            if (startMin < 0 || startMin >= totalMinutes) return;
-            const leftPct = (startMin / totalMinutes) * 100;
-            const widthPct = (duration / totalMinutes) * 100;
-            const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
-            const tip = `${b.name || 'Гость'} · ${b.time}–${endTimeStr(b.time, b.hours||1)} · ${b.phone || '—'}`;
-            html += `<div class="hotel-booking-block ${cls}" style="left:${leftPct}%;width:${widthPct}%;">
-                <span>${b.time}</span>
-                <span class="block-tip">${tip}</span>
-            </div>`;
-        });
-
-        html += `</div></div>`;
-    });
-
-    html += `<div class="hotel-chart-legend">
-        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
-        <div class="legend-item"><div class="legend-dot booked"></div>Подтверждено</div>
-        <div class="legend-item"><div class="legend-dot pending"></div>Ожидает</div>
-    </div>`;
-
-    wrap.innerHTML = html;
 }
 
 /* ============================================================
