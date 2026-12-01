@@ -56,7 +56,14 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:50%;color:var(--c-text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;z-index:10}
 .modal-close:hover{background:var(--c-green);border-color:var(--c-green);transform:rotate(90deg)}
 .modal h2{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:6px}
-.modal-subtitle{font-size:13px;color:var(--c-text-dim);margin-bottom:24px}
+.modal-subtitle{font-size:13px;color:var(--c-text-dim);margin-bottom:24px;line-height:1.6}
+
+/* ===== Подзаголовок с телефоном ===== */
+.subtitle-phone-link{color:var(--c-green-light);text-decoration:none;font-weight:600;transition:color .3s;white-space:nowrap}
+.subtitle-phone-link:hover{color:#fff}
+.subtitle-call-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--c-green);border-radius:50%;color:#fff;text-decoration:none;vertical-align:middle;margin-left:7px;transition:all .3s;box-shadow:0 2px 8px rgba(45,74,50,.55)}
+.subtitle-call-btn:hover{background:var(--c-green-light);transform:scale(1.15);box-shadow:0 4px 14px rgba(63,99,71,.6)}
+.subtitle-call-btn svg{width:13px;height:13px}
 
 .modal.modal-booking{max-width:960px}
 .booking-layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
@@ -65,7 +72,9 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .schedule-side{position:sticky;top:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:16px}
 .schedule-side-title{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .schedule-side-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-green-light);box-shadow:0 0 8px var(--c-green-light)}
-.booking-chart-date{font-size:10px;color:var(--c-text-dim);margin-bottom:10px;font-family:var(--font-sub);letter-spacing:1px;text-transform:uppercase}
+.booking-chart-date{font-size:12px;color:var(--c-text-dim);margin-bottom:10px;font-family:var(--font-sub);letter-spacing:1px;text-transform:uppercase}
+.booking-chart-date b{font-weight:700;color:var(--c-text);font-size:14px;letter-spacing:1.5px}
+.booking-chart-date .chart-weekday{color:var(--c-green-light);font-weight:600}
 .booking-chart{border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px}
 .booking-chart-header{display:flex;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--font-sub);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim)}
 .booking-chart-label{width:60px;padding:8px;flex-shrink:0;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
@@ -461,7 +470,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
     <div class="modal modal-booking">
         <button class="modal-close" onclick="closeModal('booking')">✕</button>
         <h2>Забронировать стол</h2>
-        <p class="modal-subtitle">Можно забронировать онлайн или по телефону (в категории "Контакты")</p>
+        <p class="modal-subtitle">Вы можете забронировать онлайн или позвонить по нашему номеру телефона — <a href="tel:+79150668686" class="subtitle-phone-link">+7 (915) 066-86-86</a><a href="tel:+79150668686" class="subtitle-call-btn" title="Позвонить" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a></p>
         <div class="booking-layout">
             <aside class="schedule-side">
                 <div class="schedule-side-title">График бронирований</div>
@@ -481,10 +490,6 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
             </aside>
             <form class="booking-form" onsubmit="submitBooking(event)">
                 <div class="form-row">
-                    <div class="form-group"><label>Ваше имя *</label><input type="text" name="name" required placeholder="Как к вам обращаться"></div>
-                    <div class="form-group"><label>Телефон *</label><input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)"></div>
-                </div>
-                <div class="form-row">
                     <div class="form-group"><label>Дата *</label><input type="date" name="date" required onchange="onDateChange()"></div>
                     <div class="form-group"><label>Время *</label>
                         <select name="time" required onchange="onTimeChange()">
@@ -496,6 +501,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                         </select>
                     </div>
                 </div>
+                <div class="form-group"><label>Телефон *</label><input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)"></div>
                 <div class="form-group">
                     <label>Выберите тариф *</label>
                     <div class="tariff-selector">
@@ -521,13 +527,8 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                         <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
                     </div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group"><label>Количество часов</label>
-                        <select name="hours" onchange="onHoursChange()"><option value="1">1 час</option><option value="2" selected>2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5+ часов</option></select>
-                    </div>
-                    <div class="form-group"><label>Количество человек</label>
-                        <select name="people"><option value="1-2">1-2 человека</option><option value="3-4" selected>3-4 человека</option><option value="5-6">5-6 человек</option><option value="7+">7+ человек</option></select>
-                    </div>
+                <div class="form-group"><label>Количество часов</label>
+                    <select name="hours" onchange="onHoursChange()"><option value="1">1 час</option><option value="2" selected>2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5+ часов</option></select>
                 </div>
                 <div class="form-group"><label>Комментарий</label><textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea></div>
                 <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
@@ -741,6 +742,12 @@ function checkAvailability() {
 }
 
 function formatDateRu(iso) { if (!iso) return '—'; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+const WEEKDAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+function getDayOfWeekRu(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-').map(Number);
+    return WEEKDAYS_RU[new Date(y, m - 1, d).getDay()];
+}
 function endTimeStr(time, hours) {
     const total = (timeToMinutes(time) + hours * 60) % (24 * 60);
     return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
@@ -755,7 +762,7 @@ function renderBookingChart() {
     if (!wrap) return;
 
     const date = document.querySelector('input[name="date"]')?.value || new Date().toISOString().slice(0, 10);
-    dateLabel.textContent = formatDateRu(date);
+    dateLabel.innerHTML = `<b>${formatDateRu(date)}</b> — <span class="chart-weekday">${getDayOfWeekRu(date)}</span>`;
 
     const allTables = [1,2,3,4,5,6];
     const dayStart = 14 * 60, dayEnd = (24 + 3) * 60;
@@ -858,9 +865,9 @@ function submitBooking(e) {
         if (isOccupied) { showToast('❌ Стол занят на это время'); return; }
         const data = {
             id: 'BK-' + Date.now().toString(36).toUpperCase(), status: 'pending',
-            name: formData.get('name').trim(), phone: formData.get('phone').trim(),
+            phone: formData.get('phone').trim(),
             date, time, tariff: formData.get('tariff'), table, price: parseInt(formData.get('price')),
-            hours, people: formData.get('people'), comment: formData.get('comment').trim(),
+            hours, comment: formData.get('comment').trim(),
             createdAt: new Date().toISOString()
         };
         return db.ref('bookings').push(data);
@@ -983,7 +990,7 @@ function renderAdminPanel() {
             <td class="booking-time">${b.time}–${endTimeStr(b.time, b.hours || 1)}</td>
             <td><span class="booking-table">№${b.table || '?'}</span></td>
             <td>${tariffLabel}</td>
-            <td><div class="booking-name">${b.name || '—'}</div><div class="booking-phone">${b.phone || ''}</div></td>
+            <td><div class="booking-name">${b.name || 'Гость (онлайн)'}</div><div class="booking-phone">${b.phone || ''}</div></td>
             <td class="booking-phone">${b.phone || '—'}</td>
             <td><span class="status-badge ${status}">${status}</span></td>
             <td><div class="booking-comment" title="${(b.comment || '').replace(/"/g, '&quot;')}">${b.comment || '—'}</div></td>
