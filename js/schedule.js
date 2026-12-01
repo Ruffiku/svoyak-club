@@ -53,8 +53,11 @@
         currentDate = iso;
         if (dateInput) dateInput.value = iso; // синхронизация с формой
         render();
-        if (typeof window.checkAvailability === 'function') window.checkAvailability();
-        if (typeof window.__dpUpdateHint === 'function') window.__dpUpdateHint();
+        // пересчёт доступности — только после инициализации index-main.js (иначе лишний запрос к БД)
+        if (typeof window.checkAvailability === 'function' && typeof window.__dpUpdateHint === 'function') {
+            window.checkAvailability();
+            window.__dpUpdateHint();
+        }
     }
 
     if (prevBtn) prevBtn.addEventListener('click', () => shiftDay(-1));
