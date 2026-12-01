@@ -87,8 +87,23 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
 .booking-chart-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
 .booking-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
 .booking-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
+<div class="schedule-types">
+    <div><b>№1–3</b> — <span class="t-rus">русский бильярд</span></div>
+    <div><b>№4</b> — <span class="t-vip">VIP-зона</span></div>
+    <div><b>№5–6</b> — <span class="t-pool">пул (американский)</span></div>
+</div>
+
 .schedule-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
 
+/* Сноска с типами столов + подписи типов в графике */
+.schedule-types{margin-top:10px;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.4;color:var(--c-text-dim)}
+.schedule-types b{font-family:var(--font-sub);font-weight:600;letter-spacing:.5px;color:var(--c-text)}
+.schedule-types .t-rus{color:var(--c-green-light)}
+.schedule-types .t-vip{color:var(--c-gold)}
+.schedule-types .t-pool{color:var(--c-yellow)}
+.booking-chart-row-label{flex-direction:column;gap:2px;padding:6px 4px}
+.row-type{font-family:var(--font-body);font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--c-text-dim)}
+    
 .booking-form{display:flex;flex-direction:column;gap:16px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-group{display:flex;flex-direction:column;gap:6px}
@@ -489,7 +504,7 @@ body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
                 <div class="form-group">
                     <label>Выберите тариф *</label>
                     <div class="tariff-selector">
-                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Русский</div><div class="tariff-option-type"></div><div class="tariff-option-price">550 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Русский</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
                         <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">VIP</div><div class="tariff-option-type">Американский бильярд</div><div class="tariff-option-price">650 ₽/ч</div></div>
                         <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
                     </div>
@@ -684,7 +699,7 @@ function selectTariff(el, tariff, price) {
     } else {
         tables.forEach(num => {
             const t = document.createElement('div'); t.className = 'table-option';
-            t.innerHTML = `<div class="table-number">${num}</div><div class="table-label">Стол</div>`;
+            t.innerHTML = `<div class="table-number">${num}</div><div class="table-label">${TABLE_TYPES[num]}</div>`;
             t.onclick = () => selectTable(t, num); selector.appendChild(t);
         });
         selector.classList.add('visible');
@@ -709,6 +724,8 @@ function checkAvailability() {
     const hours = parseInt(document.querySelector('select[name="hours"]').value);
     if (!tariff || !date || !time) return;
     const newStart = timeToMinutes(time), newEnd = newStart + hours * 60;
+    const tableConfig = { standard: [1,2,3], premium: [4], pool: [5,6] };
+    const TABLE_TYPES = {1:'Русский',2:'Русский',3:'Русский',4:'VIP',5:'Пул',6:'Пул'};
     tableConfig[tariff].forEach(tableNum => {
         const idx = tableConfig[tariff].indexOf(tableNum);
         const tableEl = document.querySelector(`.table-option:nth-child(${idx + 1})`); if (!tableEl) return;
@@ -759,7 +776,7 @@ function renderBookingChart() {
 
     allTables.forEach(tableNum => {
         html += `<div class="booking-chart-row">
-            <div class="booking-chart-row-label">№${tableNum}</div>
+            <div class="booking-chart-row-label"><span>№${tableNum}</span><span class="row-type">${TABLE_TYPES[tableNum]}</span></div>
             <div class="booking-chart-row-bar">`;
 
         Object.values(lastBookingsCache).forEach(b => {
@@ -800,7 +817,7 @@ function renderTableScale() {
     const selHours = parseInt(document.querySelector('select[name="hours"]').value) || 0;
     if (!tariff || !tableNum || !date) { wrap.classList.remove('visible'); return; }
     wrap.classList.add('visible');
-    tableTag.textContent = 'стол №' + tableNum;
+    tableTag.textContent = 'стол №' + tableNum + ' · ' + TABLE_TYPES[tableNum];
     dateLabel.textContent = formatDateRu(date);
     const selStart = selTime ? toLinear(...selTime.split(':').map(Number)) : null;
     const selEnd = selStart !== null ? selStart + selHours * 60 : null;
