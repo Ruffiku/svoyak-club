@@ -1,0 +1,442 @@
+// ===== ОСНОВНАЯ ЛОГИКА ГЛАВНОЙ СТРАНИЦЫ =====
+        // Firebase инициализирован в js/firebase-config.js
+
+
+        const galleryContainer = document.getElementById('galleryContainer');
+        for (let i = 1; i <= 40; i++) {
+            const img = document.createElement('img');
+            img.src = `gallery/${i}.jpg`;
+            img.alt = `Фото ${i}`;
+            img.loading = 'lazy';
+            img.onerror = function() { this.style.display = 'none'; };
+            galleryContainer.appendChild(img);
+        }
+
+        function toggleCard(el) {
+            if (window.innerWidth <= 768) {
+                el.classList.toggle('expanded');
+            }
+        }
+
+        function openModal(name) {
+            document.getElementById(name + 'Modal').classList.add('active');
+            if (name === 'booking') Turnstile.init();
+            document.body.style.overflow = 'hidden';
+            if (name === 'contacts') {
+                const v = document.getElementById('clubVideo');
+                if (v) {
+                    v.currentTime = 0;
+                    v.play().catch(() => {});
+                }
+            }
+        }
+        function closeModal(name) {
+            document.getElementById(name + 'Modal').classList.remove('active');
+            document.body.style.overflow = '';
+            const video = document.querySelector('.modal-video video');
+            if (video) video.pause();
+        }
+
+        function formatPhone(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.startsWith('8')) value = '7' + value.slice(1);
+            if (!value.startsWith('7')) value = '7' + value;
+            let formatted = '+7';
+            if (value.length > 1) formatted += '(' + value.slice(1, 4);
+            if (value.length >= 4) formatted += ')' + value.slice(4, 7);
+            if (value.length >= 7) formatted += '-' + value.slice(7, 9);
+            if (value.length >= 9) formatted += '-' + value.slice(9, 11);
+            input.value = formatted;
+        }
+
+        // ===== ВЫБОР ТАРИФА И СТОЛА =====
+        const tableConfig = {
+            standard: [1, 2, 3],
+            premium: [4],
+            pool: [5, 6]
+        };
+
+        function selectTariff(el, tariff, price) {
+            document.querySelectorAll('.tariff-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('selectedTariff').value = tariff;
+            document.getElementById('selectedPrice').value = price;
+            document.getElementById('selectedTable').value = '';
+            document.getElementById('tableBookings').classList.remove('visible');
+
+            const selector = document.getElementById('tableSelector');
+            selector.innerHTML = '';
+
+            const tables = tableConfig[tariff];
+
+            if (tables.length === 1) {
+                // VIP - один стол, автоматически
+                document.getElementById('selectedTable').value = tables[0];
+                selector.innerHTML = `<div class="table-option selected" style="cursor:default;">
+                    <div class="table-number">${tables[0]}</div>
+                    <div class="table-label">VIP</div>
+                </div>`;
+                selector.classList.add('visible');
+                loadTableBookings(tables[0]);
+            } else {
+                // Несколько столов - показать выбор
+                tables.forEach(tableNum => {
+                    const tableEl = document.createElement('div');
+                    tableEl.className = 'table-option';
+                    tableEl.innerHTML = `
+                        <div class="table-number">${tableNum}</div>
+                        <div class="table-label">Стол</div>
+                    `;
+                    tableEl.onclick = () => selectTable(tableEl, tableNum);
+                    selector.appendChild(tableEl);
+                });
+                selector.classList.add('visible');
+            }
+
+            checkAvailability();
+        }
+
+        function selectTable(el, tableNum) {
+            if (el.classList.contains('disabled')) return;
+            document.querySelectorAll('.table-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('selectedTable').value = tableNum;
+            loadTableBookings(tableNum);
+        }
+
+        // ===== ПРОВЕРКА ДОСТУПНОСТИ =====
+        function timeToMinutes(time) {
+            const [h, m] = time.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // Статусы-«заглушки» не блокируют стол (отклонённые/архивные можно пересоздать)
+        const NON_BLOCKING_STATUSES = ['rejected', 'cancelled', 'completed', 'archived'];
+
+        function isBookingActive(b) {
+            return !b.status || !NON_BLOCKING_STATUSES.includes(b.status);
+        }
+
+
+        // Статус конфликтующей брони для стола (по текущему выбранному времени)
+        function bookingStatusOf(tableNum) {
+            const date = document.querySelector('input[name="date"]').value;
+            const time = document.querySelector('select[name="time"]').value;
+            const hours = parseInt(document.querySelector('select[name="hours"]').value);
+            if (!date || !time) return null;
+            const newStart = timeToMinutes(time);
+            const newEnd = newStart + hours * 60;
+            let st = null;
+            Object.values(lastBookingsCache).forEach(booking => {
+                if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
+                    const bs = timeToMinutes(booking.time);
+                    const be = bs + booking.hours * 60;
+                    if (newStart < be && newEnd > bs) {
+                        st = booking.status || 'pending';
+                    }
+                }
+            });
+            return st;
+        }
+
+        function checkAvailability() {
+            const tariff = document.getElementById('selectedTariff').value;
+            const date = document.querySelector('input[name="date"]').value;
+            const time = document.querySelector('select[name="time"]').value;
+            const hours = parseInt(document.querySelector('select[name="hours"]').value);
+
+            if (!tariff || !date || !time) return;
+            if (!Security.canQuery('checkAvailability', 20, 10000)) return; // троттлинг флуда
+
+            const newStart = timeToMinutes(time);
+            const newEnd = newStart + hours * 60;
+
+            db.ref('bookings').once('value')
+                .then(snap => {
+                    const bookings = snap.val() || {};
+                    const tables = tableConfig[tariff];
+
+                    tables.forEach(tableNum => {
+                        const tableEl = document.querySelector(`.table-option:nth-child(${tables.indexOf(tableNum) + 1})`);
+                        if (!tableEl) return;
+
+                        let isOccupied = false;
+                        Object.values(bookings).forEach(booking => {
+                            if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
+                                const bookStart = timeToMinutes(booking.time);
+                                const bookEnd = bookStart + booking.hours * 60;
+                                if (newStart < bookEnd && newEnd > bookStart) {
+                                    isOccupied = true;
+                                }
+                            }
+                        });
+
+                        const isAdminBlocked = isOccupied && bookingStatusOf(tableNum) === 'confirmed';
+                        const isPendingMine = isOccupied && bookingStatusOf(tableNum) === 'pending';
+                        tableEl.classList.toggle('disabled', isAdminBlocked);
+                        tableEl.classList.toggle('table-pending', isPendingMine && !isAdminBlocked);
+                        if (isAdminBlocked) {
+                            tableEl.classList.remove('selected');
+                            if (parseInt(document.getElementById('selectedTable').value) === tableNum) {
+                                document.getElementById('selectedTable').value = '';
+                            }
+                        }
+                    });
+                });
+        }
+
+        // ===== КЭШ БРОНЕЙ + ЖИВАЯ СИНХРОНИЗАЦИЯ С FIREBASE =====
+        let lastBookingsCache = {};
+        db.ref('bookings').on('value', snap => {
+            lastBookingsCache = snap.val() || {};
+            // при любом изменении в админке пересчитываем доступность столов
+            checkAvailability();
+            const selectedTable = document.getElementById('selectedTable').value;
+            if (selectedTable) loadTableBookings(parseInt(selectedTable));
+        });
+
+        // ===== ЗАГРУЗКА БРОНЕЙ СТОЛА =====
+        function loadTableBookings(tableNum) {
+            const bookingsDiv = document.getElementById('tableBookings');
+            const listDiv = document.getElementById('bookingsList');
+
+            bookingsDiv.classList.add('visible');
+            listDiv.innerHTML = '<div class="no-bookings">Загрузка...</div>';
+
+            db.ref('bookings').once('value')
+                .then(snap => {
+                    const bookings = snap.val() || {};
+                    const tableBookings = Object.values(bookings)
+                        .filter(b => b.table === tableNum && isBookingActive(b))
+                        .sort((a, b) => {
+                            if (a.date !== b.date) return a.date.localeCompare(b.date);
+                            return timeToMinutes(a.time) - timeToMinutes(b.time);
+                        });
+
+                    if (tableBookings.length === 0) {
+                        listDiv.innerHTML = '<div class="no-bookings">Броней пока нет</div>';
+                    } else {
+                        listDiv.innerHTML = tableBookings.map(b => `
+                            <div class="booking-item">
+                                <span class="booking-item-date">${b.date}</span>
+                                <span class="booking-item-time">${b.time} (${b.hours}ч)</span>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(() => {
+                    listDiv.innerHTML = '<div class="no-bookings">Не удалось загрузить</div>';
+                });
+        }
+
+        function submitBooking(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            // Защита от ботов: сначала подтверждение «не бот», потом проверка лимита
+            Turnstile.verify().then(ok => {
+                if (!ok) return;
+                const guard = Security.guardSubmit('booking', 15000);
+                if (!guard.ok) { showToast(`⏳ Слишком много заявок. Подождите ${guard.wait} сек.`); return; }
+                doSubmitBooking(form, formData);
+            });
+        }
+
+        function doSubmitBooking(form, formData) {
+
+            if (!document.getElementById('selectedTariff').value) {
+                showToast('⚠️ Выберите тариф');
+                return;
+            }
+            if (!document.getElementById('selectedTable').value) {
+                showToast('⚠️ Выберите стол');
+                return;
+            }
+
+            // Финальная проверка доступности
+            const date = formData.get('date');
+            const time = formData.get('time');
+            const hours = parseInt(formData.get('hours'));
+            const table = parseInt(document.getElementById('selectedTable').value);
+            const newStart = timeToMinutes(time);
+            const newEnd = newStart + hours * 60;
+
+            db.ref('bookings').once('value')
+                .then(snap => {
+                    const bookings = snap.val() || {};
+                    let isOccupied = false;
+
+                    Object.values(bookings).forEach(booking => {
+                        if (booking.table === table && booking.date === date && isBookingActive(booking)) {
+                            const bookStart = timeToMinutes(booking.time);
+                            const bookEnd = bookStart + booking.hours * 60;
+                            if (newStart < bookEnd && newEnd > bookStart) {
+                                isOccupied = true;
+                            }
+                        }
+                    });
+
+                    if (isOccupied) {
+                        showToast('❌ Этот стол уже занят на выбранное время');
+                        return;
+                    }
+
+                    const data = {
+                        id: 'BK-' + Date.now().toString(36).toUpperCase(), // читаемый ID для админ-панели
+                        status: 'pending', // без статуса админ не сможет принять/отклонить бронь
+                        name: formData.get('name').trim(),
+                        phone: formData.get('phone').trim(),
+                        date: date,
+                        time: time,
+                        tariff: formData.get('tariff'),
+                        table: table,
+                        price: parseInt(formData.get('price')),
+                        hours: hours,
+                        people: formData.get('people'),
+                        comment: formData.get('comment').trim(),
+                        createdAt: new Date().toISOString()
+                    };
+
+                    const btn = document.getElementById('bookingSubmitBtn');
+                    btn.disabled = true;
+                    btn.textContent = 'Отправка...';
+
+                    return Booking.submit(data);
+                })
+                .then(() => {
+                    form.reset();
+                    document.querySelectorAll('.tariff-option').forEach(opt => opt.classList.remove('selected'));
+                    document.getElementById('selectedTariff').value = '';
+                    document.getElementById('selectedTable').value = '';
+                    document.getElementById('tableSelector').classList.remove('visible');
+                    document.getElementById('tableBookings').classList.remove('visible');
+                    showToast('✅ Заявка отправлена! Мы перезвоним.');
+                    closeModal('booking');
+                    const btn = document.getElementById('bookingSubmitBtn');
+                    btn.disabled = false;
+                    btn.textContent = 'Забронировать';
+                })
+                .catch(err => {
+                    console.error(err);
+                    showToast('❌ Ошибка. Попробуйте ещё раз.');
+                    const btn = document.getElementById('bookingSubmitBtn');
+                    btn.disabled = false;
+                    btn.textContent = 'Забронировать';
+                });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                    const video = document.querySelector('.modal-video video');
+                    if (video) video.pause();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(m => {
+                    m.classList.remove('active');
+                });
+                document.body.style.overflow = '';
+                const video = document.querySelector('.modal-video video');
+                if (video) video.pause();
+            }
+        });
+
+        // ===== АНИМАЦИЯ СЛОГАНА (мобильная версия) =====
+        (function() {
+            const sloganEl = document.querySelector('.hero-slogan');
+            const words = ['ИГРАЙ', 'ПОБЕЖДАЙ', 'ОТДЫХАЙ'];
+            const fullText = 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.';
+            const mq = window.matchMedia('(max-width: 768px)');
+            let currentWord = 0;
+            let intervalId = null;
+
+            function startAnimation() {
+                if (intervalId) return;
+                currentWord = 0;
+                sloganEl.innerHTML = words[0];
+                sloganEl.style.opacity = '1';
+                intervalId = setInterval(() => {
+                    currentWord = (currentWord + 1) % words.length;
+                    sloganEl.style.opacity = '0';
+                    setTimeout(() => {
+                        sloganEl.innerHTML = words[currentWord];
+                        sloganEl.style.opacity = '1';
+                    }, 300);
+                }, 1500);
+            }
+
+            function stopAnimation() {
+                if (intervalId) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                }
+                sloganEl.innerHTML = fullText;
+                sloganEl.style.opacity = '1';
+            }
+
+            function handleMediaChange(e) {
+                if (e.matches) {
+                    startAnimation();
+                } else {
+                    stopAnimation();
+                }
+            }
+
+            mq.addEventListener('change', handleMediaChange);
+
+            if (mq.matches) {
+                startAnimation();
+            } else {
+                stopAnimation();
+            }
+        })();
+
+
+        // ===== ПРИМЕНЕНИЕ КОНТЕНТА ИЗ FIREBASE (редактируется в админке) =====
+        (function applySiteContent() {
+            const setText = (sel, txt) => { const el = document.querySelector(sel); if (el && txt) el.textContent = txt; };
+            const setHTML = (sel, html) => { const el = document.querySelector(sel); if (el && html) el.innerHTML = Security.clean(html); };
+            db.ref('content').once('value').then(snap => {
+                const c = snap.val();
+                if (!c) return;
+                if (c.site) {
+                    setText('.hero-slogan', c.site.slogan);
+                    document.title = (c.site.name ? c.site.name + ' — ' : '') + 'Бильярдный клуб';
+                }
+                if (c.hero) {
+                    const btns = document.querySelectorAll('.hero-right .hero-btn');
+                    if (c.hero.bookingBtn && btns[0]) btns[0].textContent = c.hero.bookingBtn;
+                    if (c.hero.contactsBtn && btns[1]) btns[1].textContent = c.hero.contactsBtn;
+                    if (c.hero.menuBtn && btns[2]) btns[2].textContent = c.hero.menuBtn;
+                    if (c.hero.feedbackBtn) {
+                        const fm = document.querySelector('.feedback-btn-mobile');
+                        if (fm) fm.textContent = '📮 ' + c.hero.feedbackBtn;
+                        setText('.feedback-btn .fb-text', c.hero.feedbackBtn);
+                    }
+                }
+                if (c.contacts) {
+                    setHTML('#contactAddress', c.contacts.address);
+                    const ph = document.querySelector('#contactPhone'); if (ph && c.contacts.phone) { ph.textContent = c.contacts.phone; }
+                    if (c.contacts.phoneRaw) { const a = document.querySelector('a[href^="tel:"]'); if (a) a.href = 'tel:' + c.contacts.phoneRaw; }
+                    setHTML('#contactHours', c.contacts.hours);
+                }
+                if (c.footer) {
+                    setText('.footer-copy', c.footer.copy);
+                    setText('.footer-tagline', c.footer.tagline);
+                }
+            }).catch(() => {});
+        })();
