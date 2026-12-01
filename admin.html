@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка — СВОЯК</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h2>🔐 Вход в админку</h2>
+            <div class="login-sub">Админ-панель СВОЯК</div>
+            <input type="password" id="passwordInput" placeholder="Введите пароль" autofocus>
+            <button onclick="checkPassword()">Войти</button>
+            <div class="login-error" id="loginError">Неверный пароль</div>
+        </div>
+    </div>
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h1>СВОЯК <span>•</span> АДМИН</h1>
+            <div class="admin-header-right">
+                <a href="index.html" class="admin-link">← На сайт</a>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+        <div class="admin-layout">
+            <aside class="admin-sidebar" id="adminSidebar"></aside>
+            <main class="admin-content" id="adminContent"></main>
+        </div>
+    </div>
+    <div id="toast"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

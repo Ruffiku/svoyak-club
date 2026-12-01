@@ -1,1294 +1,248 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>СВОЯК — Бильярдный клуб в Чехове</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-<style>
-:root{--c-bg:#0a0a0a;--c-bg-light:#141414;--c-surface:#1a1a1a;--c-border:#2a2a2a;--c-text:#f5f2ed;--c-text-dim:#8a8580;--c-green:#2D4A32;--c-green-light:#3F6347;--c-gold:#8A7A4A;--c-red:#8B2A1A;--c-yellow:#c9a227;--font-display:'Playfair Display',serif;--font-sub:'Oswald',sans-serif;--font-body:'Montserrat',sans-serif;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-full:999px}
-*{margin:0;padding:0;box-sizing:border-box}
-html{color-scheme:dark}
-html,body{overflow:hidden;height:100%}
-body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body)}
-
-.hero{position:relative;height:100vh;width:100%;overflow:hidden}
-.hero-bg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;background-image:url('bg.jpg');background-size:cover;background-position:center;background-repeat:no-repeat}
-.hero-logo-wrap{position:absolute;top:40px;left:60px;z-index:2;animation:fadeInLeft 1s ease-out both}
-@keyframes fadeInLeft{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
-.hero-logo{width:220px;height:auto;filter:drop-shadow(0 8px 30px rgba(0,0,0,0.5))}
-.hero-center{position:absolute;top:290px;left:60px;z-index:2;text-align:left;animation:fadeInCenter 1.2s ease-out 0.2s both}
-@keyframes fadeInCenter{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.hero-slogan{font-family:var(--font-display);font-size:clamp(28px,3.5vw,52px);font-weight:700;letter-spacing:4px;color:rgba(245,242,237,0.75);text-shadow:0 4px 30px rgba(0,0,0,0.6);line-height:1.15;transition:opacity 0.3s ease;white-space:nowrap}
-.hero-right{position:absolute;right:60px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:16px;align-items:flex-end;animation:fadeInRight 1s ease-out 0.4s both}
-@keyframes fadeInRight{from{opacity:0;transform:translateY(-50%) translateX(30px)}to{opacity:1;transform:translateY(-50%) translateX(0)}}
-.hero-btn{padding:16px 36px;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.2);border-radius:var(--radius-full);color:var(--c-text);font-family:var(--font-sub);font-size:13px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-flex;align-items:center;min-width:200px;justify-content:center}
-.hero-btn:hover{background:rgba(45,74,50,0.7);border-color:var(--c-green);transform:translateX(-4px);box-shadow:0 8px 24px rgba(45,74,50,0.4)}
-.mini-cards{position:absolute;bottom:70px;left:60px;z-index:2;display:flex;flex-direction:column;gap:8px;max-width:320px;animation:fadeInUp 1s ease-out 0.5s both}
-@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.mini-card{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,0.08);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:var(--radius-sm);transition:all 0.3s;cursor:pointer;width:100%}
-.mini-card:hover,.mini-card.expanded{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25)}
-.mini-card-icon{width:32px;height:32px;background:rgba(45,74,50,0.7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.mini-card-content{flex:1;min-width:0}
-.mini-card-text{font-family:var(--font-sub);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff}
-.mini-card-desc{font-size:11px;color:rgba(255,255,255,0.65);max-height:0;opacity:0;overflow:hidden;transition:all 0.3s ease;text-transform:none;letter-spacing:0}
-.mini-card:hover .mini-card-desc,.mini-card.expanded .mini-card-desc{max-height:30px;opacity:1;margin-top:2px}
-
-.site-footer{position:fixed;bottom:0;left:0;width:100%;z-index:100;padding:14px 40px;background:linear-gradient(to top,rgba(10,10,10,0.85) 0%,rgba(10,10,10,0.4) 70%,transparent 100%);backdrop-filter:blur(6px)}
-.footer-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
-.footer-left{display:flex;align-items:center;gap:20px}
-.footer-copy{font-size:12px;color:rgba(245,242,237,0.6)}
-.footer-tagline{font-family:var(--font-sub);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,242,237,0.4)}
-.footer-socials{display:flex;gap:10px;align-items:center}
-.footer-socials a{width:36px;height:36px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.3s;text-decoration:none}
-.footer-socials a:hover{background:var(--c-green);border-color:var(--c-green);transform:translateY(-2px)}
-.admin-trigger{width:36px;height:36px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all 0.3s;color:rgba(255,255,255,0.35)}
-.admin-trigger:hover{background:rgba(138,122,74,0.3);border-color:var(--c-gold);color:var(--c-gold);transform:rotate(90deg)}
-
-.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,10,10,0.75);backdrop-filter:blur(16px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all 0.3s;padding:20px}
-.modal-overlay.active{opacity:1;visibility:visible}
-.modal{background:rgba(20,20,20,0.85);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:32px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;position:relative;transform:scale(0.95) translateY(20px);transition:transform 0.3s}
-.modal-overlay.active .modal{transform:scale(1) translateY(0)}
-.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:50%;color:var(--c-text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;z-index:10}
-.modal-close:hover{background:var(--c-green);border-color:var(--c-green);transform:rotate(90deg)}
-.modal h2{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:6px}
-.modal-subtitle{font-size:13px;color:var(--c-text-dim);margin-bottom:24px;line-height:1.6}
-
-/* ===== Подзаголовок с телефоном ===== */
-.subtitle-phone-link{color:var(--c-green-light);text-decoration:none;font-weight:600;transition:color .3s;white-space:nowrap}
-.subtitle-phone-link:hover{color:#fff}
-.subtitle-call-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--c-green);border-radius:50%;color:#fff;text-decoration:none;vertical-align:middle;margin-left:7px;transition:all .3s;box-shadow:0 2px 8px rgba(45,74,50,.55)}
-.subtitle-call-btn:hover{background:var(--c-green-light);transform:scale(1.15);box-shadow:0 4px 14px rgba(63,99,71,.6)}
-.subtitle-call-btn svg{width:13px;height:13px}
-
-.modal.modal-booking{max-width:960px}
-.booking-layout{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
-
-/* ===== BOOKING CHART ===== */
-.schedule-side{position:sticky;top:0;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-md);padding:16px}
-.schedule-side-title{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.schedule-side-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-green-light);box-shadow:0 0 8px var(--c-green-light)}
-.booking-chart-date{font-size:12px;color:var(--c-text-dim);margin-bottom:10px;font-family:var(--font-sub);letter-spacing:1px;text-transform:uppercase}
-.booking-chart-date b{font-weight:700;color:var(--c-text);font-size:14px;letter-spacing:1.5px}
-.booking-chart-date .chart-weekday{color:var(--c-green-light);font-weight:600}
-.booking-chart{border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px}
-.booking-chart-header{display:flex;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--font-sub);font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim)}
-.booking-chart-label{width:60px;padding:8px;flex-shrink:0;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
-.booking-chart-hours{flex:1;display:flex}
-.booking-chart-hours span{flex:1;text-align:center;padding:8px 0;border-right:1px solid rgba(255,255,255,0.05)}
-.booking-chart-row{display:flex;border-bottom:1px solid rgba(255,255,255,0.05);min-height:40px;position:relative}
-.booking-chart-row:last-child{border-bottom:none}
-.booking-chart-row-label{width:60px;padding:10px 6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-sub);font-size:13px;font-weight:700;color:var(--c-text);border-right:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.02)}
-.booking-chart-row-bar{flex:1;position:relative;background:rgba(45,74,50,0.12)}
-.booking-block{position:absolute;top:5px;bottom:5px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--font-sub);font-weight:600;color:#fff;cursor:pointer;transition:all 0.2s;overflow:hidden;white-space:nowrap;padding:0 4px}
-.booking-block:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.5);z-index:5}
-.booking-block.confirmed{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
-.booking-block.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1);color:#000}
-.booking-block .block-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(10,10,10,0.95);border:1px solid rgba(255,255,255,0.15);color:var(--c-text);font-size:10px;padding:6px 10px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;font-family:var(--font-body);font-weight:400}
-.booking-block:hover .block-tip{opacity:1}
-.booking-chart-legend{display:flex;gap:12px;font-size:10px;color:var(--c-text-dim);flex-wrap:wrap}
-.booking-chart-legend .legend-item{display:flex;align-items:center;gap:5px}
-.booking-chart-legend .legend-dot{width:10px;height:10px;border-radius:3px}
-.booking-chart-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
-.booking-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
-.booking-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
-
-/* Сноска с типами столов + подписи типов в графике */
-.schedule-types{margin-top:10px;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.4;color:var(--c-text-dim)}
-.schedule-types b{font-family:var(--font-sub);font-weight:600;letter-spacing:.5px;color:var(--c-text)}
-.schedule-types .t-rus{color:var(--c-green-light)}
-.schedule-types .t-vip{color:var(--c-gold)}
-.schedule-types .t-pool{color:var(--c-yellow)}
-.booking-chart-row-label{flex-direction:column;gap:2px;padding:6px 4px}
-.row-type{font-family:var(--font-body);font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--c-text-dim)}
-
-.schedule-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:rgba(255,255,255,0.35)}
-
-.booking-form{display:flex;flex-direction:column;gap:16px}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form-group{display:flex;flex-direction:column;gap:6px}
-.form-group label{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim)}
-.form-group input,.form-group select,.form-group textarea{padding:12px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color 0.3s}
-.form-group select option{background:#141414;color:#f5f2ed;padding:10px 12px}
-.form-group select option:checked{background:var(--c-green);color:#fff}
-.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--c-green);background:rgba(255,255,255,0.08)}
-.form-group textarea{min-height:60px;resize:vertical}
-.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,0.3)}
-.form-group input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.8)}
-
-.tariff-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tariff-option{padding:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.3s;text-align:center}
-.tariff-option:hover{border-color:var(--c-green-light);background:rgba(255,255,255,0.08)}
-.tariff-option.selected{border-color:var(--c-green);background:rgba(45,74,50,0.2)}
-.tariff-option-name{font-family:var(--font-sub);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
-.tariff-option-type{font-size:11px;color:var(--c-text-dim);margin-bottom:6px}
-.tariff-option-price{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--c-green)}
-
-.table-selector{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:8px}
-.table-selector.visible{display:grid}
-.table-option{width:100%;aspect-ratio:2/1;background:radial-gradient(circle at 15% 25%,rgba(245,242,237,0.9) 0 4px,transparent 5px),radial-gradient(circle at 15% 75%,rgba(245,242,237,0.9) 0 4px,transparent 5px),radial-gradient(circle at 85% 25%,rgba(245,242,237,0.9) 0 4px,transparent 5px),radial-gradient(circle at 85% 75%,rgba(245,242,237,0.9) 0 4px,transparent 5px),radial-gradient(circle at 50% 12%,rgba(20,20,20,0.85) 0 6px,transparent 7px),radial-gradient(circle at 50% 88%,rgba(20,20,20,0.85) 0 6px,transparent 7px),linear-gradient(rgba(45,74,50,0.35),rgba(45,74,50,0.35)),#2f5d3a;border:6px solid #5c3a21;border-radius:14px;box-shadow:inset 0 0 18px rgba(0,0,0,0.45),0 4px 14px rgba(0,0,0,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;position:relative}
-.table-option:hover:not(.disabled){border-color:var(--c-green);transform:scale(1.03)}
-.table-option.selected{border-color:var(--c-green);box-shadow:inset 0 0 18px rgba(0,0,0,0.45),0 0 20px rgba(45,74,50,0.6)}
-.table-option.disabled{opacity:0.35;cursor:not-allowed;background:linear-gradient(rgba(139,42,26,0.45),rgba(139,42,26,0.45)),#2f5d3a;border-color:var(--c-red)}
-.table-option.disabled::after{content:'✕';position:absolute;font-size:32px;color:var(--c-red);opacity:0.6}
-.table-number{font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--c-text);text-shadow:0 2px 6px rgba(0,0,0,0.7)}
-.table-label{font-size:10px;color:rgba(245,242,237,0.75);margin-top:2px;text-transform:uppercase;letter-spacing:1px;text-shadow:0 1px 4px rgba(0,0,0,0.7)}
-.table-option.table-pending{opacity:.75;border-color:rgba(240,192,64,.5);position:relative}
-.table-option.table-pending::after{content:'⏳ ждёт подтверждения';position:absolute;bottom:4px;left:0;right:0;font-size:9px;color:#f0c040;text-align:center}
-
-.table-scale{display:none;margin-top:14px;padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
-.table-scale.visible{display:block;animation:fadeInUp .3s ease}
-.scale-header{font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.scale-header .scale-table-tag{color:var(--c-green-light);font-weight:700}
-.scale-bar{display:flex;gap:3px;height:36px}
-.scale-slot{flex:1;border-radius:4px;position:relative;transition:all .25s;cursor:default}
-.scale-slot.free{background:rgba(45,74,50,0.3);border:1px solid rgba(45,74,50,0.5)}
-.scale-slot.booked{background:rgba(139,42,26,0.5);border:1px solid rgba(139,42,26,0.75)}
-.scale-slot.pending{background:rgba(240,192,64,0.28);border:1px solid rgba(240,192,64,0.55)}
-.scale-slot.selected{box-shadow:0 0 0 2px var(--c-green-light),0 0 12px rgba(63,99,71,0.6);z-index:2}
-.scale-slot .scale-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(10,10,10,0.95);border:1px solid rgba(255,255,255,0.15);color:var(--c-text);font-size:10px;padding:4px 8px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
-.scale-slot:hover .scale-tip{opacity:1}
-.scale-hours{display:flex;gap:3px;margin-top:6px}
-.scale-hours span{flex:1;text-align:center;font-size:9px;color:rgba(255,255,255,0.3);font-family:var(--font-sub)}
-.scale-legend{display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06)}
-.scale-legend .legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--c-text-dim)}
-.scale-legend .legend-dot{width:10px;height:10px;border-radius:3px}
-.scale-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
-.scale-legend .legend-dot.booked{background:rgba(139,42,26,0.6);border:1px solid rgba(139,42,26,0.9)}
-.scale-legend .legend-dot.pending{background:rgba(240,192,64,0.4);border:1px solid rgba(240,192,64,0.7)}
-
-.btn-submit{padding:14px;background:var(--c-green);border:none;border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-sub);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-submit:hover{background:var(--c-green-light);transform:translateY(-2px)}
-.btn-submit:disabled{opacity:0.5;cursor:not-allowed;transform:none}
-
-.contacts-modal-content{display:flex;flex-direction:column;gap:16px}
-.contact-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.contact-info-item{padding:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
-.contact-info-item h4{font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:6px}
-.contact-info-item p{font-size:14px;line-height:1.4}
-.contact-info-item a{color:var(--c-green);text-decoration:none;transition:color 0.3s}
-.contact-info-item a:hover{color:var(--c-green-light)}
-.modal-video{width:100%;aspect-ratio:16/9;border-radius:var(--radius-sm);overflow:hidden;border:1px solid rgba(255,255,255,0.1);background:#000}
-.modal-video video{width:100%;height:100%;object-fit:cover;display:block}
-.modal-gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.modal-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.1);transition:transform 0.3s;cursor:pointer}
-.modal-gallery img:hover{transform:scale(1.08)}
-
-.login-form{display:flex;flex-direction:column;gap:14px}
-.login-error{color:var(--c-red);font-size:13px;text-align:center;min-height:18px}
-.btn-login{padding:14px;background:var(--c-gold);border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sub);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-login:hover{background:#a3925a;transform:translateY(-2px)}
-
-/* ===== ADMIN ===== */
-.modal.modal-admin{max-width:1200px}
-.admin-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px}
-.admin-tab{padding:10px 18px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);color:var(--c-text-dim);font-family:var(--font-sub);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.admin-tab:hover{background:rgba(255,255,255,0.05);color:var(--c-text)}
-.admin-tab.active{background:var(--c-green);border-color:var(--c-green);color:#fff}
-.admin-panel{display:none}
-.admin-panel.active{display:block}
-.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
-.admin-header h2{margin-bottom:0}
-.admin-user{font-size:12px;color:var(--c-text-dim);display:flex;align-items:center;gap:8px}
-.admin-user::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c-green-light);box-shadow:0 0 8px var(--c-green-light)}
-.btn-logout{padding:8px 16px;background:rgba(139,42,26,0.3);border:1px solid rgba(139,42,26,0.5);border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-logout:hover{background:var(--c-red);border-color:var(--c-red)}
-
-.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.admin-stat{padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm);text-align:center}
-.admin-stat-num{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--c-text)}
-.admin-stat-label{font-size:10px;color:var(--c-text-dim);text-transform:uppercase;letter-spacing:1px;margin-top:2px;font-family:var(--font-sub)}
-
-.admin-filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.admin-filter{padding:8px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-full);color:var(--c-text-dim);font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.admin-filter:hover{background:rgba(255,255,255,0.08)}
-.admin-filter.active{background:rgba(45,74,50,0.3);border-color:var(--c-green);color:var(--c-text)}
-.admin-filter .count{margin-left:6px;opacity:0.6;font-size:10px}
-
-.admin-table-wrap{max-height:50vh;overflow-y:auto;border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius-sm)}
-.admin-table{width:100%;border-collapse:collapse;font-size:12px}
-.admin-table th{position:sticky;top:0;background:rgba(20,20,20,0.95);backdrop-filter:blur(10px);text-align:left;font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim);padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1)}
-.admin-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.05);vertical-align:middle}
-.admin-table tr:hover td{background:rgba(255,255,255,0.02)}
-.booking-id{font-family:monospace;font-size:11px;color:var(--c-text-dim)}
-.booking-name{font-weight:600;color:var(--c-text)}
-.booking-phone{color:var(--c-text-dim);font-size:11px}
-.booking-time{color:var(--c-green-light);font-weight:600;white-space:nowrap}
-.booking-table{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;background:rgba(45,74,50,0.35);border:1px solid rgba(63,99,71,0.6);border-radius:5px;font-family:var(--font-sub);font-size:11px;font-weight:700}
-.booking-comment{max-width:180px;font-size:11px;color:var(--c-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--radius-full);font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
-.status-badge.pending{background:rgba(240,192,64,0.15);color:#f0c040;border:1px solid rgba(240,192,64,0.3)}
-.status-badge.confirmed{background:rgba(45,74,50,0.3);color:var(--c-green-light);border:1px solid rgba(63,99,71,0.5)}
-.status-badge.rejected{background:rgba(139,42,26,0.2);color:#c45a4a;border:1px solid rgba(139,42,26,0.4)}
-.status-badge.archived{background:rgba(138,122,74,0.15);color:var(--c-gold);border:1px solid rgba(138,122,74,0.3)}
-.admin-actions{display:flex;gap:6px;flex-wrap:wrap}
-.admin-btn{padding:6px 10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--c-text);font-size:10px;font-family:var(--font-sub);font-weight:600;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
-.admin-btn:hover{background:rgba(255,255,255,0.1)}
-.admin-btn.confirm{color:var(--c-green-light);border-color:rgba(63,99,71,0.4)}
-.admin-btn.confirm:hover{background:rgba(45,74,50,0.3)}
-.admin-btn.reject{color:#c45a4a;border-color:rgba(139,42,26,0.4)}
-.admin-btn.reject:hover{background:rgba(139,42,26,0.2)}
-.admin-btn.archive{color:var(--c-gold);border-color:rgba(138,122,74,0.4)}
-.admin-btn.archive:hover{background:rgba(138,122,74,0.2)}
-.admin-btn.delete{color:var(--c-text-dim);border-color:rgba(255,255,255,0.08)}
-.admin-btn.delete:hover{background:rgba(139,42,26,0.3);border-color:var(--c-red)}
-.admin-empty{text-align:center;padding:40px 20px;color:var(--c-text-dim)}
-
-/* ===== HOTEL CHART (админка) ===== */
-.hotel-chart{margin-top:16px;border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);overflow:hidden}
-.hotel-chart-header{display:flex;background:rgba(255,255,255,0.03);border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c-text-dim)}
-.hotel-chart-label{width:80px;padding:10px;flex-shrink:0;text-align:center;border-right:1px solid rgba(255,255,255,0.1)}
-.hotel-chart-hours{flex:1;display:flex}
-.hotel-chart-hours span{flex:1;text-align:center;padding:10px 0;border-right:1px solid rgba(255,255,255,0.05)}
-.hotel-chart-row{display:flex;border-bottom:1px solid rgba(255,255,255,0.05);min-height:50px;position:relative}
-.hotel-chart-row:last-child{border-bottom:none}
-.hotel-chart-row-label{width:80px;padding:12px 8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-sub);font-size:14px;font-weight:700;color:var(--c-text);border-right:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.02)}
-.hotel-chart-row-bar{flex:1;position:relative;background:rgba(45,74,50,0.15)}
-.hotel-booking-block{position:absolute;top:6px;bottom:6px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--font-sub);font-weight:600;color:#fff;cursor:pointer;transition:all 0.2s;overflow:hidden;white-space:nowrap;padding:0 6px}
-.hotel-booking-block:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.5);z-index:5}
-.hotel-booking-block.confirmed{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
-.hotel-booking-block.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1);color:#000}
-.hotel-booking-block .block-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(10,10,10,0.95);border:1px solid rgba(255,255,255,0.15);color:var(--c-text);font-size:10px;padding:6px 10px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;font-family:var(--font-body);font-weight:400}
-.hotel-booking-block:hover .block-tip{opacity:1}
-.hotel-chart-legend{display:flex;gap:16px;padding:12px;background:rgba(255,255,255,0.02);border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:var(--c-text-dim)}
-.hotel-chart-legend .legend-item{display:flex;align-items:center;gap:6px}
-.hotel-chart-legend .legend-dot{width:14px;height:14px;border-radius:3px}
-.hotel-chart-legend .legend-dot.free{background:rgba(45,74,50,0.5);border:1px solid rgba(45,74,50,0.8)}
-.hotel-chart-legend .legend-dot.booked{background:rgba(139,42,26,0.85);border:1px solid rgba(139,42,26,1)}
-.hotel-chart-legend .legend-dot.pending{background:rgba(201,162,39,0.85);border:1px solid rgba(201,162,39,1)}
-
-.manual-booking-form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
-.manual-booking-form .form-group{gap:4px}
-.manual-booking-form label{font-size:9px}
-.manual-booking-form input,.manual-booking-form select{padding:8px 10px;font-size:12px}
-.btn-manual{grid-column:1/-1;padding:10px;background:var(--c-gold);border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-sub);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-manual:hover{background:#a3925a}
-
-.text-editor{display:flex;flex-direction:column;gap:12px}
-.text-field{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
-.text-field label{display:block;font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-text-dim);margin-bottom:8px}
-.text-field input,.text-field textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:4px;color:var(--c-text);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color 0.3s}
-.text-field input:focus,.text-field textarea:focus{border-color:var(--c-green)}
-.text-field textarea{min-height:70px;resize:vertical}
-.btn-save-texts{padding:12px;background:var(--c-green);border:none;border-radius:var(--radius-sm);color:var(--c-text);font-family:var(--font-sub);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-save-texts:hover{background:var(--c-green-light)}
-
-.menu-editor{display:flex;flex-direction:column;gap:12px}
-.menu-category{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm)}
-.menu-category-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.menu-category-header h4{font-family:var(--font-sub);font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--c-text)}
-.menu-item{display:grid;grid-template-columns:1fr 80px 80px 110px auto;gap:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:4px;margin-bottom:6px;align-items:center}
-.menu-item input{padding:6px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;color:var(--c-text);font-size:12px;outline:none}
-.menu-item input:focus{border-color:var(--c-green)}
-.menu-item input.img-input{font-size:11px}
-.btn-add-item,.btn-add-category{padding:8px 14px;background:rgba(45,74,50,0.3);border:1px solid rgba(63,99,71,0.5);border-radius:4px;color:var(--c-text);font-family:var(--font-sub);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.3s}
-.btn-add-item:hover,.btn-add-category:hover{background:var(--c-green)}
-.btn-remove{padding:6px 10px;background:rgba(139,42,26,0.3);border:1px solid rgba(139,42,26,0.5);border-radius:4px;color:var(--c-text);font-size:11px;cursor:pointer;transition:all 0.3s}
-.btn-remove:hover{background:var(--c-red)}
-
-.order-card{padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-sm);margin-bottom:10px}
-.order-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
-.order-id{font-family:monospace;font-size:12px;color:var(--c-text-dim)}
-.order-status{padding:4px 10px;border-radius:var(--radius-full);font-family:var(--font-sub);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
-.order-status.new{background:rgba(63,99,71,0.3);color:var(--c-green-light);border:1px solid rgba(63,99,71,0.5)}
-.order-status.cooking{background:rgba(201,162,39,0.2);color:#f0c040;border:1px solid rgba(201,162,39,0.4)}
-.order-status.ready{background:rgba(45,74,50,0.3);color:var(--c-green-light);border:1px solid rgba(63,99,71,0.5)}
-.order-status.done{background:rgba(138,122,74,0.15);color:var(--c-gold);border:1px solid rgba(138,122,74,0.3)}
-.order-items{font-size:12px;color:var(--c-text);margin-bottom:8px;line-height:1.6}
-.order-items span{display:block;padding:2px 0}
-.order-total{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--c-green-light);margin-bottom:8px}
-.order-meta{font-size:11px;color:var(--c-text-dim);margin-bottom:10px}
-.order-actions{display:flex;gap:6px;flex-wrap:wrap}
-
-#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);padding:14px 24px;background:rgba(45,74,50,0.9);backdrop-filter:blur(10px);color:var(--c-text);border-radius:var(--radius-full);font-family:var(--font-sub);font-size:13px;font-weight:600;letter-spacing:1px;z-index:3000;opacity:0;transition:all 0.4s;box-shadow:0 8px 20px rgba(45,74,50,0.4);border:1px solid rgba(255,255,255,0.15)}
-#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-
-#smokeCanvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
-
-@keyframes faultyBulbFlicker{0%{opacity:1;text-shadow:0 4px 30px rgba(0,0,0,0.6),0 0 18px rgba(245,242,237,0.25)}8%{opacity:0.15;text-shadow:none}10%{opacity:0.9;text-shadow:0 4px 30px rgba(0,0,0,0.6),0 0 22px rgba(245,242,237,0.35)}12%{opacity:0.2;text-shadow:none}14%{opacity:1}32%{opacity:1}33%{opacity:0.1;text-shadow:none}34.5%{opacity:0.85}36%{opacity:0.15;text-shadow:none}37.5%{opacity:1;text-shadow:0 4px 30px rgba(0,0,0,0.6),0 0 20px rgba(245,242,237,0.3)}62%{opacity:1}63%{opacity:0.25;text-shadow:none}64%{opacity:1}66%{opacity:0.1}67%{opacity:0.95}100%{opacity:1;text-shadow:0 4px 30px rgba(0,0,0,0.6),0 0 18px rgba(245,242,237,0.25)}}
-
-@media (min-width:1025px){.hero-logo-wrap{display:none}#smokeCanvas{display:block}.hero-center{top:calc(290px + 25vh)}.hero-slogan{font-size:clamp(22px,2.4vw,38px);letter-spacing:3px;animation:faultyBulbFlicker 5s linear infinite}.hero-btn{padding:22px 48px;font-size:17px;letter-spacing:3px;min-width:280px}}
-@media (max-width:1024px){.hero-logo-wrap{top:30px;left:30px}.hero-logo{width:180px}.hero-center{top:250px;left:30px}.hero-slogan{font-size:clamp(24px,3vw,40px)}.hero-right{right:30px}.mini-cards{left:30px;bottom:60px}.booking-layout{grid-template-columns:1fr}.admin-stats{grid-template-columns:repeat(2,1fr)}.manual-booking-form{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:768px){
-    .hero-bg{background-image:url('bg2.jpg');background-position:right center}
-    .hero-logo-wrap,.hero-center,.hero-right{animation:none}
-    .hero-logo-wrap{top:16px;left:16px;transform:none}
-    .hero-logo{width:130px;filter:drop-shadow(0 10px 30px rgba(0,0,0,0.8)) drop-shadow(0 0 20px rgba(0,0,0,0.6))}
-    .hero-center{top:28%;left:50%;transform:translateX(-50%);text-align:center;width:90%}
-    .hero-slogan{font-size:32px;letter-spacing:2px;min-height:70px}
-    .hero-right{top:50%;left:50%;right:auto;transform:translateX(-50%);align-items:center}
-    .hero-btn{min-width:auto;padding:12px 24px;font-size:11px;width:220px;background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12)}
-    .mini-cards{display:none}
-    .site-footer{padding:10px 16px}.footer-inner{justify-content:center;gap:8px}
-    .footer-left{flex-direction:column;gap:4px;align-items:center}
-    .footer-copy{font-size:10px}.footer-tagline{font-size:9px}
-    .form-row{grid-template-columns:1fr}.tariff-selector{grid-template-columns:1fr}
-    .contact-info-grid{grid-template-columns:1fr}.modal-gallery{grid-template-columns:repeat(3,1fr)}
-    .modal{padding:24px 18px}#toast{bottom:70px}
-    .schedule-side{order:-1;position:static;margin-bottom:16px}
-    .schedule-scroll{max-height:220px}
-    .scale-bar{height:26px}.scale-hours span{font-size:7px}
-    .booking-chart-row{min-height:34px}
-    .booking-chart-label,.booking-chart-row-label{width:50px;font-size:11px}
-    .booking-chart-hours span{font-size:8px;padding:6px 0}
-    .booking-block{font-size:8px}
-    .admin-stats{grid-template-columns:1fr 1fr}
-    .admin-table{font-size:11px}.admin-table th,.admin-table td{padding:8px 6px}
-    .booking-comment{max-width:100px}
-    .manual-booking-form{grid-template-columns:1fr}
-    .hotel-chart-label{width:60px}.hotel-chart-row-label{width:60px;font-size:12px}.hotel-chart-hours span{font-size:8px;padding:6px 0}
-    .menu-item{grid-template-columns:1fr 70px 70px 90px auto}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СВОЯК — Бильярдный клуб в Чехове</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
-<section class="hero">
-    <div class="hero-bg"></div>
-    <canvas id="smokeCanvas"></canvas>
-    <div class="hero-logo-wrap"><img src="logo.png" alt="СВОЯК" class="hero-logo"></div>
-    <div class="hero-center"><div class="hero-slogan" id="heroSlogan">ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.</div></div>
-    <div class="hero-right">
-        <button class="hero-btn" onclick="openModal('booking')">Забронировать</button>
-        <button class="hero-btn" onclick="openModal('contacts')">Контакты</button>
-        <a href="menu.html" class="hero-btn">Меню</a>
-    </div>
-    <div class="mini-cards">
-        <div class="mini-card" onclick="toggleCard(this)"><div class="mini-card-icon">🎱</div><div class="mini-card-content"><div class="mini-card-text">Профессиональные столы</div><div class="mini-card-desc">Русский бильярд и пул</div></div></div>
-        <div class="mini-card" onclick="toggleCard(this)"><div class="mini-card-icon">🎸</div><div class="mini-card-content"><div class="mini-card-text">Живая музыка</div><div class="mini-card-desc">Рок, блюз, акустика</div></div></div>
-        <div class="mini-card" onclick="toggleCard(this)"><div class="mini-card-icon">🍺</div><div class="mini-card-content"><div class="mini-card-text">Бар и кухня</div><div class="mini-card-desc">Крафт и авторские коктейли</div></div></div>
-        <div class="mini-card" onclick="toggleCard(this)"><div class="mini-card-icon">🏆</div><div class="mini-card-content"><div class="mini-card-text">Турниры</div><div class="mini-card-desc">Еженедельные соревнования</div></div></div>
-    </div>
+    <section class="hero">
+        <div class="hero-bg"></div>
+
+        <!-- Дым от сигарет (только ПК, canvas + JS) -->
+        <div class="smoke-layer" style="position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;">
+            <canvas id="cigaretteSmoke"></canvas>
+        </div>
+
+        <div class="hero-logo-wrap">
+            <img src="logo.png" alt="СВОЯК" class="hero-logo">
+        </div>
+
+        <div class="hero-center">
+            <div class="hero-slogan">ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.</div>
+        </div>
+
+        <div class="hero-right">
+            <button class="hero-btn" onclick="openModal('booking')">Забронировать</button>
+            <button class="hero-btn" onclick="openModal('contacts')">Контакты</button>
+            <a href="menu.html" class="hero-btn">Меню</a>
+            <button class="hero-btn feedback-btn-mobile" onclick="openModal('feedback')">📮 Книга жалоб</button>
+        </div>
+
+        <button class="feedback-btn" onclick="openModal('feedback')" title="Книга жалоб и отзывов">
+            <span class="fb-icon">📮</span> <span class="fb-text">Книга жалоб</span>
+        </button>
+
 </section>
 
-<footer class="site-footer">
-    <div class="footer-inner">
-        <div class="footer-left">
-            <div class="footer-copy" id="footerCopy">© 2026 Бильярдный клуб СВОЯК, Чехов</div>
-            <div class="footer-tagline" id="footerTagline">СВОЯК — больше, чем просто бильярд</div>
-        </div>
-        <div class="footer-socials">
-            <a href="#" title="Telegram">✈️</a>
-            <a href="#" title="WhatsApp">📱</a>
-            <button class="admin-trigger" id="adminTrigger" title="Вход для администратора">⚙️</button>
-        </div>
-    </div>
-</footer>
-
-<!-- LOGIN -->
-<div class="modal-overlay" id="loginModal">
-    <div class="modal">
-        <button class="modal-close" onclick="closeModal('login')">✕</button>
-        <h2>Вход в админ-панель</h2>
-        <p class="modal-subtitle">Только для сотрудников клуба</p>
-        <form class="login-form" onsubmit="doLogin(event)">
-            <div class="form-group"><label>Логин</label><input type="text" id="loginUser" required autocomplete="username" placeholder="admin"></div>
-            <div class="form-group"><label>Пароль</label><input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••"></div>
-            <div class="login-error" id="loginError"></div>
-            <button type="submit" class="btn-login">Войти</button>
-        </form>
-    </div>
-</div>
-
-<!-- ADMIN -->
-<div class="modal-overlay" id="adminModal">
-    <div class="modal modal-admin">
-        <button class="modal-close" onclick="closeModal('admin')">✕</button>
-        <div class="admin-header">
-            <div><h2>Админ-панель</h2><div class="admin-user">Администратор</div></div>
-            <button class="btn-logout" onclick="doLogout()">Выйти</button>
-        </div>
-        <div class="admin-tabs">
-            <button class="admin-tab active" data-tab="bookings">Бронирования</button>
-            <button class="admin-tab" data-tab="orders">Заказы меню</button>
-            <button class="admin-tab" data-tab="menu">Редактор меню</button>
-            <button class="admin-tab" data-tab="texts">Тексты сайта</button>
-        </div>
-
-        <div class="admin-panel active" id="panel-bookings">
-            <div class="admin-stats" id="bookingStats"></div>
-            <div class="admin-filters" id="bookingFilters">
-                <button class="admin-filter active" data-filter="all">Все <span class="count" id="cntAll">0</span></button>
-                <button class="admin-filter" data-filter="pending">Ожидают <span class="count" id="cntPending">0</span></button>
-                <button class="admin-filter" data-filter="confirmed">Подтверждены <span class="count" id="cntConfirmed">0</span></button>
-                <button class="admin-filter" data-filter="rejected">Отклонены <span class="count" id="cntRejected">0</span></button>
-                <button class="admin-filter" data-filter="archived">Архив <span class="count" id="cntArchived">0</span></button>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-left">
+                <div class="footer-copy">© 2026 Бильярдный клуб СВОЯК, Чехов</div>
+                <div class="footer-tagline">СВОЯК — больше, чем просто бильярд</div>
             </div>
-
-            <div class="manual-booking-form">
-                <div class="form-group"><label>Дата</label><input type="date" id="manualDate" onchange="renderHotelChart()"></div>
-                <div class="form-group"><label>Время начала</label><input type="time" id="manualTime" step="900"></div>
-                <div class="form-group"><label>Часов</label><select id="manualHours"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
-                <div class="form-group"><label>Стол</label><select id="manualTable"><option value="1">№1 · Русский</option><option value="2">№2 · Русский</option><option value="3">№3 · Русский</option><option value="4">№4 · VIP</option><option value="5">№5 · Пул</option><option value="6">№6 · Пул</option></select></div>
-                <div class="form-group"><label>Имя гостя</label><input type="text" id="manualName" placeholder="Имя"></div>
-                <div class="form-group"><label>Телефон</label><input type="tel" id="manualPhone" placeholder="+7..."></div>
-                <div class="form-group"><label>Тариф</label><select id="manualTariff"><option value="standard">Русский</option><option value="premium">VIP</option><option value="pool">Пул</option></select></div>
-                <div class="form-group"><label>Статус</label><select id="manualStatus"><option value="confirmed">Подтверждена</option><option value="pending">Ожидает</option></select></div>
-                <button class="btn-manual" onclick="addManualBooking()">+ Добавить бронь</button>
-            </div>
-
-            <div class="hotel-chart" id="hotelChart"></div>
-
-            <div class="admin-table-wrap" style="margin-top:16px">
-                <table class="admin-table">
-                    <thead><tr><th>ID</th><th>Дата</th><th>Время</th><th>Стол</th><th>Тариф</th><th>Гость</th><th>Телефон</th><th>Статус</th><th>Коммент.</th><th>Действия</th></tr></thead>
-                    <tbody id="adminBody"></tbody>
-                </table>
+            <div class="footer-socials">
+                <a href="#" title="Telegram">✈️</a>
+                <a href="#" title="WhatsApp">📱</a>
             </div>
         </div>
+    </footer>
 
-        <div class="admin-panel" id="panel-orders">
-            <div class="admin-stats" id="orderStats"></div>
-            <div class="admin-filters" id="orderFilters">
-                <button class="admin-filter active" data-filter="all">Все <span class="count" id="oCntAll">0</span></button>
-                <button class="admin-filter" data-filter="new">Новые <span class="count" id="oCntNew">0</span></button>
-                <button class="admin-filter" data-filter="cooking">Готовятся <span class="count" id="oCntCooking">0</span></button>
-                <button class="admin-filter" data-filter="ready">Готовы <span class="count" id="oCntReady">0</span></button>
-                <button class="admin-filter" data-filter="done">Выданы <span class="count" id="oCntDone">0</span></button>
-            </div>
-            <div id="ordersList"></div>
-        </div>
-
-        <div class="admin-panel" id="panel-menu">
-            <div class="menu-editor" id="menuEditor"></div>
-            <button class="btn-add-category" onclick="addMenuCategory()" style="margin-top:12px">+ Добавить категорию</button>
-            <button class="btn-save-texts" onclick="saveMenu()" style="margin-top:12px">💾 Сохранить меню</button>
-        </div>
-
-        <div class="admin-panel" id="panel-texts">
-            <div class="text-editor" id="textEditor"></div>
-            <button class="btn-save-texts" onclick="saveSiteTexts()" style="margin-top:12px">💾 Сохранить тексты</button>
-        </div>
-    </div>
-</div>
-
-<!-- BOOKING -->
-<div class="modal-overlay" id="bookingModal">
-    <div class="modal modal-booking">
-        <button class="modal-close" onclick="closeModal('booking')">✕</button>
-        <h2>Забронировать стол</h2>
-        <p class="modal-subtitle">Вы можете забронировать онлайн или позвонить по нашему номеру телефона — <a href="tel:+79150668686" class="subtitle-phone-link">+7 (915) 066-86-86</a><a href="tel:+79150668686" class="subtitle-call-btn" title="Позвонить" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a></p>
-        <div class="booking-layout">
-            <aside class="schedule-side">
-                <div class="schedule-side-title">График бронирований</div>
-                <div class="booking-chart-date" id="bookingChartDate">—</div>
-                <div class="booking-chart" id="bookingChart"></div>
-                <div class="booking-chart-legend">
-                    <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
-                    <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
-                    <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
-                </div>
-                <div class="schedule-types">
-                    <div><b>№1–3</b> — <span class="t-rus">русский бильярд</span></div>
-                    <div><b>№4</b> — <span class="t-vip">VIP-зона</span></div>
-                    <div><b>№5–6</b> — <span class="t-pool">пул (американский)</span></div>
-                </div>
-                <div class="schedule-note">Обновляется автоматически</div>
-            </aside>
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('booking')">✕</button>
+            <h2>Забронировать стол</h2>
+            <p class="modal-subtitle">Оставьте заявку — мы перезвоним и подтвердим бронь</p>
             <form class="booking-form" onsubmit="submitBooking(event)">
                 <div class="form-row">
-                    <div class="form-group"><label>Дата *</label><input type="date" name="date" required onchange="onDateChange()"></div>
-                    <div class="form-group"><label>Время *</label>
-                        <select name="time" required onchange="onTimeChange()">
+                    <div class="form-group">
+                        <label>Ваше имя *</label>
+                        <input type="text" name="name" required placeholder="Как к вам обращаться">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон *</label>
+                        <input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Дата *</label>
+                        <input type="date" name="date" required onchange="checkAvailability()">
+                    </div>
+                    <div class="form-group">
+                        <label>Время *</label>
+                        <select name="time" required onchange="checkAvailability()">
                             <option value="">Выберите время</option>
-                            <option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option>
-                            <option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option>
-                            <option value="23:00">23:00</option><option value="00:00">00:00</option><option value="01:00">01:00</option><option value="02:00">02:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00">18:00</option>
+                            <option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option>
+                            <option value="21:00">21:00</option>
+                            <option value="22:00">22:00</option>
+                            <option value="23:00">23:00</option>
+                            <option value="00:00">00:00</option>
+                            <option value="01:00">01:00</option>
+                            <option value="02:00">02:00</option>
                         </select>
                     </div>
                 </div>
-                <div class="form-group"><label>Телефон *</label><input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)"></div>
                 <div class="form-group">
                     <label>Выберите тариф *</label>
                     <div class="tariff-selector">
-                        <div class="tariff-option" onclick="selectTariff(this,'standard',550)"><div class="tariff-option-name">Русский</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
-                        <div class="tariff-option" onclick="selectTariff(this,'premium',650)"><div class="tariff-option-name">VIP</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
-                        <div class="tariff-option" onclick="selectTariff(this,'pool',550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
+                        <div class="tariff-option" onclick="selectTariff(this, 'standard', 550)">
+                            <div class="tariff-option-name">Стандарт</div>
+                            <div class="tariff-option-type">Русский бильярд</div>
+                            <div class="tariff-option-price">550 ₽/ч</div>
+                        </div>
+                        <div class="tariff-option" onclick="selectTariff(this, 'premium', 650)">
+                            <div class="tariff-option-name">Премиум</div>
+                            <div class="tariff-option-type">VIP-зона</div>
+                            <div class="tariff-option-price">650 ₽/ч</div>
+                        </div>
+                        <div class="tariff-option" onclick="selectTariff(this, 'pool', 550)">
+                            <div class="tariff-option-name">Пул</div>
+                            <div class="tariff-option-type">Американский</div>
+                            <div class="tariff-option-price">550 ₽/ч</div>
+                        </div>
                     </div>
                     <input type="hidden" name="tariff" id="selectedTariff" required>
                     <input type="hidden" name="price" id="selectedPrice">
                 </div>
+
+                <!-- Выбор стола -->
                 <div class="form-group">
                     <label>Выберите стол *</label>
                     <div class="table-selector" id="tableSelector"></div>
                     <input type="hidden" name="table" id="selectedTable" required>
                 </div>
-                <div class="table-scale" id="tableScale">
-                    <div class="scale-header"><span>Доступность <span class="scale-table-tag" id="scaleTableTag"></span> · <span id="scaleDateLabel"></span></span></div>
-                    <div class="scale-bar" id="scaleBar"></div>
-                    <div class="scale-hours" id="scaleHours"></div>
-                    <div class="scale-legend">
-                        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
-                        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
-                        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
+
+                <!-- Брони выбранного стола -->
+                <div class="table-bookings" id="tableBookings">
+                    <div class="table-bookings-title">Брони на этот стол</div>
+                    <div id="bookingsList"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Количество часов</label>
+                        <select name="hours" onchange="checkAvailability()">
+                            <option value="1">1 час</option>
+                            <option value="2" selected>2 часа</option>
+                            <option value="3">3 часа</option>
+                            <option value="4">4 часа</option>
+                            <option value="5">5+ часов</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Количество человек</label>
+                        <select name="people">
+                            <option value="1-2">1-2 человека</option>
+                            <option value="3-4" selected>3-4 человека</option>
+                            <option value="5-6">5-6 человек</option>
+                            <option value="7+">7+ человек</option>
+                        </select>
                     </div>
                 </div>
-                <div class="form-group"><label>Количество часов</label>
-                    <select name="hours" onchange="onHoursChange()"><option value="1">1 час</option><option value="2" selected>2 часа</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5+ часов</option></select>
+                <div class="form-group">
+                    <label>Комментарий</label>
+                    <textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea>
                 </div>
-                <div class="form-group"><label>Комментарий</label><textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea></div>
+                <div id="turnstileWidget"></div>
                 <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
             </form>
         </div>
     </div>
-</div>
 
-<!-- CONTACTS -->
-<div class="modal-overlay" id="contactsModal">
-    <div class="modal">
-        <button class="modal-close" onclick="closeModal('contacts')">✕</button>
-        <h2>Контакты</h2>
-        <p class="modal-subtitle">Ждём вас каждый день с 14:00 до 3:00</p>
-        <div class="contacts-modal-content">
-            <div class="contact-info-grid">
-                <div class="contact-info-item"><h4>Адрес</h4><p id="siteAddress">Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б</p></div>
-                <div class="contact-info-item"><h4>Телефон</h4><p><a href="tel:+79150668686" id="sitePhone">+7 (915) 066-86-86</a></p></div>
-                <div class="contact-info-item"><h4>Часы работы</h4><p id="siteHours">Ежедневно: 14:00 — 3:00<br>Без выходных</p></div>
-                <div class="contact-info-item"><h4>Мессенджеры</h4><p><a href="#" id="siteTg">Telegram</a> / <a href="#" id="siteWa">WhatsApp</a></p></div>
+    <div class="modal-overlay" id="contactsModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('contacts')">✕</button>
+            <h2>Контакты</h2>
+            <p class="modal-subtitle">Ждём вас каждый день с 14:00 до 3:00</p>
+            <div class="contacts-modal-content">
+                <div class="contact-info-grid">
+                    <div class="contact-info-item">
+                        <h4>Адрес</h4>
+                        <p id="contactAddress">Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б</p>
+                    </div>
+                    <div class="contact-info-item">
+                        <h4>Телефон</h4>
+                        <p><a id="contactPhone" href="tel:+79150668686">+7 (915) 066-86-86</a></p>
+                    </div>
+                    <div class="contact-info-item">
+                        <h4>Часы работы</h4>
+                        <p id="contactHours">Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0</p>
+                    </div>
+                    <div class="contact-info-item">
+                        <h4>Мессенджеры</h4>
+                        <p><a href="#">Telegram</a> / <a href="#">WhatsApp</a></p>
+                    </div>
+                </div>
+                <div class="modal-video">
+                    <video id="clubVideo" controls autoplay muted playsinline preload="auto" loop>
+                        <source src="video.mp4" type="video/mp4">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+                <div class="modal-gallery" id="galleryContainer"></div>
             </div>
-            <div class="modal-video"><video id="clubVideo" controls autoplay muted playsinline preload="auto" loop><source src="video.mp4" type="video/mp4">Ваш браузер не поддерживает видео.</video></div>
-            <div class="modal-gallery" id="galleryContainer"></div>
         </div>
     </div>
-</div>
 
-<div id="toast"></div>
-
-<script>
-/* ============================================================
-   FIREBASE
-   ============================================================ */
-const firebaseConfig = {
-    apiKey: "AIzaSyAug-cJkUqZ5aQ_nBJjTtm3b3wVdnerFPc",
-    authDomain: "svoyak-club.firebaseapp.com",
-    databaseURL: "https://svoyak-club-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "svoyak-club",
-    storageBucket: "svoyak-club.firebasestorage.app",
-    messagingSenderId: "812947631555",
-    appId: "1:812947631555:web:2d630f71a43b1170992176"
-};
-if (!firebase.apps || firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-const ADMIN_LOGIN = 'admin';
-const ADMIN_PASS = 'svoyak2026';
-
-/* ============================================================
-   SMOKE
-   ============================================================ */
-(function initSmoke() {
-    const canvas = document.getElementById('smokeCanvas');
-    const ctx = canvas.getContext('2d');
-    let animId = null;
-    function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
-    resize(); window.addEventListener('resize', resize);
-    const PUFF = 160;
-    const puffCanvas = document.createElement('canvas'); puffCanvas.width = PUFF; puffCanvas.height = PUFF;
-    const pctx = puffCanvas.getContext('2d');
-    const grad = pctx.createRadialGradient(PUFF/2, PUFF/2, 0, PUFF/2, PUFF/2, PUFF/2);
-    grad.addColorStop(0, 'rgba(225,225,230,0.55)'); grad.addColorStop(0.45, 'rgba(200,200,210,0.18)'); grad.addColorStop(1, 'rgba(160,160,170,0)');
-    pctx.fillStyle = grad; pctx.fillRect(0, 0, PUFF, PUFF);
-    class Particle {
-        constructor() { this.reset(true); }
-        reset(init) {
-            this.x = Math.random() * canvas.width;
-            this.y = init ? (canvas.height - Math.random() * canvas.height * 0.5) : (canvas.height + Math.random() * 60);
-            this.vx = (Math.random() - 0.5) * 0.15; this.vy = -(0.25 + Math.random() * 0.45);
-            this.radius = 30 + Math.random() * 60; this.maxRadius = this.radius + 60 + Math.random() * 90;
-            this.growth = 0.1 + Math.random() * 0.2; this.alpha = 0.02 + Math.random() * 0.03;
-            this.turb = 0.004 + Math.random() * 0.008; this.life = 1;
-        }
-        update() {
-            this.x += this.vx; this.vx += (Math.random() - 0.5) * this.turb; this.y += this.vy;
-            if (this.radius < this.maxRadius) this.radius += this.growth;
-            const mid = canvas.height * 0.5;
-            this.life = Math.max(0, Math.min(1, (this.y - mid) / (canvas.height - mid)));
-            if (this.y <= mid) this.reset(false);
-        }
-        draw() { if (this.life <= 0) return; ctx.globalAlpha = this.alpha * this.life; ctx.drawImage(puffCanvas, this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2); }
-    }
-    const particles = []; const MAX = 70;
-    for (let i = 0; i < MAX; i++) particles.push(new Particle());
-    function loop() { ctx.clearRect(0, 0, canvas.width, canvas.height); for (const p of particles) { p.update(); p.draw(); } animId = requestAnimationFrame(loop); }
-    function startIfDesktop() {
-        if (window.innerWidth > 1024) { if (!animId) loop(); }
-        else if (animId) { cancelAnimationFrame(animId); animId = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-    }
-    startIfDesktop(); window.addEventListener('resize', startIfDesktop);
-})();
-
-/* ============================================================
-   GALLERY
-   ============================================================ */
-const galleryContainer = document.getElementById('galleryContainer');
-for (let i = 1; i <= 40; i++) {
-    const img = document.createElement('img'); img.src = `gallery/${i}.jpg`; img.alt = `Фото ${i}`; img.loading = 'lazy';
-    img.onerror = function() { this.style.display = 'none'; }; galleryContainer.appendChild(img);
-}
-
-/* ============================================================
-   UI
-   ============================================================ */
-function toggleCard(el) { if (window.innerWidth <= 768) el.classList.toggle('expanded'); }
-
-function openModal(name) {
-    document.getElementById(name + 'Modal').classList.add('active');
-    document.body.style.overflow = 'hidden';
-    if (name === 'booking') { renderBookingChart(); renderTableScale(); }
-    if (name === 'contacts') { const v = document.getElementById('clubVideo'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } }
-    if (name === 'admin') renderAdminPanel();
-}
-function closeModal(name) {
-    document.getElementById(name + 'Modal').classList.remove('active');
-    document.body.style.overflow = '';
-    const video = document.querySelector('.modal-video video'); if (video) video.pause();
-}
-function formatPhone(input) {
-    let value = input.value.replace(/\D/g, '');
-    if (value.startsWith('8')) value = '7' + value.slice(1);
-    if (!value.startsWith('7')) value = '7' + value;
-    let f = '+7';
-    if (value.length > 1) f += '(' + value.slice(1, 4);
-    if (value.length >= 4) f += ')' + value.slice(4, 7);
-    if (value.length >= 7) f += '-' + value.slice(7, 9);
-    if (value.length >= 9) f += '-' + value.slice(9, 11);
-    input.value = f;
-}
-
-/* ============================================================
-   BOOKING LOGIC
-   ============================================================ */
-const tableConfig = { standard: [1,2,3], premium: [4], pool: [5,6] };
-const TABLE_TYPES = {1:'Русский',2:'Русский',3:'Русский',4:'VIP',5:'Пул',6:'Пул'};
-const WORK_HOURS = [14,15,16,17,18,19,20,21,22,23,0,1,2];
-function timeToMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
-function toLinear(h, m) { return ((h < 14 ? h + 24 : h) * 60) + (m || 0); }
-function fmtHour(h) { return String(h).padStart(2, '0') + ':00'; }
-const NON_BLOCKING = ['rejected', 'cancelled', 'completed', 'archived'];
-function isBookingActive(b) { return !b.status || !NON_BLOCKING.includes(b.status); }
-
-let lastBookingsCache = {};
-db.ref('bookings').on('value', snap => {
-    lastBookingsCache = snap.val() || {};
-    checkAvailability();
-    renderBookingChart();
-    renderTableScale();
-    renderAdminPanel();
-    renderHotelChart();
-}, err => { console.error('bookings listener error', err); });
-
-function selectTariff(el, tariff, price) {
-    document.querySelectorAll('.tariff-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-    document.getElementById('selectedTariff').value = tariff;
-    document.getElementById('selectedPrice').value = price;
-    document.getElementById('selectedTable').value = '';
-    const selector = document.getElementById('tableSelector'); selector.innerHTML = '';
-    const tables = tableConfig[tariff];
-    if (tables.length === 1) {
-        document.getElementById('selectedTable').value = tables[0];
-        selector.innerHTML = `<div class="table-option selected" style="cursor:default;"><div class="table-number">${tables[0]}</div><div class="table-label">${TABLE_TYPES[tables[0]]}</div></div>`;
-        selector.classList.add('visible');
-    } else {
-        tables.forEach(num => {
-            const t = document.createElement('div'); t.className = 'table-option';
-            t.innerHTML = `<div class="table-number">${num}</div><div class="table-label">${TABLE_TYPES[num]}</div>`;
-            t.onclick = () => selectTable(t, num); selector.appendChild(t);
-        });
-        selector.classList.add('visible');
-    }
-    checkAvailability(); renderTableScale();
-}
-function selectTable(el, tableNum) {
-    if (el.classList.contains('disabled')) return;
-    document.querySelectorAll('.table-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-    document.getElementById('selectedTable').value = tableNum;
-    renderTableScale();
-}
-function onDateChange() { checkAvailability(); renderTableScale(); renderBookingChart(); }
-function onTimeChange() { checkAvailability(); renderTableScale(); }
-function onHoursChange() { checkAvailability(); renderTableScale(); }
-
-function checkAvailability() {
-    const tariff = document.getElementById('selectedTariff').value;
-    const date = document.querySelector('input[name="date"]').value;
-    const time = document.querySelector('select[name="time"]').value;
-    const hours = parseInt(document.querySelector('select[name="hours"]').value);
-    if (!tariff || !date || !time) return;
-    const newStart = timeToMinutes(time), newEnd = newStart + hours * 60;
-    tableConfig[tariff].forEach(tableNum => {
-        const idx = tableConfig[tariff].indexOf(tableNum);
-        const tableEl = document.querySelector(`.table-option:nth-child(${idx + 1})`); if (!tableEl) return;
-        let isOccupied = false, st = null;
-        Object.values(lastBookingsCache).forEach(b => {
-            if (b.table === tableNum && b.date === date && isBookingActive(b)) {
-                const bs = timeToMinutes(b.time), be = bs + b.hours * 60;
-                if (newStart < be && newEnd > bs) { isOccupied = true; st = b.status || 'pending'; }
-            }
-        });
-        const blocked = isOccupied && st === 'confirmed', pending = isOccupied && st === 'pending';
-        tableEl.classList.toggle('disabled', blocked);
-        tableEl.classList.toggle('table-pending', pending && !blocked);
-        if (blocked) {
-            tableEl.classList.remove('selected');
-            if (parseInt(document.getElementById('selectedTable').value) === tableNum) document.getElementById('selectedTable').value = '';
-        }
-    });
-}
-
-function formatDateRu(iso) { if (!iso) return '—'; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
-const WEEKDAYS_RU = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
-function getDayOfWeekRu(iso) {
-    if (!iso) return '';
-    const [y, m, d] = iso.split('-').map(Number);
-    return WEEKDAYS_RU[new Date(y, m - 1, d).getDay()];
-}
-function endTimeStr(time, hours) {
-    const total = (timeToMinutes(time) + hours * 60) % (24 * 60);
-    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
-}
-
-/* ============================================================
-   BOOKING CHART
-   ============================================================ */
-function renderBookingChart() {
-    const wrap = document.getElementById('bookingChart');
-    const dateLabel = document.getElementById('bookingChartDate');
-    if (!wrap) return;
-
-    const date = document.querySelector('input[name="date"]')?.value || new Date().toISOString().slice(0, 10);
-    dateLabel.innerHTML = `<b>${formatDateRu(date)}</b> — <span class="chart-weekday">${getDayOfWeekRu(date)}</span>`;
-
-    const allTables = [1,2,3,4,5,6];
-    const dayStart = 14 * 60, dayEnd = (24 + 3) * 60;
-    const totalMinutes = dayEnd - dayStart;
-
-    let html = `<div class="booking-chart-header">
-        <div class="booking-chart-label">Стол</div>
-        <div class="booking-chart-hours">`;
-    for (let h = 14; h < 24; h++) html += `<span>${h}</span>`;
-    for (let h = 0; h < 3; h++) html += `<span>${h}</span>`;
-    html += `</div></div>`;
-
-    allTables.forEach(tableNum => {
-        html += `<div class="booking-chart-row">
-            <div class="booking-chart-row-label"><span>№${tableNum}</span><span class="row-type">${TABLE_TYPES[tableNum]}</span></div>
-            <div class="booking-chart-row-bar">`;
-
-        Object.values(lastBookingsCache).forEach(b => {
-            if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
-            const [bh, bm] = b.time.split(':').map(Number);
-            const startMin = toLinear(bh, bm) - dayStart;
-            const duration = (b.hours || 1) * 60;
-            if (startMin < 0 || startMin >= totalMinutes) return;
-            const leftPct = (startMin / totalMinutes) * 100;
-            const widthPct = Math.min((duration / totalMinutes) * 100, 100 - leftPct);
-            const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
-            const tip = `${b.time}–${endTimeStr(b.time, b.hours||1)} · ${b.hours||1}ч`;
-            html += `<div class="booking-block ${cls}" style="left:${leftPct}%;width:${widthPct}%;">
-                <span>${b.time}</span>
-                <span class="block-tip">${tip}</span>
-            </div>`;
-        });
-
-        html += `</div></div>`;
-    });
-
-    wrap.innerHTML = html;
-}
-
-/* ============================================================
-   TABLE SCALE
-   ============================================================ */
-function renderTableScale() {
-    const wrap = document.getElementById('tableScale');
-    const bar = document.getElementById('scaleBar');
-    const hoursEl = document.getElementById('scaleHours');
-    const tableTag = document.getElementById('scaleTableTag');
-    const dateLabel = document.getElementById('scaleDateLabel');
-    const tariff = document.getElementById('selectedTariff').value;
-    const tableNum = document.getElementById('selectedTable').value;
-    const date = document.querySelector('input[name="date"]').value;
-    const selTime = document.querySelector('select[name="time"]').value;
-    const selHours = parseInt(document.querySelector('select[name="hours"]').value) || 0;
-    if (!tariff || !tableNum || !date) { wrap.classList.remove('visible'); return; }
-    wrap.classList.add('visible');
-    tableTag.textContent = 'стол №' + tableNum + ' · ' + TABLE_TYPES[tableNum];
-    dateLabel.textContent = formatDateRu(date);
-    const selStart = selTime ? toLinear(...selTime.split(':').map(Number)) : null;
-    const selEnd = selStart !== null ? selStart + selHours * 60 : null;
-    let html = '';
-    WORK_HOURS.forEach(h => {
-        const slotStart = toLinear(h, 0), slotEnd = slotStart + 60;
-        let status = 'free';
-        Object.values(lastBookingsCache).forEach(b => {
-            if (b.table !== parseInt(tableNum) || b.date !== date || !isBookingActive(b)) return;
-            const [bh, bm] = b.time.split(':').map(Number);
-            const bs = toLinear(bh, bm), be = bs + (b.hours || 1) * 60;
-            if (slotStart < be && slotEnd > bs) status = b.status === 'confirmed' ? 'booked' : 'pending';
-        });
-        const inSel = selStart !== null && slotStart < selEnd && slotEnd > selStart;
-        const tipText = `${fmtHour(h)}–${fmtHour((h + 1) % 24)} · ` +
-            (status === 'free' ? 'свободно' : status === 'booked' ? 'занято' : 'ждёт подтверждения');
-        html += `<div class="scale-slot ${status}${inSel ? ' selected' : ''}"><span class="scale-tip">${tipText}</span></div>`;
-    });
-    bar.innerHTML = html;
-    hoursEl.innerHTML = WORK_HOURS.map(h => `<span>${h}</span>`).join('');
-}
-
-/* ============================================================
-   BOOKING SUBMIT
-   ============================================================ */
-function submitBooking(e) {
-    e.preventDefault();
-    const form = e.target, formData = new FormData(form);
-    if (!document.getElementById('selectedTariff').value) { showToast('⚠️ Выберите тариф'); return; }
-    if (!document.getElementById('selectedTable').value) { showToast('⚠️ Выберите стол'); return; }
-    const date = formData.get('date'), time = formData.get('time');
-    const hours = parseInt(formData.get('hours'));
-    const table = parseInt(document.getElementById('selectedTable').value);
-    const newStart = timeToMinutes(time), newEnd = newStart + hours * 60;
-
-    db.ref('bookings').once('value').then(snap => {
-        const bookings = snap.val() || {}; let isOccupied = false;
-        Object.values(bookings).forEach(b => {
-            if (b.table === table && b.date === date && isBookingActive(b)) {
-                const bs = timeToMinutes(b.time), be = bs + b.hours * 60;
-                if (newStart < be && newEnd > bs) isOccupied = true;
-            }
-        });
-        if (isOccupied) { showToast('❌ Стол занят на это время'); return; }
-        const data = {
-            id: 'BK-' + Date.now().toString(36).toUpperCase(), status: 'pending',
-            phone: formData.get('phone').trim(),
-            date, time, tariff: formData.get('tariff'), table, price: parseInt(formData.get('price')),
-            hours, comment: formData.get('comment').trim(),
-            createdAt: new Date().toISOString()
-        };
-        return db.ref('bookings').push(data);
-    }).then(() => {
-        form.reset();
-        document.querySelectorAll('.tariff-option').forEach(o => o.classList.remove('selected'));
-        document.getElementById('selectedTariff').value = '';
-        document.getElementById('selectedTable').value = '';
-        document.getElementById('tableSelector').classList.remove('visible');
-        document.getElementById('tableScale').classList.remove('visible');
-        showToast('✅ Заявка отправлена! Мы перезвоним.');
-        closeModal('booking');
-        const btn = document.getElementById('bookingSubmitBtn'); btn.disabled = false; btn.textContent = 'Забронировать';
-    }).catch(err => {
-        console.error(err); showToast('❌ Ошибка. Попробуйте ещё раз.');
-        const btn = document.getElementById('bookingSubmitBtn'); btn.disabled = false; btn.textContent = 'Забронировать';
-    });
-}
-
-/* ============================================================
-   ADMIN: LOGIN / LOGOUT
-   ============================================================ */
-document.getElementById('adminTrigger').addEventListener('click', () => {
-    if (sessionStorage.getItem('svoyak_admin') === '1') openModal('admin');
-    else openModal('login');
-});
-function doLogin(e) {
-    e.preventDefault();
-    const u = document.getElementById('loginUser').value.trim();
-    const p = document.getElementById('loginPass').value;
-    const err = document.getElementById('loginError');
-    if (u === ADMIN_LOGIN && p === ADMIN_PASS) {
-        sessionStorage.setItem('svoyak_admin', '1');
-        err.textContent = '';
-        document.getElementById('loginUser').value = '';
-        document.getElementById('loginPass').value = '';
-        closeModal('login');
-        openModal('admin');
-        showToast('👋 Добро пожаловать, администратор');
-    } else {
-        err.textContent = 'Неверный логин или пароль';
-        document.getElementById('loginPass').value = '';
-    }
-}
-function doLogout() {
-    sessionStorage.removeItem('svoyak_admin');
-    closeModal('admin');
-    showToast('Вы вышли из админ-панели');
-}
-
-/* ============================================================
-   ADMIN: TABS
-   ============================================================ */
-document.querySelectorAll('.admin-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
-        if (tab.dataset.tab === 'bookings') { renderAdminPanel(); renderHotelChart(); }
-        if (tab.dataset.tab === 'orders') renderOrders();
-        if (tab.dataset.tab === 'menu') renderMenuEditor();
-        if (tab.dataset.tab === 'texts') renderTextsEditor();
-    });
-});
-
-/* ============================================================
-   ADMIN: BOOKINGS PANEL
-   ============================================================ */
-let adminFilter = 'all';
-document.querySelectorAll('#bookingFilters .admin-filter').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('#bookingFilters .admin-filter').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        adminFilter = btn.dataset.filter;
-        renderAdminPanel();
-    });
-});
-
-function renderAdminPanel() {
-    const tbody = document.getElementById('adminBody');
-    const statsEl = document.getElementById('bookingStats');
-    if (!tbody) return;
-
-    const all = Object.values(lastBookingsCache);
-    const counts = { all: all.length, pending: 0, confirmed: 0, rejected: 0, archived: 0 };
-    all.forEach(b => { if (counts[b.status] !== undefined) counts[b.status]++; });
-
-    document.getElementById('cntAll').textContent = counts.all;
-    document.getElementById('cntPending').textContent = counts.pending;
-    document.getElementById('cntConfirmed').textContent = counts.confirmed;
-    document.getElementById('cntRejected').textContent = counts.rejected;
-    document.getElementById('cntArchived').textContent = counts.archived;
-
-    statsEl.innerHTML = `
-        <div class="admin-stat"><div class="admin-stat-num">${counts.pending}</div><div class="admin-stat-label">Ожидают</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.confirmed}</div><div class="admin-stat-label">Подтверждены</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.rejected}</div><div class="admin-stat-label">Отклонены</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.archived}</div><div class="admin-stat-label">Архив</div></div>
-    `;
-
-    const rows = all
-        .filter(b => adminFilter === 'all' || b.status === adminFilter)
-        .sort((a, b) => {
-            if (a.date !== b.date) return a.date.localeCompare(b.date);
-            return timeToMinutes(a.time) - timeToMinutes(b.time);
-        });
-
-    if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="admin-empty">Нет броней${adminFilter !== 'all' ? ' с таким статусом' : ''}</td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = rows.map(b => {
-        const status = b.status || 'pending';
-        const tariffLabel = { standard: 'Стандарт', premium: 'Премиум', pool: 'Пул' }[b.tariff] || b.tariff || '—';
-        return `<tr>
-            <td><span class="booking-id">${b.id || '—'}</span></td>
-            <td>${formatDateRu(b.date)}</td>
-            <td class="booking-time">${b.time}–${endTimeStr(b.time, b.hours || 1)}</td>
-            <td><span class="booking-table">№${b.table || '?'}</span></td>
-            <td>${tariffLabel}</td>
-            <td><div class="booking-name">${b.name || 'Гость (онлайн)'}</div><div class="booking-phone">${b.phone || ''}</div></td>
-            <td class="booking-phone">${b.phone || '—'}</td>
-            <td><span class="status-badge ${status}">${status}</span></td>
-            <td><div class="booking-comment" title="${(b.comment || '').replace(/"/g, '&quot;')}">${b.comment || '—'}</div></td>
-            <td>
-                <div class="admin-actions">
-                    ${status !== 'confirmed' ? `<button class="admin-btn confirm" onclick="adminSetStatus('${b.id}','confirmed')">✓</button>` : ''}
-                    ${status !== 'rejected' ? `<button class="admin-btn reject" onclick="adminSetStatus('${b.id}','rejected')">✕</button>` : ''}
-                    ${status !== 'archived' ? `<button class="admin-btn archive" onclick="adminSetStatus('${b.id}','archived')">📦</button>` : ''}
-                    <button class="admin-btn delete" onclick="adminDelete('${b.id}')">🗑</button>
+    <div class="modal-overlay" id="feedbackModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('feedback')">✕</button>
+            <h2>Книга жалоб и отзывов</h2>
+            <p class="modal-subtitle">Напишите нам — мы читаем каждое обращение и отвечаем на него</p>
+            <form class="booking-form" onsubmit="submitFeedback(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" name="name" placeholder="Как к вам обращаться">
+                    </div>
+                    <div class="form-group">
+                        <label>Контакт (телефон / e-mail)</label>
+                        <input type="text" name="contact" placeholder="+7 ... или mail@mail.ru">
+                    </div>
                 </div>
-            </td>
-        </tr>`;
-    }).join('');
-}
-
-function adminSetStatus(id, status) {
-    if (!id) return;
-    if (!confirm(`Изменить статус на "${status}"?`)) return;
-    db.ref('bookings').orderByChild('id').equalTo(id).once('value').then(snap => {
-        if (!snap.exists()) { showToast('❌ Бронь не найдена'); return; }
-        const key = Object.keys(snap.val())[0];
-        return db.ref('bookings/' + key).update({ status });
-    }).then(() => showToast('✅ Статус обновлён')).catch(err => { console.error(err); showToast('❌ Ошибка обновления'); });
-}
-function adminDelete(id) {
-    if (!id) return;
-    if (!confirm('Удалить бронь безвозвратно?')) return;
-    db.ref('bookings').orderByChild('id').equalTo(id).once('value').then(snap => {
-        if (!snap.exists()) { showToast('❌ Бронь не найдена'); return; }
-        const key = Object.keys(snap.val())[0];
-        return db.ref('bookings/' + key).remove();
-    }).then(() => showToast('🗑 Бронь удалена')).catch(err => { console.error(err); showToast('❌ Ошибка удаления'); });
-}
-
-/* ============================================================
-   ADMIN: HOTEL CHART
-   ============================================================ */
-function renderHotelChart() {
-    const wrap = document.getElementById('hotelChart');
-    if (!wrap) return;
-    const date = document.getElementById('manualDate').value || new Date().toISOString().slice(0, 10);
-    const allTables = [1,2,3,4,5,6];
-    const dayStart = 14 * 60, dayEnd = (24 + 3) * 60;
-    const totalMinutes = dayEnd - dayStart;
-
-    let html = `<div class="hotel-chart-header">
-        <div class="hotel-chart-label">Стол</div>
-        <div class="hotel-chart-hours">`;
-    for (let h = 14; h < 24; h++) html += `<span>${h}</span>`;
-    for (let h = 0; h < 3; h++) html += `<span>${h}</span>`;
-    html += `</div></div>`;
-
-    allTables.forEach(tableNum => {
-        html += `<div class="hotel-chart-row">
-            <div class="hotel-chart-row-label">№${tableNum}</div>
-            <div class="hotel-chart-row-bar">`;
-
-        Object.values(lastBookingsCache).forEach(b => {
-            if (b.table !== tableNum || b.date !== date || !isBookingActive(b)) return;
-            const [bh, bm] = b.time.split(':').map(Number);
-            const startMin = toLinear(bh, bm) - dayStart;
-            const duration = (b.hours || 1) * 60;
-            if (startMin < 0 || startMin >= totalMinutes) return;
-            const leftPct = (startMin / totalMinutes) * 100;
-            const widthPct = Math.min((duration / totalMinutes) * 100, 100 - leftPct);
-            const cls = b.status === 'confirmed' ? 'confirmed' : 'pending';
-            const tip = `${b.time}–${endTimeStr(b.time, b.hours||1)} · ${b.name || ''}`;
-            html += `<div class="hotel-booking-block ${cls}" style="left:${leftPct}%;width:${widthPct}%;">
-                <span>${b.time}</span>
-                <span class="block-tip">${tip}</span>
-            </div>`;
-        });
-
-        html += `</div></div>`;
-    });
-
-    html += `<div class="hotel-chart-legend">
-        <div class="legend-item"><div class="legend-dot free"></div>Свободно</div>
-        <div class="legend-item"><div class="legend-dot booked"></div>Занято</div>
-        <div class="legend-item"><div class="legend-dot pending"></div>Ждёт</div>
-    </div>`;
-
-    wrap.innerHTML = html;
-}
-
-function addManualBooking() {
-    const date = document.getElementById('manualDate').value;
-    const time = document.getElementById('manualTime').value;
-    const hours = parseInt(document.getElementById('manualHours').value);
-    const table = parseInt(document.getElementById('manualTable').value);
-    const name = document.getElementById('manualName').value.trim();
-    const phone = document.getElementById('manualPhone').value.trim();
-    const tariff = document.getElementById('manualTariff').value;
-    const status = document.getElementById('manualStatus').value;
-    if (!date || !time || !name) { showToast('⚠️ Заполните дату, время и имя'); return; }
-    const priceMap = { standard: 550, premium: 650, pool: 550 };
-    const data = {
-        id: 'BK-' + Date.now().toString(36).toUpperCase(), status,
-        name, phone, date, time, tariff, table,
-        price: priceMap[tariff] || 550, hours, people: '—', comment: 'Ручное добавление',
-        createdAt: new Date().toISOString()
-    };
-    db.ref('bookings').push(data).then(() => {
-        showToast('✅ Бронь добавлена');
-        document.getElementById('manualName').value = '';
-        document.getElementById('manualPhone').value = '';
-    }).catch(err => { console.error(err); showToast('❌ Ошибка'); });
-}
-
-/* ============================================================
-   ADMIN: ORDERS
-   ============================================================ */
-let orderFilter = 'all';
-document.querySelectorAll('#orderFilters .admin-filter').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('#orderFilters .admin-filter').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        orderFilter = btn.dataset.filter;
-        renderOrders();
-    });
-});
-
-let ordersCache = {};
-db.ref('orders').on('value', snap => {
-    ordersCache = snap.val() || {};
-    renderOrders();
-});
-
-function renderOrders() {
-    const list = document.getElementById('ordersList');
-    const statsEl = document.getElementById('orderStats');
-    if (!list) return;
-    const all = Object.entries(ordersCache);
-    const counts = { all: all.length, new: 0, cooking: 0, ready: 0, done: 0 };
-    all.forEach(([k, o]) => { if (counts[o.status] !== undefined) counts[o.status]++; });
-    document.getElementById('oCntAll').textContent = counts.all;
-    document.getElementById('oCntNew').textContent = counts.new;
-    document.getElementById('oCntCooking').textContent = counts.cooking;
-    document.getElementById('oCntReady').textContent = counts.ready;
-    document.getElementById('oCntDone').textContent = counts.done;
-
-    statsEl.innerHTML = `
-        <div class="admin-stat"><div class="admin-stat-num">${counts.new}</div><div class="admin-stat-label">Новые</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.cooking}</div><div class="admin-stat-label">Готовятся</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.ready}</div><div class="admin-stat-label">Готовы</div></div>
-        <div class="admin-stat"><div class="admin-stat-num">${counts.done}</div><div class="admin-stat-label">Выданы</div></div>
-    `;
-
-    const rows = all
-        .filter(([k, o]) => orderFilter === 'all' || o.status === orderFilter)
-        .sort((a, b) => (b[1].createdAt || '').localeCompare(a[1].createdAt || ''));
-
-    if (!rows.length) { list.innerHTML = '<div class="admin-empty">Заказов нет</div>'; return; }
-
-    list.innerHTML = rows.map(([key, o]) => {
-        const items = (o.items || []).map(it => `<span>• ${it.name} × ${it.qty} — ${it.price * it.qty} ₽</span>`).join('');
-        const total = (o.items || []).reduce((s, it) => s + it.price * it.qty, 0);
-        return `<div class="order-card">
-            <div class="order-card-header">
-                <span class="order-id">${o.id || key} · ${o.table ? 'Стол №' + o.table : '—'}</span>
-                <span class="order-status ${o.status || 'new'}">${o.status || 'new'}</span>
-            </div>
-            <div class="order-items">${items || '—'}</div>
-            <div class="order-total">Итого: ${total} ₽</div>
-            <div class="order-meta">${o.comment || ''} · ${new Date(o.createdAt || 0).toLocaleString('ru-RU')}</div>
-            <div class="order-actions">
-                ${o.status !== 'cooking' ? `<button class="admin-btn confirm" onclick="setOrderStatus('${key}','cooking')">🔥 Готовится</button>` : ''}
-                ${o.status !== 'ready' ? `<button class="admin-btn archive" onclick="setOrderStatus('${key}','ready')">✅ Готов</button>` : ''}
-                ${o.status !== 'done' ? `<button class="admin-btn" onclick="setOrderStatus('${key}','done')">📦 Выдан</button>` : ''}
-                <button class="admin-btn delete" onclick="deleteOrder('${key}')">🗑</button>
-            </div>
-        </div>`;
-    }).join('');
-}
-
-function setOrderStatus(key, status) {
-    db.ref('orders/' + key).update({ status }).then(() => showToast('✅ Статус обновлён')).catch(() => showToast('❌ Ошибка'));
-}
-function deleteOrder(key) {
-    if (!confirm('Удалить заказ?')) return;
-    db.ref('orders/' + key).remove().then(() => showToast('🗑 Заказ удалён')).catch(() => showToast('❌ Ошибка'));
-}
-
-/* ============================================================
-   ADMIN: MENU EDITOR
-   ============================================================ */
-let menuCache = {};
-db.ref('menu').on('value', snap => { menuCache = snap.val() || {}; renderMenuEditor(); });
-
-function renderMenuEditor() {
-    const wrap = document.getElementById('menuEditor'); if (!wrap) return;
-    const cats = Object.entries(menuCache);
-    if (!cats.length) { wrap.innerHTML = '<div class="admin-empty">Меню пусто. Добавьте первую категорию.</div>'; return; }
-    wrap.innerHTML = cats.map(([catKey, cat]) => `
-        <div class="menu-category" data-cat="${catKey}">
-            <div class="menu-category-header">
-                <h4><input type="text" value="${cat.name || catKey}" onchange="renameCategory('${catKey}', this.value)" style="background:transparent;border:none;color:var(--c-text);font-family:var(--font-sub);font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;outline:none;border-bottom:1px dashed rgba(255,255,255,0.2);padding:4px 0;width:60%"></h4>
-                <button class="btn-remove" onclick="removeCategory('${catKey}')">Удалить категорию</button>
-            </div>
-            ${(cat.items || []).map((it, idx) => `
-                <div class="menu-item">
-                    <input type="text" value="${it.name || ''}" placeholder="Название" onchange="updateMenuItem('${catKey}',${idx},'name',this.value)">
-                    <input type="number" value="${it.price || 0}" placeholder="Цена" onchange="updateMenuItem('${catKey}',${idx},'price',parseInt(this.value)||0)">
-                    <input type="number" value="${it.weight || ''}" placeholder="гр/мл" onchange="updateMenuItem('${catKey}',${idx},'weight',this.value)">
-                    <button class="btn-remove" onclick="removeMenuItem('${catKey}',${idx})">✕</button>
+                <div class="form-group">
+                    <label>Тип обращения</label>
+                    <select name="type">
+                        <option value="complaint">Жалоба</option>
+                        <option value="review">Отзыв</option>
+                        <option value="suggestion">Предложение</option>
+                        <option value="thanks">Благодарность</option>
+                    </select>
                 </div>
-            `).join('')}
-            <button class="btn-add-item" onclick="addMenuItem('${catKey}')">+ Добавить позицию</button>
+                <div class="form-group">
+                    <label>Сообщение *</label>
+                    <textarea name="message" required style="min-height:100px" placeholder="Опишите, что произошло или что вам понравилось..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit" id="feedbackSubmitBtn">Отправить</button>
+            </form>
         </div>
-    `).join('');
-}
-function addMenuCategory() {
-    const name = prompt('Название категории:'); if (!name) return;
-    const key = 'cat_' + Date.now().toString(36);
-    db.ref('menu/' + key).set({ name, items: [] }).then(() => showToast('✅ Категория добавлена'));
-}
-function renameCategory(key, name) { db.ref('menu/' + key + '/name').set(name); }
-function removeCategory(key) { if (!confirm('Удалить категорию со всеми позициями?')) return; db.ref('menu/' + key).remove(); }
-function addMenuItem(catKey) { db.ref('menu/' + catKey + '/items').push({ name: '', price: 0, weight: '' }); }
-function updateMenuItem(catKey, idx, field, value) { db.ref(`menu/${catKey}/items/${idx}/${field}`).set(value); }
-function removeMenuItem(catKey, idx) { db.ref(`menu/${catKey}/items/${idx}`).remove(); }
-function saveMenu() { showToast('✅ Меню сохраняется автоматически'); }
+    </div>
 
-/* ============================================================
-   ADMIN: TEXTS EDITOR
-   ============================================================ */
-let textsCache = {};
-db.ref('siteTexts').on('value', snap => {
-    textsCache = snap.val() || {};
-    applySiteTexts();
-    renderTextsEditor();
-});
+    <div id="toast"></div>
 
-function applySiteTexts() {
-    if (textsCache.slogan) document.getElementById('heroSlogan').textContent = textsCache.slogan;
-    if (textsCache.footerCopy) document.getElementById('footerCopy').textContent = textsCache.footerCopy;
-    if (textsCache.footerTagline) document.getElementById('footerTagline').textContent = textsCache.footerTagline;
-    if (textsCache.address) document.getElementById('siteAddress').innerHTML = textsCache.address;
-    if (textsCache.phone) document.getElementById('sitePhone').textContent = textsCache.phone;
-    if (textsCache.hours) document.getElementById('siteHours').innerHTML = textsCache.hours;
-}
 
-function renderTextsEditor() {
-    const wrap = document.getElementById('textEditor'); if (!wrap) return;
-    wrap.innerHTML = `
-        <div class="text-field"><label>Слоган на главной</label><input type="text" id="txtSlogan" value="${textsCache.slogan || 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.'}"></div>
-        <div class="text-field"><label>Копирайт в футере</label><input type="text" id="txtFooterCopy" value="${textsCache.footerCopy || '© 2026 Бильярдный клуб СВОЯК, Чехов'}"></div>
-        <div class="text-field"><label>Тэглайн в футере</label><input type="text" id="txtFooterTagline" value="${textsCache.footerTagline || 'СВОЯК — больше, чем просто бильярд'}"></div>
-        <div class="text-field"><label>Адрес</label><textarea id="txtAddress">${textsCache.address || 'Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б'}</textarea></div>
-        <div class="text-field"><label>Телефон</label><input type="text" id="txtPhone" value="${textsCache.phone || '+7 (915) 066-86-86'}"></div>
-        <div class="text-field"><label>Часы работы</label><textarea id="txtHours">${textsCache.hours || 'Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0'}</textarea></div>
-    `;
-}
-function saveSiteTexts() {
-    const data = {
-        slogan: document.getElementById('txtSlogan').value,
-        footerCopy: document.getElementById('txtFooterCopy').value,
-        footerTagline: document.getElementById('txtFooterTagline').value,
-        address: document.getElementById('txtAddress').value,
-        phone: document.getElementById('txtPhone').value,
-        hours: document.getElementById('txtHours').value
-    };
-    db.ref('siteTexts').set(data).then(() => showToast('✅ Тексты сохранены')).catch(() => showToast('❌ Ошибка'));
-}
 
-/* ============================================================
-   TOAST
-   ============================================================ */
-function showToast(message) {
-    const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-}
 
-/* ============================================================
-   MODAL CLOSE HANDLERS
-   ============================================================ */
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-    overlay.addEventListener('click', e => {
-        if (e.target === overlay) { overlay.classList.remove('active'); document.body.style.overflow = ''; const v = document.querySelector('.modal-video video'); if (v) v.pause(); }
-    });
-});
-document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); document.body.style.overflow = ''; const v = document.querySelector('.modal-video video'); if (v) v.pause(); }
-});
 
-/* ============================================================
-   SLOGAN ANIMATION (mobile)
-   ============================================================ */
-(function() {
-    const sloganEl = document.querySelector('.hero-slogan');
-    const words = ['ИГРАЙ', 'ПОБЕЖДАЙ', 'ОТДЫХАЙ']; const fullText = 'ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.';
-    const mq = window.matchMedia('(max-width: 768px)'); let intervalId = null;
-    function start() { if (intervalId) return; let cw = 0; sloganEl.innerHTML = words[0]; sloganEl.style.opacity = '1';
-        intervalId = setInterval(() => { cw = (cw + 1) % words.length; sloganEl.style.opacity = '0'; setTimeout(() => { sloganEl.innerHTML = words[cw]; sloganEl.style.opacity = '1'; }, 300); }, 1500); }
-    function stop() { if (intervalId) { clearInterval(intervalId); intervalId = null; } sloganEl.innerHTML = fullText; sloganEl.style.opacity = '1'; }
-    mq.addEventListener('change', e => e.matches ? start() : stop());
-    if (mq.matches) start(); else stop();
-})();
-</script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/cloudflare-turnstile.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/feedback.js"></script>
+    <script src="js/index-main.js"></script>
+    <script src="js/smoke.js"></script>
 </body>
 </html>
