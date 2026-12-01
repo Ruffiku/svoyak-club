@@ -22,12 +22,12 @@ const Booking = {
             db.ref('bookings').transaction(current => {
                 const bookings = current || {};
                 const start = this._toMin(booking.time);
-                const end = start + booking.hours * 60;
+                const end = start + Number(booking.hours) * 60;
 
                 for (const b of Object.values(bookings)) {
                     const active = !b.status || !this.NON_BLOCKING.includes(b.status);
                     if (b.table === booking.table && b.date === booking.date && active) {
-                        if (this._overlap(start, end, this._toMin(b.time), this._toMin(b.time) + b.hours * 60)) {
+                        if (this._overlap(start, end, this._toMin(b.time), this._toMin(b.time) + Number(b.hours || 1) * 60)) {
                             // Стол занят — отменяем запись
                             return; // abort
                         }
@@ -44,6 +44,8 @@ const Booking = {
 
     _toMin(time) {
         const [h, m] = String(time).split(':').map(Number);
-        return h * 60 + m;
+        let min = h * 60 + m;
+        if (min < 6 * 60) min += 24 * 60; // ночное время после полуночи — «следующий день»
+        return min;
     }
 };

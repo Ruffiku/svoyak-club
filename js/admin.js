@@ -141,12 +141,11 @@
             const formCard = document.createElement('div'); formCard.className = 'edit-form';
             formCard.innerHTML = `<h3>➕ Создать бронь вручную</h3>
                 <div class="form-row">
-                    <div class="form-group"><label>Имя гостя</label><input type="text" id="nb-name"></div>
                     <div class="form-group"><label>Телефон</label><input type="text" id="nb-phone"></div>
                     <div class="form-group"><label>Дата</label><input type="date" id="nb-date"></div>
-                    <div class="form-group"><label>Время</label><input type="time" id="nb-time" value="18:00"></div>
-                    <div class="form-group"><label>Часов</label><input type="number" id="nb-hours" value="2" min="1" max="12"></div>
-                    <div class="form-group"><label>Стол</label><select id="nb-table"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4 (VIP)</option><option value="5">5 (пул)</option><option value="6">6 (пул)</option></select></div>
+                    <div class="form-group"><label>Время</label><input type="time" id="nb-time" value="18:00" step="1800"></div>
+                    <div class="form-group"><label>Длительность</label><select id="nb-hours"><option value="0.5">30 минут</option><option value="1">1 час</option><option value="1.5">1 ч 30 мин</option><option value="2" selected>2 часа</option><option value="2.5">2 ч 30 мин</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5 часов</option></select></div>
+                    <div class="form-group"><label>Стол</label><select id="nb-table"><option value="1">1 (Русский)</option><option value="2">2 (Русский)</option><option value="3">3 (Русский)</option><option value="4">4 (VIP)</option><option value="5">5 (Пул)</option><option value="6">6 (Пул)</option></select></div>
                 </div>
                 <button class="btn-save" onclick="createBookingAdmin()">💾 Забронировать (сразу подтверждено)</button>`;
             container.appendChild(formCard);
@@ -171,7 +170,8 @@
                 const date = new Date(b.date);
                 const dateStr = date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const card = document.createElement('div'); card.className = 'order-card';
-                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div><strong>👤 ${b.name}</strong></div><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time}</strong></div><div>⏱ Продолжительность: <strong>${b.hours} ч</strong></div><div>👥 Гости: <strong>${b.people}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button></div>` : ''}<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
+                const durText = (Number(b.hours) || 1) % 1 === 0 ? `${Number(b.hours) || 1} ч` : `${Math.floor(Number(b.hours))} ч ${Number(b.hours) % 1 * 60} мин`;
+                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time}</strong></div><div>⏱ Продолжительность: <strong>${durText}</strong></div><div>🎱 Стол: <strong>№${b.table}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button></div>` : ''}<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
                 container.appendChild(card);
             });
         }
@@ -180,19 +180,20 @@
             if (status === 'rejected') { deleteBooking(bookingId, true); return; }
             db.ref('bookings/' + bookingId + '/status').set(status).then(() => showToast('✅ Бронь подтверждена')).catch(() => showToast('❌ Ошибка'));
         }
-        function deleteBooking(bookingId, skipConfirm) { if (skipConfirm || confirm('Удалить это бронирование?')) { db.ref('bookings/' + bookingId).remove().then(() => showToast('🗑️ Бронирование удалено')).catch(() => showToast('❌ Ошибка')); }
+        function deleteBooking(bookingId, skipConfirm) { if (skipConfirm || confirm('Удалить это бронирование?')) { db.ref('bookings/' + bookingId).remove().then(() => showToast('🗑️ Бронирование удалено')).catch(() => showToast('❌ Ошибка')); } }
 
         function createBookingAdmin() {
             const g = id => document.getElementById(id).value.trim();
-            if (!g('nb-name') || !g('nb-date')) { showToast('⚠️ Имя и дата обязательны'); return; }
+            if (!g('nb-date')) { showToast('⚠️ Укажите дату'); return; }
             const id = 'BK-' + Date.now().toString(36).toUpperCase();
             db.ref('bookings/' + id).set({
-                id, status: 'confirmed', name: g('nb-name'), phone: g('nb-phone'),
-                date: g('nb-date'), time: g('nb-time') || '18:00', hours: parseInt(g('nb-hours')) || 2,
-                table: parseInt(g('nb-table')), people: 'админ', comment: '', tariff: 'manual',
+                id, status: 'confirmed',
+                phone: g('nb-phone'),
+                date: g('nb-date'), time: g('nb-time') || '18:00', hours: parseFloat(g('nb-hours')) || 2,
+                table: parseInt(g('nb-table')), comment: '', tariff: 'manual',
                 price: 0, createdAt: new Date().toISOString(), byAdmin: true
             }).then(() => { showToast('✅ Бронь создана'); }).catch(() => showToast('❌ Ошибка'));
-        } }
+        }
         // ===== МЕНЮ: полная синхронизация с Firebase + фото из папки menu-images =====
         let menuCache = null;      // актуальные данные из БД (через on('value'))
         let menuImages = [];       // список файлов в /menu-images (через GitHub API)

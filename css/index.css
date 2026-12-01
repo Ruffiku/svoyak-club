@@ -1006,3 +1006,132 @@
     .feedback-btn { display: none !important; }
     .feedback-btn-mobile { display: inline-flex !important; }
 }
+
+/* ===== Шестеренка админки (правый нижний угол) ===== */
+.admin-gear {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    z-index: 50;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    text-decoration: none;
+    background: rgba(20, 16, 10, 0.55);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 50%;
+    backdrop-filter: blur(6px);
+    opacity: 0.55;
+    transition: opacity .3s, transform .5s;
+}
+.admin-gear:hover {
+    opacity: 1;
+    transform: rotate(90deg);
+}
+@media (max-width: 768px) {
+    .admin-gear { bottom: 96px; right: 14px; width: 40px; height: 40px; font-size: 18px; }
+}
+
+/* ===== Модалка бронирования: форма + график ===== */
+.modal-wide { max-width: 1100px; width: 96%; }
+.booking-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.35fr);
+    gap: 24px;
+    align-items: start;
+}
+.schedule-col {
+    position: sticky;
+    top: 0;
+    background: rgba(12, 10, 6, 0.55);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+}
+.schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.sch-date {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: .5px;
+    color: #e8d9a8;
+    text-transform: uppercase;
+    text-align: center;
+    flex: 1;
+}
+.sch-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(212, 175, 55, 0.10);
+    color: #d4af37;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s;
+}
+.sch-arrow:hover { background: rgba(212, 175, 55, 0.28); }
+.schedule-wrap { overflow-x: auto; padding-bottom: 6px; }
+.sch-grid {
+    display: grid;
+    grid-template-columns: 86px repeat(24, minmax(26px, 1fr));
+    gap: 2px;
+    user-select: none;
+}
+.sch-corner { grid-column: 1; }
+.sch-time {
+    font-size: 9px;
+    color: rgba(232, 217, 168, 0.75);
+    text-align: center;
+    padding-bottom: 3px;
+    white-space: nowrap;
+    overflow: visible;
+}
+.sch-table {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2px 6px;
+    background: rgba(212, 175, 55, 0.07);
+    border-radius: 6px;
+    border-left: 3px solid #d4af37;
+}
+.sch-num { font-weight: 700; font-size: 12px; color: #f0e6c8; }
+.sch-type { font-size: 9px; color: rgba(232, 217, 168, 0.6); text-transform: uppercase; letter-spacing: .5px; }
+.sch-cell {
+    height: 34px;
+    background: rgba(38, 84, 58, 0.35);
+    border-radius: 3px;
+}
+.sch-cell.busy {
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.85), rgba(160, 124, 28, 0.85));
+    box-shadow: inset 0 0 4px rgba(0,0,0,.35);
+}
+
+/* Кликабельный телефон в шапке модалки */
+.modal-phone-link {
+    color: #d4af37;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 1px dashed rgba(212, 175, 55, 0.5);
+}
+.modal-phone-link:hover { color: #f0d98a; }
+.phone-ico { font-size: 14px; }
+
+/* Мобильная версия: график сверху, форма снизу */
+@media (max-width: 900px) {
+    .booking-layout { grid-template-columns: 1fr; }
+    .schedule-col { order: -1; position: static; }
+    .sch-grid { grid-template-columns: 70px repeat(24, minmax(22px, 1fr)); }
+    .sch-cell { height: 28px; }
+}

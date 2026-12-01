@@ -130,3 +130,17 @@
 .captcha-actions button { flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 13px; border: 1px solid rgba(255,255,255,0.2); }
 .captcha-ok { background: var(--c-green, #2D4A32); color: #fff; }
 .captcha-no { background: transparent; color: #aaa; }
+
+/* ===== Фон админки синхронизирован с сайтом ===== */
+body {
+    background-image: linear-gradient(rgba(10,8,5,.88), rgba(10,8,5,.92)), url('../bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+@media (max-width: 768px) {
+    body {
+        background-image: linear-gradient(rgba(10,8,5,.9), rgba(10,8,5,.94)), url('../bg2.jpg');
+        background-attachment: scroll;
+    }
+}

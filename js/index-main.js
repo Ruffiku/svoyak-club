@@ -62,7 +62,6 @@
             document.getElementById('selectedTariff').value = tariff;
             document.getElementById('selectedPrice').value = price;
             document.getElementById('selectedTable').value = '';
-            document.getElementById('tableBookings').classList.remove('visible');
             
             const selector = document.getElementById('tableSelector');
             selector.innerHTML = '';
@@ -77,7 +76,6 @@
                     <div class="table-label">VIP</div>
                 </div>`;
                 selector.classList.add('visible');
-                loadTableBookings(tables[0]);
             } else {
                 // Несколько столов - показать выбор
                 tables.forEach(tableNum => {
@@ -101,7 +99,6 @@
             document.querySelectorAll('.table-option').forEach(opt => opt.classList.remove('selected'));
             el.classList.add('selected');
             document.getElementById('selectedTable').value = tableNum;
-            loadTableBookings(tableNum);
         }
 
         // ===== ВЫБОР ДАТЫ: стрелки ‹ › + выбор в списке =====
@@ -166,23 +163,38 @@
 
         // ===== ПРОВЕРКА ДОСТУПНОСТИ =====
         function timeToMinutes(time) {
-            const [h, m] = time.split(':').map(Number);
-            return h * 60 + m;
+            const [h, m] = String(time).split(':').map(Number);
+            let min = h * 60 + m;
+            if (min < 6 * 60) min += 24 * 60; // ночное время (после полуночи) — «следующий день»
+            return min;
         }
 
-        // Статусы-«заглушки» не блокируют стол (отклонённые/архивные можно пересоздать)
+        // Статусы-«заглушки» не блокируют стол (отклонённые = удалённые, можно пересоздать)
         const NON_BLOCKING_STATUSES = ['rejected', 'cancelled', 'completed', 'archived'];
 
         function isBookingActive(b) {
             return !b.status || !NON_BLOCKING_STATUSES.includes(b.status);
         }
 
+        // Автогенерация списка времени: 14:00 … 23:30, 00:00 … 02:30 (шаг 30 мин)
+        (function fillTimeSelect() {
+            const sel = document.getElementById('bookingTime');
+            if (!sel) return;
+            for (let m = 14 * 60; m <= 26 * 60 - 30; m += 30) {
+                const hh = String(Math.floor(m / 60) % 24).padStart(2, '0');
+                const mm = m % 60 === 0 ? '00' : '30';
+                const opt = document.createElement('option');
+                opt.value = `${hh}:${mm}`;
+                opt.textContent = `${hh}:${mm}`;
+                sel.appendChild(opt);
+            }
+        })();
 
         // Статус конфликтующей брони для стола (по текущему выбранному времени)
         function bookingStatusOf(tableNum) {
             const date = document.querySelector('input[name="date"]').value;
             const time = document.querySelector('select[name="time"]').value;
-            const hours = parseInt(document.querySelector('select[name="hours"]').value);
+            const hours = parseFloat(document.querySelector('select[name="hours"]').value);
             if (!date || !time) return null;
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
@@ -190,7 +202,7 @@
             Object.values(lastBookingsCache).forEach(booking => {
                 if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
                     const bs = timeToMinutes(booking.time);
-                    const be = bs + booking.hours * 60;
+                    const be = bs + (Number(booking.hours) || 1) * 60;
                     if (newStart < be && newEnd > bs) {
                         st = booking.status || 'pending';
                     }
@@ -203,7 +215,7 @@
             const tariff = document.getElementById('selectedTariff').value;
             const date = document.querySelector('input[name="date"]').value;
             const time = document.querySelector('select[name="time"]').value;
-            const hours = parseInt(document.querySelector('select[name="hours"]').value);
+            const hours = parseFloat(document.querySelector('select[name="hours"]').value);
             
             if (!tariff || !date || !time) return;
             if (!Security.canQuery('checkAvailability', 20, 10000)) return; // троттлинг флуда
@@ -224,7 +236,7 @@
                         Object.values(bookings).forEach(booking => {
                             if (booking.table === tableNum && booking.date === date && isBookingActive(booking)) {
                                 const bookStart = timeToMinutes(booking.time);
-                                const bookEnd = bookStart + booking.hours * 60;
+                                const bookEnd = bookStart + (Number(booking.hours) || 1) * 60;
                                 if (newStart < bookEnd && newEnd > bookStart) {
                                     isOccupied = true;
                                 }
@@ -251,43 +263,7 @@
             lastBookingsCache = snap.val() || {};
             // при любом изменении в админке пересчитываем доступность столов
             checkAvailability();
-            const selectedTable = document.getElementById('selectedTable').value;
-            if (selectedTable) loadTableBookings(parseInt(selectedTable));
         });
-
-        // ===== ЗАГРУЗКА БРОНЕЙ СТОЛА =====
-        function loadTableBookings(tableNum) {
-            const bookingsDiv = document.getElementById('tableBookings');
-            const listDiv = document.getElementById('bookingsList');
-            
-            bookingsDiv.classList.add('visible');
-            listDiv.innerHTML = '<div class="no-bookings">Загрузка...</div>';
-            
-            db.ref('bookings').once('value')
-                .then(snap => {
-                    const bookings = snap.val() || {};
-                    const tableBookings = Object.values(bookings)
-                        .filter(b => b.table === tableNum && isBookingActive(b))
-                        .sort((a, b) => {
-                            if (a.date !== b.date) return a.date.localeCompare(b.date);
-                            return timeToMinutes(a.time) - timeToMinutes(b.time);
-                        });
-                    
-                    if (tableBookings.length === 0) {
-                        listDiv.innerHTML = '<div class="no-bookings">Броней пока нет</div>';
-                    } else {
-                        listDiv.innerHTML = tableBookings.map(b => `
-                            <div class="booking-item">
-                                <span class="booking-item-date">${b.date}</span>
-                                <span class="booking-item-time">${b.time} (${b.hours}ч)</span>
-                            </div>
-                        `).join('');
-                    }
-                })
-                .catch(() => {
-                    listDiv.innerHTML = '<div class="no-bookings">Не удалось загрузить</div>';
-                });
-        }
 
         function submitBooking(e) {
             e.preventDefault();
@@ -317,7 +293,7 @@
             // Финальная проверка доступности
             const date = formData.get('date');
             const time = formData.get('time');
-            const hours = parseInt(formData.get('hours'));
+            const hours = parseFloat(formData.get('hours'));
             const table = parseInt(document.getElementById('selectedTable').value);
             const newStart = timeToMinutes(time);
             const newEnd = newStart + hours * 60;
@@ -330,7 +306,7 @@
                     Object.values(bookings).forEach(booking => {
                         if (booking.table === table && booking.date === date && isBookingActive(booking)) {
                             const bookStart = timeToMinutes(booking.time);
-                            const bookEnd = bookStart + booking.hours * 60;
+                            const bookEnd = bookStart + (Number(booking.hours) || 1) * 60;
                             if (newStart < bookEnd && newEnd > bookStart) {
                                 isOccupied = true;
                             }
@@ -345,7 +321,6 @@
                     const data = {
                         id: 'BK-' + Date.now().toString(36).toUpperCase(), // читаемый ID для админ-панели
                         status: 'pending', // без статуса админ не сможет принять/отклонить бронь
-                        name: formData.get('name').trim(),
                         phone: formData.get('phone').trim(),
                         date: date,
                         time: time,
@@ -353,7 +328,6 @@
                         table: table,
                         price: parseInt(formData.get('price')),
                         hours: hours,
-                        people: formData.get('people'),
                         comment: formData.get('comment').trim(),
                         createdAt: new Date().toISOString()
                     };
@@ -370,7 +344,6 @@
                     document.getElementById('selectedTariff').value = '';
                     document.getElementById('selectedTable').value = '';
                     document.getElementById('tableSelector').classList.remove('visible');
-                    document.getElementById('tableBookings').classList.remove('visible');
                     showToast('✅ Заявка отправлена! Мы перезвоним.');
                     closeModal('booking');
                     const btn = document.getElementById('bookingSubmitBtn');

@@ -39,6 +39,9 @@
             <span class="fb-icon">📮</span> <span class="fb-text">Книга жалоб</span>
         </button>
 
+        <!-- Вход в админку -->
+        <a href="admin.html" class="admin-gear" id="adminGearBtn" title="Админ-панель">⚙️</a>
+
 </section>
 
     <footer class="site-footer">
@@ -55,25 +58,23 @@
     </footer>
 
     <div class="modal-overlay" id="bookingModal">
-        <div class="modal">
+        <div class="modal modal-wide">
             <button class="modal-close" onclick="closeModal('booking')">✕</button>
             <h2>Забронировать стол</h2>
-            <p class="modal-subtitle">Оставьте заявку — мы перезвоним и подтвердим бронь</p>
-            <form class="booking-form" onsubmit="submitBooking(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Ваше имя *</label>
-                        <input type="text" name="name" required placeholder="Как к вам обращаться">
-                    </div>
-                    <div class="form-group">
-                        <label>Телефон *</label>
-                        <input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)">
-                    </div>
+            <p class="modal-subtitle">Можете оставить заявку на бронь или позвонить нам —
+                <a href="tel:+79150668686" class="modal-phone-link">+7 (915) 066-86-86 <span class="phone-ico">📞</span></a>
+            </p>
+            <div class="booking-layout">
+              <div class="booking-form-col">
+                <form class="booking-form" onsubmit="submitBooking(event)">
+                <div class="form-group">
+                    <label>Телефон *</label>
+                    <input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Дата *</label>
-                        <!-- Компактный календарь: стрелки ‹ › листают дни, можно выбрать дату и в списке -->
+                        <!-- Стрелки ‹ › листают дни; дату можно выбрать и в списке -->
                         <div class="date-picker">
                             <button type="button" class="dp-arrow" id="dpPrev" aria-label="Предыдущий день">‹</button>
                             <input type="date" name="date" id="bookingDate" required>
@@ -83,23 +84,23 @@
                     </div>
                     <div class="form-group">
                         <label>Время *</label>
-                        <select name="time" required onchange="checkAvailability()">
+                        <select name="time" id="bookingTime" required onchange="checkAvailability()">
                             <option value="">Выберите время</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                            <option value="18:00">18:00</option>
-                            <option value="19:00">19:00</option>
-                            <option value="20:00">20:00</option>
-                            <option value="21:00">21:00</option>
-                            <option value="22:00">22:00</option>
-                            <option value="23:00">23:00</option>
-                            <option value="00:00">00:00</option>
-                            <option value="01:00">01:00</option>
-                            <option value="02:00">02:00</option>
                         </select>
                     </div>
+                </div>
+                <div class="form-group">
+                    <label>Длительность *</label>
+                    <select name="hours" id="bookingHours" onchange="checkAvailability()">
+                        <option value="0.5">30 минут</option>
+                        <option value="1">1 час</option>
+                        <option value="1.5">1 час 30 мин</option>
+                        <option value="2" selected>2 часа</option>
+                        <option value="2.5">2 часа 30 мин</option>
+                        <option value="3">3 часа</option>
+                        <option value="4">4 часа</option>
+                        <option value="5">5 часов</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>Выберите тариф *</label>
@@ -131,40 +132,24 @@
                     <input type="hidden" name="table" id="selectedTable" required>
                 </div>
 
-                <!-- Брони выбранного стола -->
-                <div class="table-bookings" id="tableBookings">
-                    <div class="table-bookings-title">Брони на этот стол</div>
-                    <div id="bookingsList"></div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Количество часов</label>
-                        <select name="hours" onchange="checkAvailability()">
-                            <option value="1">1 час</option>
-                            <option value="2" selected>2 часа</option>
-                            <option value="3">3 часа</option>
-                            <option value="4">4 часа</option>
-                            <option value="5">5+ часов</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Количество человек</label>
-                        <select name="people">
-                            <option value="1-2">1-2 человека</option>
-                            <option value="3-4" selected>3-4 человека</option>
-                            <option value="5-6">5-6 человек</option>
-                            <option value="7+">7+ человек</option>
-                        </select>
-                    </div>
-                </div>
                 <div class="form-group">
                     <label>Комментарий</label>
                     <textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea>
                 </div>
                 <div id="turnstileWidget"></div>
                 <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
-            </form>
+                </form>
+              </div>
+              <div class="schedule-col" id="scheduleCol">
+                  <!-- График занятости столов (только визуал) -->
+                  <div class="schedule-header">
+                      <button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
+                      <div class="sch-date" id="schDate">—</div>
+                      <button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
+                  </div>
+                  <div class="schedule-wrap" id="scheduleWrap"></div>
+              </div>
+            </div><!-- /booking-layout -->
         </div>
     </div>
 
@@ -247,6 +232,7 @@
     <script src="js/security.js"></script>
     <script src="js/cloudflare-turnstile.js"></script>
     <script src="js/booking.js"></script>
+    <script src="js/schedule.js"></script>
     <script src="js/feedback.js"></script>
     <script src="js/index-main.js"></script>
     <script src="js/smoke.js"></script>
