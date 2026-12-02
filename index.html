@@ -79,13 +79,15 @@
             </p>
             <div class="booking-layout">
               <div class="schedule-col" id="scheduleCol">
-                  <!-- График занятости столов (только визуал), слева от формы -->
+                  <!-- Интерактивная таблица броней: слева столы, сверху время -->
                   <div class="schedule-header">
                       <button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
                       <div class="sch-date" id="schDate">—</div>
                       <button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
                   </div>
+                  <div class="sch-legend" id="schLegend"></div>
                   <div class="schedule-wrap" id="scheduleWrap"></div>
+                  <div class="sch-chip" id="schChip">Кликните по свободной ячейке — бронь появится здесь</div>
               </div>
               <div class="booking-form-col">
                 <form class="booking-form" onsubmit="submitBooking(event)">
