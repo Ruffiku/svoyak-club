@@ -196,7 +196,6 @@ const SCHEDULE_TABLES = [
         // Строки столов
         SCHEDULE_TABLES.forEach(tw => {
             html += `<div class="bg-table">` +
-                `<span class="bg-ball" style="--ball:${tw.color}"><i>${tw.num}</i></span>` +
                 `<span class="bg-tinfo"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></span></div>`;
             for (let si = 0; si < SLOTS; si++) {
                 const b = occ[tw.num][si];
@@ -234,11 +233,9 @@ const SCHEDULE_TABLES = [
     if (legendEl) {
         legendEl.innerHTML =
             '<span><i class="sw sw-free"></i>свободно</span>' +
-            '<span><i class="sw sw-busy"></i>занято</span>' +
-            '<span><i class="sw sw-sel"></i>ваш выбор</span>' +
-            '<span><i class="sw sw-past"></i>прошло</span>';
+            '<span><i class="sw sw-busy"></i>занято</span>';
     }
-    if (chipEl) setChip('Кликните по свободной ячейке — бронь появится здесь');
+    if (chipEl) setChip('');
 
     // перерисовка при смене времени/длительности в форме
     [timeSel, hoursSel].forEach(el => el && el.addEventListener('change', render));
