@@ -1,5 +1,6 @@
-// ===== ВИЗУАЛЬНЫЙ ГРАФИК БРОНЕЙ («как в отеле») =====
-// Список столов: номер, название и интервалы брони (с – по).
+// ===== ВИЗУАЛЬНЫЙ ГРАФИК БРОНЕЙ (сетка: слева столы, сверху время) =====
+// Строки — столы (№ + название), колонки — часы (14:00–02:00),
+// по центру — занятые интервалы (блоки «с–по»). Только визуал.
 // Интерактив только в шапке: стрелки ‹ › и жирная дата.
 // Синхронизирован с полем даты в форме бронирования.
 
@@ -97,21 +98,43 @@ const SCHEDULE_TABLES = [
         return res;
     }
 
+    // Перевод абсолютных минут (от полуночи, ночь = +24ч) в позицию внутри дня работы (0..1080)
+    function dayPos(min) { return Math.max(0, Math.min(CLOSE_MIN - OPEN_MIN, min - OPEN_MIN)); }
+
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
         const intervals = buildIntervals();
+        const DAY = CLOSE_MIN - OPEN_MIN; // 720 мин = 12 часов
 
-        let html = '';
+        let html = '<div class="sch-grid">';
+
+        // Верхняя строка: пустой угол + шкала времени
+        html += '<div class="sch-corner"></div>';
+        for (let h = 14; h <= 25; h++) {
+            html += `<div class="sch-time">${String(h % 24).padStart(2, '0')}</div>`;
+        }
+
+        // Строки столов
         TABLES.forEach(tw => {
+            html += `<div class="sch-table"><span class="sch-num">№${tw.num}</span><span class="sch-type">${tw.name}</span></div>`;
+            html += '<div class="sch-track">';
             const list = intervals[tw.num];
-            const times = list.map(iv => `${fmtTime(iv.from)}–${fmtTime(iv.to)}`);
-            const free = times.length === 0;
-            html += `<div class="hotel-row">
-                <div class="hotel-table"><span class="ht-num">№${tw.num}</span><span class="ht-name">${tw.name}</span></div>
-                <div class="hotel-times${free ? ' free' : ''}">${free ? 'Свободен весь день' : times.map(t => `<span class="ht-slot">${t}</span>`).join('')}</div>
-            </div>`;
+            if (!list.length) {
+                html += '<span class="sch-free">свободно</span>';
+            } else {
+                list.forEach(iv => {
+                    const s = dayPos(iv.from), e = dayPos(iv.to);
+                    if (e <= s) return;
+                    const left = (s / DAY * 100).toFixed(3);
+                    const width = ((e - s) / DAY * 100).toFixed(3);
+                    html += `<div class="sch-block" style="left:${left}%;width:${width}%">${fmtTime(iv.from)}–${fmtTime(iv.to)}</div>`;
+                });
+            }
+            html += '</div>';
         });
-        wrap.innerHTML = `<div class="hotel-schedule">${html}</div>`;
+
+        html += '</div>';
+        wrap.innerHTML = html;
     }
 
     // график не интерактивен (кроме шапки со стрелками)
