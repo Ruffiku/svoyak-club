@@ -50,12 +50,24 @@
             <div class="footer-socials">
                 <a href="#" title="Telegram">✈️</a>
                 <a href="#" title="WhatsApp">📱</a>
-                <!-- Вход в админку — в футере -->
-                <a href="admin.html" class="admin-gear" id="adminGearBtn" title="Админ-панель">
+                <!-- Вход в админку — в футере: окошко с вводом пароля, крестик закрывает без пароля -->
+                <button type="button" class="admin-gear" id="adminGearBtn" title="Админ-панель">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                </a>
+                </button>
             </div>
         </div>
+
+    <!-- Окошко ввода пароля админки (открывается шестеренкой в футере) -->
+    <div class="modal-overlay" id="adminPassModal">
+        <div class="modal admin-pass-box">
+            <button type="button" class="modal-close" onclick="closeAdminPass()" title="Закрыть и вернуться на сайт">✕</button>
+            <h2>🔐 Вход в админку</h2>
+            <p class="modal-subtitle" style="text-align:center;">Введите пароль администратора</p>
+            <input type="password" id="adminPassInput" placeholder="Пароль" onkeydown="if(event.key==='Enter'){event.preventDefault();checkAdminPass();}">
+            <div class="login-error" id="adminPassError" style="display:none;color:#e07a5f;margin:8px 0;text-align:center;">Неверный пароль</div>
+            <button type="button" class="btn-submit" id="adminPassBtn" onclick="checkAdminPass()">Войти</button>
+        </div>
+    </div>
     </footer>
 
     <div class="modal-overlay" id="bookingModal">

@@ -473,3 +473,42 @@
                 }
             }).catch(() => {});
         })();
+
+        // ===== ВХОД В АДМИНКУ: окошко с паролем (шестеренка в футере) =====
+        const ADMIN_PASS_HASH = '1b2affe7d6105a77316671bf5535349c1398b7dc05df0b8577d79a39cff2db17'; // sha256('svoyak2026')
+        function sha256Hex(text) {
+            return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+                .then(buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''));
+        }
+        document.getElementById('adminGearBtn').addEventListener('click', () => {
+            document.getElementById('adminPassModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+        });
+        function closeAdminPass() {
+            document.getElementById('adminPassModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        async function checkAdminPass() {
+            const input = document.getElementById('adminPassInput').value;
+            if (!input) return;
+            const btn = document.getElementById('adminPassBtn');
+            btn.disabled = true; btn.textContent = 'Проверка...';
+            try {
+                let expected = ADMIN_PASS_HASH;
+                try {
+                    const snap = await db.ref('config/adminPassHash').once('value');
+                    if (snap.val()) expected = snap.val();
+                } catch (e) { /* fallback на константу */ }
+                if (await sha256Hex(input) === expected) {
+                    sessionStorage.setItem('admin_auth', 'true');
+                    location.href = 'admin.html';
+                } else {
+                    const err = document.getElementById('adminPassError');
+                    err.style.display = 'block';
+                    setTimeout(() => err.style.display = 'none', 3000);
+                }
+            } finally {
+                btn.disabled = false; btn.textContent = 'Войти';
+            }
+        }

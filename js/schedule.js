@@ -1,8 +1,9 @@
-// ===== ВИЗУАЛЬНЫЙ ГРАФИК БРОНЕЙ (сетка: слева столы, сверху время) =====
-// Строки — столы (№ + название), колонки — часы (14:00–02:00),
-// по центру — занятые интервалы (блоки «с–по»). Только визуал.
-// Интерактив только в шапке: стрелки ‹ › и жирная дата.
-// Синхронизирован с полем даты в форме бронирования.
+// ===== ИНТЕРАКТИВНАЯ ТАБЛИЦА БРОНЕЙ (booking grid) =====
+// По вертикали — 6 столов, по горизонтали — часовые слоты 14:00–01:00.
+// Статусы ячеек: свободно (зелёное сукно), занято (серое + время брони),
+// выбрано пользователем (акцент). Клик по свободной ячейке выбирает стол+время;
+// при длительности 2ч выделяются 2 смежные ячейки.
+// Данные — тот же массив броней из Firebase ("bookings").
 
 const SCHEDULE_TABLES = [
     { num: 1, name: 'Русский' },
@@ -15,29 +16,34 @@ const SCHEDULE_TABLES = [
 
 (function () {
     const wrap = document.getElementById('scheduleWrap');
-    if (!wrap || typeof db === 'undefined') return; // на admin.html графика нет — скрипт нужен только для SCHEDULE_TABLES
+    if (!wrap || typeof db === 'undefined') return;
 
     const dateInput = document.getElementById('bookingDate');
+    const timeSel = document.getElementById('bookingTime');
+    const hoursSel = document.getElementById('bookingHours');
     const schDateEl = document.getElementById('schDate');
     const prevBtn = document.getElementById('schPrev');
     const nextBtn = document.getElementById('schNext');
 
-    const TABLES = SCHEDULE_TABLES;
-
     const OPEN_MIN = 14 * 60;   // 14:00
-    const CLOSE_MIN = 26 * 60;  // 02:00 следующего дня
+    const CLOSE_MIN = 25 * 60;  // 01:00 следующего дня
+    const HOURS = (CLOSE_MIN - OPEN_MIN) / 60; // 12 часовых колонок
 
     const WEEKDAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
     const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const fmtTime = min => {
-        const h = Math.floor(min / 60) % 24, m = min % 60;
-        return `${String(h).padStart(2, '0')}:${m === 0 ? '00' : '30'}`;
-    };
+    const fmtHour = min => String(Math.floor(min / 60) % 24).padStart(2, '0');
+    const fmtTime = min => `${fmtHour(min)}:${min % 60 === 0 ? '00' : '30'}`;
     const fmtDateRu = iso => {
         const d = fromISO(iso);
         return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()} — ${WEEKDAYS_FULL[d.getDay()]}`;
+    };
+    const toMin = t => {
+        const [h, m] = String(t).split(':').map(Number);
+        let min = h * 60 + m;
+        if (min < 6 * 60) min += 24 * 60; // ночное время после полуночи
+        return min;
     };
 
     let currentDate = dateInput && dateInput.value ? dateInput.value : toISO(new Date());
@@ -51,9 +57,8 @@ const SCHEDULE_TABLES = [
         const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
         if (iso < todayIso || iso > toISO(maxD)) return;
         currentDate = iso;
-        if (dateInput) dateInput.value = iso; // синхронизация с формой
+        if (dateInput) dateInput.value = iso;
         render();
-        // пересчёт доступности — только после инициализации index-main.js (иначе лишний запрос к БД)
         if (typeof window.checkAvailability === 'function' && typeof window.__dpUpdateHint === 'function') {
             window.checkAvailability();
             window.__dpUpdateHint();
@@ -63,82 +68,123 @@ const SCHEDULE_TABLES = [
     if (prevBtn) prevBtn.addEventListener('click', () => shiftDay(-1));
     if (nextBtn) nextBtn.addEventListener('click', () => shiftDay(1));
 
-    // синхронизация: выбрали дату в списке -> обновить график
     if (dateInput) {
         dateInput.addEventListener('change', () => {
             if (dateInput.value) { currentDate = dateInput.value; render(); }
         });
     }
 
-    // живая загрузка броней из Firebase
     db.ref('bookings').on('value', snap => {
         bookingsCache = snap.val() || {};
         render();
     });
 
     function isBlocking(b) {
-        const NON = ['rejected', 'cancelled', 'archived'];
-        // completed не блокирует прошедшие, но показываем его как занятый в прошлом? — нет, только active
-        return !b.status || (!NON.includes(b.status) && b.status !== 'completed');
+        const NON = ['rejected', 'cancelled', 'archived', 'completed'];
+        return !b.status || !NON.includes(b.status);
     }
 
-    // Для каждого стола собираем интервалы броней: [{from, to}, ...]
-    function buildIntervals() {
-        const res = {};
-        TABLES.forEach(t => res[t.num] = []);
+    // Карта занятости: occ[tableNum][hourIndex] = booking | null
+    function buildOcc() {
+        const occ = {};
+        SCHEDULE_TABLES.forEach(t => occ[t.num] = new Array(HOURS).fill(null));
         Object.values(bookingsCache).forEach(b => {
             if (!b || b.date !== currentDate || !isBlocking(b)) return;
-            const [h, m] = String(b.time).split(':').map(Number);
-            let start = h * 60 + m;
-            if (start < 6 * 60) start += 24 * 60; // ночное время (00:00–05:00) — следующий день
+            const start = toMin(b.time);
             const end = start + (Number(b.hours) || 1) * 60;
-            if (res[b.table]) res[b.table].push({ from: start, to: end });
+            for (let hi = 0; hi < HOURS; hi++) {
+                const slotS = OPEN_MIN + hi * 60, slotE = slotS + 60;
+                if (start < slotE && end > slotS && occ[b.table]) occ[b.table][hi] = b;
+            }
         });
-        Object.values(res).forEach(list => list.sort((a, b) => a.from - b.from));
-        return res;
+        return occ;
     }
 
-    // Перевод абсолютных минут (от полуночи, ночь = +24ч) в позицию внутри дня работы (0..1080)
-    function dayPos(min) { return Math.max(0, Math.min(CLOSE_MIN - OPEN_MIN, min - OPEN_MIN)); }
+    // Текущий выбор пользователя (стол из скрытого поля + дата/время/длительность формы)
+    function currentSelection() {
+        const tableEl = document.getElementById('selectedTable');
+        const table = tableEl ? Number(tableEl.value) : 0;
+        const date = dateInput ? dateInput.value : '';
+        const time = timeSel ? timeSel.value : '';
+        const dur = hoursSel ? Number(hoursSel.value) : 2;
+        if (!table || date !== currentDate || !time) return null;
+        return { table, start: toMin(time), end: toMin(time) + dur * 60 };
+    }
+
+    function onCellClick(tableNum, hourIdx) {
+        const occ = buildOcc();
+        const dur = hoursSel ? Number(hoursSel.value) : 2;
+        const span = Math.max(1, Math.ceil(dur));
+        // проверка: все выбранные ячейки должны быть свободны в этот день
+        for (let i = 0; i < span; i++) {
+            const hi = hourIdx + i;
+            if (hi >= HOURS || occ[tableNum][hi]) return;
+        }
+        // синхронизация с формой
+        if (dateInput) dateInput.value = currentDate;
+        if (timeSel) {
+            const want = `${fmtHour(OPEN_MIN + hourIdx * 60)}:00`;
+            [...timeSel.options].forEach(o => { if (o.value === want) timeSel.value = want; });
+        }
+        const selTable = document.getElementById('selectedTable');
+        if (selTable) selTable.value = tableNum;
+        // подсветка кнопки стола в форме (если есть)
+        document.querySelectorAll('.table-option').forEach(el => {
+            const n = el.querySelector('.table-number');
+            el.classList.toggle('selected', n && Number(n.textContent) === tableNum && !el.classList.contains('disabled'));
+        });
+        if (typeof window.checkAvailability === 'function') window.checkAvailability();
+        render();
+    }
 
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
-        const intervals = buildIntervals();
-        const DAY = CLOSE_MIN - OPEN_MIN; // 720 мин = 12 часов
+        const occ = buildOcc();
+        const sel = currentSelection();
 
-        let html = '<div class="sch-grid">';
+        let html = '<div class="bg-grid">';
 
-        // Верхняя строка: пустой угол + шкала времени
-        html += '<div class="sch-corner"></div>';
-        for (let h = 14; h <= 25; h++) {
-            html += `<div class="sch-time">${String(h % 24).padStart(2, '0')}</div>`;
+        // Верхняя строка: угол + шкала времени
+        html += '<div class="bg-corner"></div>';
+        for (let hi = 0; hi < HOURS; hi++) {
+            html += `<div class="bg-hour">${fmtHour(OPEN_MIN + hi * 60)}</div>`;
         }
 
         // Строки столов
-        TABLES.forEach(tw => {
-            html += `<div class="sch-table"><span class="sch-num">№${tw.num}</span><span class="sch-type">${tw.name}</span></div>`;
-            html += '<div class="sch-track">';
-            const list = intervals[tw.num];
-            if (!list.length) {
-                html += '<span class="sch-free">свободно</span>';
-            } else {
-                list.forEach(iv => {
-                    const s = dayPos(iv.from), e = dayPos(iv.to);
-                    if (e <= s) return;
-                    const left = (s / DAY * 100).toFixed(3);
-                    const width = ((e - s) / DAY * 100).toFixed(3);
-                    html += `<div class="sch-block" style="left:${left}%;width:${width}%">${fmtTime(iv.from)}–${fmtTime(iv.to)}</div>`;
-                });
+        SCHEDULE_TABLES.forEach(tw => {
+            html += `<div class="bg-table"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></div>`;
+            for (let hi = 0; hi < HOURS; hi++) {
+                const b = occ[tw.num][hi];
+                const slotS = OPEN_MIN + hi * 60, slotE = slotS + 60;
+                let cls = 'bg-cell';
+                let label = '';
+                if (b) {
+                    cls += ' busy';
+                    // имя показываем только в первой перекрытой ячейке строки брони
+                    const first = toMin(b.time) < slotE && !(toMin(b.time) < slotS);
+                    label = first ? `<span class="bg-lbl">${fmtTime(toMin(b.time))}–${fmtTime(toMin(b.time) + (Number(b.hours) || 1) * 60)}</span>` : '';
+                } else if (sel && sel.table === tw.num && sel.start < slotE && sel.end > slotS) {
+                    cls += ' chosen';
+                } else {
+                    cls += ' free';
+                }
+                html += `<div class="${cls}" data-t="${tw.num}" data-h="${hi}">${label}</div>`;
             }
-            html += '</div>';
         });
 
         html += '</div>';
         wrap.innerHTML = html;
+
+        wrap.querySelectorAll('.bg-cell.free, .bg-cell.busy').forEach(cell => {
+            cell.addEventListener('click', () => {
+                if (cell.classList.contains('busy')) return; // занятые не кликабельны
+                onCellClick(Number(cell.dataset.t), Number(cell.dataset.h));
+            });
+        });
     }
 
-    // график не интерактивен (кроме шапки со стрелками)
-    wrap.style.pointerEvents = 'none';
+    // перерисовка при смене времени/длительности в форме
+    [timeSel, hoursSel].forEach(el => el && el.addEventListener('change', render));
 
     render();
 })();
