@@ -1694,14 +1694,17 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 }
 .bg-block {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
+    top: 0;
+    bottom: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #4a4a4a, #353535);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 0;                 /* без прямоугольников — сплошная зона */
+    background: repeating-linear-gradient(-45deg,
+        rgba(18, 18, 18, 0.88) 0 6px,
+        rgba(42, 42, 42, 0.88) 6px 12px);   /* «занято» — тёмные диагональные штрихи */
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
     color: #d8d8d8;
     font-size: 8.5px;
     font-weight: 700;
@@ -1710,14 +1713,33 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     pointer-events: none;
 }
 .bg-block.chosen {
-    background: linear-gradient(180deg, #c9962f, #9a6f1c);
-    border: 1px solid rgba(240, 223, 192, 0.8);
+    background: repeating-linear-gradient(-45deg,
+        rgba(201, 150, 47, 0.85) 0 6px,
+        rgba(154, 111, 28, 0.85) 6px 12px);
+    border-left: 1px solid rgba(240, 223, 192, 0.8);
+    border-right: 1px solid rgba(240, 223, 192, 0.8);
     color: #fff8e8;
-    box-shadow: 0 0 8px rgba(201, 150, 47, 0.5);
+    box-shadow: 0 0 8px rgba(201, 150, 47, 0.45);
 }
 @media (max-width: 900px) {
     .bg-grid { grid-template-columns: 66px minmax(0, 1fr) !important; gap: 4px 6px !important; }
     .bg-track { height: 24px; }
-    .bg-block { font-size: 7px; top: 2px; bottom: 2px; }
+    .bg-block { font-size: 7px; top: 0; bottom: 0; }
     .bg-tick { font-size: 7.5px; }
 }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ v10: шкала брони — БЕЗ квадратиков/прямоугольников.
+   Строка = непрерывная «дорожка», бронь = тонкая затемнённая зона
+   с подписью по центру; выбор пользователя — янтарная зона.
+   Поле «Время» в форме — новой строкой, на всю ширину (широкое).
+   ============================================================ */
+.bg-track {
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0 calc(100% / 11 - 1px),
+            rgba(214, 231, 214, 0.07) calc(100% / 11 - 1px) calc(100% / 11)),
+        linear-gradient(180deg, rgba(47, 93, 58, 0.55), rgba(34, 68, 43, 0.55)) !important;
+}
+#bookingTime { width: 100% !important; min-width: 0; padding: 10px 12px; font-size: 14px; }
+.form-row:has(#bookingTime),
+.booking-form .form-group:has(#bookingTime) { grid-template-columns: 1fr; }
