@@ -24,8 +24,9 @@
 
     const OPEN_MIN = 14 * 60;   // 14:00
     const CLOSE_MIN = 26 * 60;  // 02:00 следующего дня
-    const STEP = 30;            // получасовые слоты
-    const COLS = (CLOSE_MIN - OPEN_MIN) / STEP;
+    const STEP = 30;            // шаг сетки — 30 минут
+    const COL_W = 2 * STEP;     // ширина колонки = 1 час (график компактный, без горизонтального скролла)
+    const COLS = (CLOSE_MIN - OPEN_MIN) / COL_W;
 
     const WEEKDAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
@@ -93,7 +94,7 @@
             if (start < 6 * 60) start += 24 * 60; // ночное время (00:00–05:00) — следующий день
             const dur = (Number(b.hours) || 1) * 60;
             for (let t = start; t < start + dur; t += STEP) {
-                const idx = Math.floor((t - OPEN_MIN) / STEP);
+                const idx = Math.floor((t - OPEN_MIN) / COL_W);
                 if (idx >= 0 && idx < COLS && occ[b.table]) occ[b.table][idx] = true;
             }
         });

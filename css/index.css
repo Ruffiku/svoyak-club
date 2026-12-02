@@ -1267,3 +1267,54 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .sch-cell { height: 30px; }
 .tariff-option { padding: 10px; }
 .tariff-option-price { font-size: 17px; }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ 2026-12 (v2): компактный график + яркий слоган на моб.
+   ============================================================ */
+
+/* --- График: без горизонтального скролла, колонки = 1 час --- */
+.modal-wide { max-width: 980px; }
+.booking-layout { grid-template-columns: minmax(340px, 1.15fr) minmax(300px, 1fr); gap: 18px; }
+.schedule-col { position: static; padding: 12px; overflow: hidden; }
+.schedule-wrap { overflow-x: clip; padding-bottom: 0; scrollbar-width: none; -ms-overflow-style: none; }
+.schedule-wrap::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.sch-grid {
+    display: flex;              /* вместо grid — фикс. колонка столов + гибкие часы */
+    flex-wrap: wrap;
+    gap: 0;
+}
+.sch-corner, .sch-time { width: 52px; flex: 0 0 52px; text-align: center; }
+.sch-table { width: 52px; flex: 0 0 52px; flex-direction: column; align-items: center; border-left: none; border-bottom: 2px solid var(--c-green); padding: 4px 2px; }
+.sch-num { font-size: 11px; }
+.sch-type { font-size: 7.5px; letter-spacing: 0; }
+.sch-cell {
+    flex: 1 1 0;                /* ячейки растягиваются строго по ширине контейнера */
+    min-width: 0;
+    height: 22px;
+    border-radius: 2px;
+    margin: 1px;
+}
+.sch-time { font-size: 8.5px; padding-bottom: 2px; }
+
+@media (max-width: 900px) {
+    .booking-layout { grid-template-columns: 1fr; }
+    .schedule-col { order: -1; padding: 10px; }
+    .sch-cell { height: 16px; }
+    .sch-corner, .sch-time { width: 42px; flex-basis: 42px; }
+    .sch-table { width: 42px; flex-basis: 42px; }
+    .sch-num { font-size: 10px; }
+    .sch-type { font-size: 7px; }
+}
+
+/* --- Мобильный меняющийся слоган — ярче, чтобы не сливался с фоном --- */
+@media (max-width: 768px) {
+    .hero-slogan {
+        color: #ffffff;
+        text-shadow:
+            0 0 14px rgba(255, 255, 255, 0.55),
+            0 0 34px rgba(63, 99, 71, 0.75),
+            0 4px 14px rgba(0, 0, 0, 0.95),
+            0 0 4px rgba(0, 0, 0, 1);
+        -webkit-text-stroke: 0.4px rgba(255, 255, 255, 0.35);
+    }
+}
