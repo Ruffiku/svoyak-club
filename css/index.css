@@ -32,6 +32,7 @@
         .hero {
             position: relative;
             height: 100vh;
+            height: 100dvh;
             width: 100%;
             overflow: hidden;
         }
@@ -40,7 +41,7 @@
             top: 0; left: 0;
             width: 100%; height: 100%;
             z-index: 0;
-            background-image: url('bg.jpg');
+            background-image: url('/bg.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -721,9 +722,16 @@
             opacity: 1;
         }
 
-        /* ===== ДЫМ ОТ СИГАРЕТ (только ПК, canvas + JS) ===== */
-        .smoke-layer { display: none; }
-        #cigaretteSmoke {
+        /* ===== ДЫМ (кальянный, только ПК, canvas + JS) ===== */
+        .smoke-layer {
+            display: none;
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+        #hookahSmoke {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -731,7 +739,7 @@
             z-index: 1;
             pointer-events: none;
             mix-blend-mode: screen;
-            opacity: 0.8;
+            opacity: 0.85;
         }
 
         /* ===== МЕРЦАНИЕ СЛОГАНА (перегоревшая лампа, только ПК) ===== */
@@ -791,7 +799,7 @@
         }
         @media (max-width: 768px) {
             .hero-bg {
-                background-image: url('bg2.jpg');
+                background-image: url('/bg2.jpg');
                 background-position: right center;
             }
 
@@ -1031,9 +1039,7 @@
     opacity: 1;
     transform: rotate(90deg);
 }
-@media (max-width: 768px) {
-    .admin-gear { bottom: 96px; right: 14px; width: 40px; height: 40px; font-size: 18px; }
-}
+
 
 /* ===== Модалка бронирования: форма + график ===== */
 .modal-wide { max-width: 1100px; width: 96%; }
@@ -1135,3 +1141,129 @@
     .sch-grid { grid-template-columns: 70px repeat(24, minmax(22px, 1fr)); }
     .sch-cell { height: 28px; }
 }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ 2026-12: график слева, тёмные поля, сукно, футер
+   ============================================================ */
+
+/* --- График занятости СЛЕВА от формы бронирования --- */
+.booking-layout {
+    grid-template-columns: minmax(430px, 1.5fr) minmax(330px, 1fr);
+}
+
+/* --- Поля ввода/селекты: тёмный фон везде (время видно), без системных подсветок --- */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    background: #141815;
+    color-scheme: dark;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    background: #1a201c;
+    border-color: var(--c-green-light);
+}
+.form-group select option {
+    background: #141815;
+    color: var(--c-text);
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: .55;
+    cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+/* --- Модалка без ползунка прокрутки --- */
+.modal { scrollbar-width: none; -ms-overflow-style: none; }
+.modal::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.schedule-wrap { scrollbar-width: thin; scrollbar-color: rgba(96,140,106,.5) transparent; }
+.schedule-wrap::-webkit-scrollbar { height: 6px; }
+.schedule-wrap::-webkit-scrollbar-thumb { background: rgba(96,140,106,.5); border-radius: 3px; }
+.schedule-wrap::-webkit-scrollbar-track { background: transparent; }
+
+/* --- Цвета: приглушённое «бильярдное сукно» вместо золотого --- */
+.sch-date { color: #dfe8dd; font-weight: 800; }
+.sch-arrow {
+    border: 1px solid rgba(96,140,106,.55);
+    background: rgba(45,74,50,.35);
+    color: #bcd3bd;
+}
+.sch-arrow:hover { background: var(--c-green); color: #fff; }
+.sch-table { background: rgba(45,74,50,.25); border-left: 3px solid var(--c-green-light); }
+.sch-num { color: #e6efe6; }
+.sch-type { color: rgba(188,211,189,.65); }
+.sch-time { color: rgba(200,220,200,.7); }
+.sch-cell { background: rgba(47,93,58,.55); }          /* свободный стол — цвет сукна */
+.sch-cell.busy {                                        /* занят — тёмный орех + янтарная кромка */
+    background: linear-gradient(180deg, #6b4a2b, #4a3018);
+    box-shadow: inset 0 0 0 1px rgba(212,175,55,.35), inset 0 0 6px rgba(0,0,0,.5);
+}
+.schedule-col { border-color: rgba(96,140,106,.3); }
+
+/* Телефон и капча — в зелёной гамме сукна */
+.modal-phone-link {
+    color: #a9c8ab;
+    border-bottom: 1px dashed rgba(96,140,106,.6);
+}
+.modal-phone-link:hover { color: #cfe3d0; }
+.phone-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--c-green); font-size: 12px;
+}
+
+/* --- Кнопки в зелёной гамме сукна --- */
+.hero-btn:hover { background: rgba(45,74,50,.85); }
+.btn-submit { background: var(--c-green); }
+.btn-submit:hover { background: var(--c-green-light); }
+.tariff-option.selected { border-color: var(--c-green-light); background: rgba(45,74,50,.3); }
+.tariff-option-price { color: #8fb493; }
+.dp-arrow { color: #a9c8ab; }
+.dp-arrow:hover { background: var(--c-green); color: #fff; }
+.dp-weekdays { color: #8fb493; }
+.feedback-btn:hover { background: rgba(45,74,50,.55); border-color: var(--c-green-light); }
+.table-option.selected { border-color: var(--c-green-light); box-shadow: inset 0 0 18px rgba(0,0,0,.45), 0 0 22px rgba(63,99,71,.65); }
+
+/* --- Шестерёнка входа в админку: ВНУТРИ нижнего футера --- */
+.admin-gear {
+    position: static;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(96,140,106,.45);
+    border-radius: 50%;
+    color: rgba(245,242,237,.65);
+    opacity: 1;
+}
+.admin-gear svg { width: 18px; height: 18px; }
+.admin-gear:hover {
+    background: var(--c-green);
+    border-color: var(--c-green-light);
+    color: #fff;
+    transform: rotate(60deg);
+    opacity: 1;
+}
+@media (max-width: 768px) {
+    .admin-gear { bottom: auto; right: auto; width: 36px; height: 36px; }
+    .footer-socials { display: flex !important; }
+}
+
+/* --- Мобильная версия: график по-прежнему на самом верху модалки --- */
+@media (max-width: 900px) {
+    .booking-layout { grid-template-columns: 1fr; }
+    .schedule-col { order: -1; }
+}
+
+/* --- Компактнее: чтобы форма помещалась без прокрутки (без ползунка) --- */
+.modal { padding: 26px 28px; max-height: 94vh; }
+.modal h2 { font-size: 24px; margin-bottom: 4px; }
+.modal-subtitle { margin-bottom: 16px; font-size: 12.5px; }
+.booking-form { gap: 12px; }
+.form-group textarea { min-height: 44px; }
+.form-group input, .form-group select, .form-group textarea { padding: 10px 12px; font-size: 13.5px; }
+.btn-submit { padding: 12px; }
+.sch-cell { height: 30px; }
+.tariff-option { padding: 10px; }
+.tariff-option-price { font-size: 17px; }

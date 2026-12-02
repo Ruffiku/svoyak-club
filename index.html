@@ -15,9 +15,9 @@
     <section class="hero">
         <div class="hero-bg"></div>
 
-        <!-- Дым от сигарет (только ПК, canvas + JS) -->
-        <div class="smoke-layer" style="position:absolute; inset:0; overflow:hidden; z-index:1; pointer-events:none;">
-            <canvas id="cigaretteSmoke"></canvas>
+        <!-- Кальянный дым — рассеяная дымка по всей странице (только ПК, canvas + JS) -->
+        <div class="smoke-layer">
+            <canvas id="hookahSmoke"></canvas>
         </div>
 
         <div class="hero-logo-wrap">
@@ -39,10 +39,7 @@
             <span class="fb-icon">📮</span> <span class="fb-text">Книга жалоб</span>
         </button>
 
-        <!-- Вход в админку -->
-        <a href="admin.html" class="admin-gear" id="adminGearBtn" title="Админ-панель">⚙️</a>
-
-</section>
+    </section>
 
     <footer class="site-footer">
         <div class="footer-inner">
@@ -53,6 +50,10 @@
             <div class="footer-socials">
                 <a href="#" title="Telegram">✈️</a>
                 <a href="#" title="WhatsApp">📱</a>
+                <!-- Вход в админку — в футере -->
+                <a href="admin.html" class="admin-gear" id="adminGearBtn" title="Админ-панель">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </a>
             </div>
         </div>
     </footer>
@@ -65,6 +66,15 @@
                 <a href="tel:+79150668686" class="modal-phone-link">+7 (915) 066-86-86 <span class="phone-ico">📞</span></a>
             </p>
             <div class="booking-layout">
+              <div class="schedule-col" id="scheduleCol">
+                  <!-- График занятости столов (только визуал), слева от формы -->
+                  <div class="schedule-header">
+                      <button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
+                      <div class="sch-date" id="schDate">—</div>
+                      <button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
+                  </div>
+                  <div class="schedule-wrap" id="scheduleWrap"></div>
+              </div>
               <div class="booking-form-col">
                 <form class="booking-form" onsubmit="submitBooking(event)">
                 <div class="form-group">
@@ -139,15 +149,6 @@
                 <div id="turnstileWidget"></div>
                 <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
                 </form>
-              </div>
-              <div class="schedule-col" id="scheduleCol">
-                  <!-- График занятости столов (только визуал) -->
-                  <div class="schedule-header">
-                      <button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
-                      <div class="sch-date" id="schDate">—</div>
-                      <button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
-                  </div>
-                  <div class="schedule-wrap" id="scheduleWrap"></div>
               </div>
             </div><!-- /booking-layout -->
         </div>

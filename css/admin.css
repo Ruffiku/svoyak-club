@@ -131,16 +131,131 @@
 .captcha-ok { background: var(--c-green, #2D4A32); color: #fff; }
 .captcha-no { background: transparent; color: #aaa; }
 
-/* ===== Фон админки синхронизирован с сайтом ===== */
+/* ===== Фон админки синхронизирован с сайтом (см. блок тёмной темы ниже) ===== */
+
+/* ============================================================
+   СИНХРОНИЗАЦИЯ ВИЗУАЛА АДМИНКИ С ОСНОВНЫМ САЙТОМ (тёмная тема)
+   Палитра и шрифты — как в css/index.css
+   ============================================================ */
+:root {
+    --c-bg: #0a0a0a; --c-bg-alt: #141414; --c-surface: #1a1a1a;
+    --c-border: #2a2a2a; --c-border-soft: #33302b;
+    --c-text: #f5f2ed; --c-text-dim: #8a8580;
+    --c-green: #2D4A32; --c-green-light: #3F6347; --c-green-dark: #1B2E1F;
+    --c-gold: #8A7A4A; --c-red: #8B2A1A; --c-cream: #f5f2ed;
+    --font-display: 'Playfair Display', serif;
+}
+body { background: var(--c-bg); color: var(--c-text); }
+body::before, body::after { display: none; }
+
+/* Фон: ПК — bg.jpg, мобильный — bg2.jpg (как на основном сайте) */
 body {
-    background-image: linear-gradient(rgba(10,8,5,.88), rgba(10,8,5,.92)), url('../bg.jpg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    background-image: linear-gradient(rgba(10,10,10,.9), rgba(10,10,10,.94)), url('/bg.jpg');
+    background-size: cover; background-position: center; background-attachment: fixed;
+    background-repeat: no-repeat;
 }
 @media (max-width: 768px) {
     body {
-        background-image: linear-gradient(rgba(10,8,5,.9), rgba(10,8,5,.94)), url('../bg2.jpg');
+        background-image: linear-gradient(rgba(10,10,10,.92), rgba(10,10,10,.96)), url('/bg2.jpg');
         background-attachment: scroll;
     }
 }
+
+/* Общие поверхности */
+.login-box, .admin-header, .admin-sidebar, .edit-form, .order-card,
+.photo-card, .empty-state, .stat-card {
+    background: rgba(20, 20, 20, 0.85) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgba(255,255,255,0.12) !important;
+    color: var(--c-text);
+    box-shadow: none !important;
+}
+.admin-sidebar { border-right: 1px solid rgba(255,255,255,0.1) !important; }
+.admin-header { border-bottom: 1px solid rgba(255,255,255,0.1) !important; position: sticky; }
+.edit-form::before { display: none; }
+.login-box::before { border-color: rgba(255,255,255,0.08); }
+
+/* Текст */
+h1, h2, h3, h4, p, span, td, th, label, strong, div { color: inherit; }
+.admin-content h2, .login-box h2, .edit-form h3 { color: var(--c-text); }
+.admin-content .subtitle, .login-box .login-sub { color: var(--c-text-dim); }
+
+/* Кнопки сайдбара */
+.admin-sidebar button {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    color: var(--c-text) !important;
+    box-shadow: none !important;
+}
+.admin-sidebar button:hover { border-color: var(--c-green-light) !important; background: rgba(45,74,50,0.35) !important; }
+.admin-sidebar button.active {
+    background: var(--c-green) !important;
+    border-color: var(--c-green-light) !important;
+    color: #fff !important;
+}
+
+/* Поля ввода — тёмные, с видимыми опциями */
+input, textarea, select {
+    background: #141815 !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    color: var(--c-text) !important;
+    outline: none;
+    color-scheme: dark;
+}
+select option { background: #141815; color: var(--c-text); }
+input:focus, textarea:focus, select:focus { border-color: var(--c-green-light) !important; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .6; cursor: pointer; }
+
+/* Основные кнопки действий */
+.btn-save, .btn-add, .btn-clear-all, .btn-accept, .btn-reject, .btn-delete,
+.login-box button, .logout-btn, .admin-link {
+    border: 1px solid rgba(255,255,255,0.15) !important;
+    box-shadow: none !important;
+    border-radius: 6px;
+    transition: all .25s;
+}
+.btn-save, .btn-add, .btn-accept, .login-box button { background: var(--c-green) !important; color: #fff !important; }
+.btn-save:hover, .btn-add:hover, .btn-accept:hover, .login-box button:hover { background: var(--c-green-light) !important; transform: translateY(-2px); }
+.btn-reject, .btn-clear-all, .logout-btn { background: var(--c-red) !important; color: #fff !important; }
+.btn-reject:hover, .btn-clear-all:hover, .logout-btn:hover { background: #a5382a !important; }
+.btn-delete { background: #3a3a3a !important; color: #ddd !important; }
+.btn-delete:hover { background: #555 !important; }
+.admin-link { background: transparent !important; color: var(--c-text) !important; }
+.admin-link:hover { background: rgba(255,255,255,0.1) !important; }
+
+/* Фильтры */
+.filter-btn {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    color: var(--c-text) !important;
+}
+.filter-btn:hover { border-color: var(--c-green-light) !important; }
+.filter-btn.active { background: var(--c-green) !important; border-color: var(--c-green-light) !important; color: #fff !important; }
+
+/* Карточки заказов/броней */
+.order-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,.5) !important; }
+.order-customer { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+.order-customer a { color: #8fb493 !important; }
+.order-status { border: 1px solid rgba(255,255,255,0.2) !important; }
+.status-pending { background: #6b5a2e !important; color: #ffe9a8 !important; }
+.status-accepted, .status-confirmed { background: var(--c-green) !important; color: #fff !important; }
+.status-rejected { background: var(--c-red) !important; color: #fff !important; }
+.empty-state { border-style: dashed !important; color: var(--c-text-dim) !important; }
+
+/* Таблицы */
+.admin-table th { color: var(--c-text-dim); border-bottom: 1px solid rgba(255,255,255,0.12); }
+.admin-table td { border-bottom: 1px solid rgba(255,255,255,0.07); }
+.admin-table input { background: #141815 !important; color: var(--c-text) !important; }
+
+/* Toast — как на основном сайте */
+#toast {
+    bottom: 30px; left: 50%; right: auto;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(45,74,50,0.92);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--c-text);
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
