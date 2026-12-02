@@ -211,19 +211,13 @@ const SCHEDULE_TABLES = [
                 } else {
                     cls += ' free';
                 }
-                html += `<button type="button" class="${cls}" data-t="${tw.num}" data-s="${si}" tabindex="-1" aria-label="Стол №${tw.num}, ${fmtTime(slotMin(si))}${b ? ', занято' : ', свободно'}">${label}</button>`;
+                html += `<div class="${cls}" data-t="${tw.num}" data-s="${si}" aria-label="Стол №${tw.num}, ${fmtTime(slotMin(si))}${b ? ', занято' : ', свободно'}">${label}</div>`;
             }
         });
 
         html += '</div>';
         wrap.innerHTML = html;
-
-        wrap.querySelectorAll('.bg-cell.free').forEach(cell => {
-            cell.addEventListener('click', () => syncFormFromCell(Number(cell.dataset.t), Number(cell.dataset.s)));
-        });
-        wrap.querySelectorAll('.bg-cell.busy').forEach(cell => {
-            cell.addEventListener('click', () => setChip('Этот стол занят — выберите свободный', 'bad'));
-        });
+        // График только для визуала: клики по ячейкам отключены
     }
 
     // Легенда статусов

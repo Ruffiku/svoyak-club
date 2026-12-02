@@ -1644,3 +1644,15 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     #bookingTime { width: 84px; }
     .form-row:has(#bookingTime) { grid-template-columns: 1fr auto; }
 }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ v8: график — только визуал (без кликов),
+   названия столов по левому краю, время — новой строкой.
+   ============================================================ */
+.bg-cell { cursor: default !important; }
+.bg-cell.free:hover { transform: none; box-shadow: none; }
+.bg-table { justify-content: flex-start !important; text-align: left; }
+.bg-tinfo { align-items: flex-start; text-align: left; }
+.bg-num, .bg-name { text-align: left; }
+#bookingTime { width: 100% !important; min-width: 0; padding: 10px 12px; font-size: 14px; }
+.form-row:has(#bookingTime) { grid-template-columns: 1fr; }

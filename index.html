@@ -95,23 +95,21 @@
                     <label>Телефон *</label>
                     <input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)">
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Дата *</label>
-                        <!-- Стрелки ‹ › листают дни; дату можно выбрать и в списке -->
-                        <div class="date-picker">
-                            <button type="button" class="dp-arrow" id="dpPrev" aria-label="Предыдущий день">‹</button>
-                            <input type="date" name="date" id="bookingDate" required>
-                            <button type="button" class="dp-arrow" id="dpNext" aria-label="Следующий день">›</button>
-                        </div>
-                        <div class="dp-weekdays" id="dpWeekdays"></div>
+                <div class="form-group">
+                    <label>Дата *</label>
+                    <!-- Стрелки ‹ › листают дни; дату можно выбрать и в списке -->
+                    <div class="date-picker">
+                        <button type="button" class="dp-arrow" id="dpPrev" aria-label="Предыдущий день">‹</button>
+                        <input type="date" name="date" id="bookingDate" required>
+                        <button type="button" class="dp-arrow" id="dpNext" aria-label="Следующий день">›</button>
                     </div>
-                    <div class="form-group">
-                        <label>Время *</label>
-                        <select name="time" id="bookingTime" required onchange="checkAvailability()">
-                            <option value="">Выберите время</option>
-                        </select>
-                    </div>
+                    <div class="dp-weekdays" id="dpWeekdays"></div>
+                </div>
+                <div class="form-group">
+                    <label>Время *</label>
+                    <select name="time" id="bookingTime" required onchange="checkAvailability()">
+                        <option value="">Выберите время</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label>Длительность *</label>
