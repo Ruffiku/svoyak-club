@@ -237,7 +237,13 @@ const SCHEDULE_TABLES = [
         wrap.innerHTML = html;
         // График только для визуала: кликов нет
     }
-
+        // авто-подгонка подписей: полный интервал → только начало → пусто
+        wrap.querySelectorAll('.bg-block').forEach(el => {
+            if (el.scrollWidth <= el.clientWidth) return;
+            const m = (el.getAttribute('title') || '').match(/(\d{2}:\d{2})–/);
+            el.textContent = m ? m[1] : '';
+            if (el.scrollWidth > el.clientWidth) el.textContent = '';
+        });
     // Легенда статусов
     if (legendEl) {
         legendEl.innerHTML =
