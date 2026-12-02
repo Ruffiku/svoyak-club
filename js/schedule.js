@@ -1,32 +1,30 @@
-// ===== ВИЗУАЛЬНЫЙ ГРАФИК ЗАНЯТОСТИ СТОЛОВ (только просмотр) =====
-// Слева — столы №1–№6, сверху — время (шаг 30 минут).
-// Строки кликать нельзя (pointer-events:none), но есть стрелки ‹ › и жирная дата.
+// ===== ВИЗУАЛЬНЫЙ ГРАФИК БРОНЕЙ («как в отеле») =====
+// Список столов: номер, название и интервалы брони (с – по).
+// Интерактив только в шапке: стрелки ‹ › и жирная дата.
 // Синхронизирован с полем даты в форме бронирования.
+
+const SCHEDULE_TABLES = [
+    { num: 1, name: 'Русский' },
+    { num: 2, name: 'Русский' },
+    { num: 3, name: 'Русский' },
+    { num: 4, name: 'VIP' },
+    { num: 5, name: 'Американский' },
+    { num: 6, name: 'Американский' }
+];
 
 (function () {
     const wrap = document.getElementById('scheduleWrap');
-    if (!wrap) return;
+    if (!wrap || typeof db === 'undefined') return; // на admin.html графика нет — скрипт нужен только для SCHEDULE_TABLES
 
     const dateInput = document.getElementById('bookingDate');
     const schDateEl = document.getElementById('schDate');
     const prevBtn = document.getElementById('schPrev');
     const nextBtn = document.getElementById('schNext');
 
-    // Столы: номер + тип (по тарифной сетке клуба)
-    const TABLES = [
-        { num: 1, type: 'Русский' },
-        { num: 2, type: 'Русский' },
-        { num: 3, type: 'Русский' },
-        { num: 4, type: 'VIP' },
-        { num: 5, type: 'Пул' },
-        { num: 6, type: 'Пул' }
-    ];
+    const TABLES = SCHEDULE_TABLES;
 
     const OPEN_MIN = 14 * 60;   // 14:00
     const CLOSE_MIN = 26 * 60;  // 02:00 следующего дня
-    const STEP = 30;            // шаг сетки — 30 минут
-    const COL_W = 2 * STEP;     // ширина колонки = 1 час (график компактный, без горизонтального скролла)
-    const COLS = (CLOSE_MIN - OPEN_MIN) / COL_W;
 
     const WEEKDAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
@@ -83,44 +81,37 @@
         return !b.status || (!NON.includes(b.status) && b.status !== 'completed');
     }
 
-    function buildGrid() {
-        // map: tableNum -> массив bool по слотам
-        const occ = {};
-        TABLES.forEach(t => occ[t.num] = new Array(COLS).fill(false));
+    // Для каждого стола собираем интервалы броней: [{from, to}, ...]
+    function buildIntervals() {
+        const res = {};
+        TABLES.forEach(t => res[t.num] = []);
         Object.values(bookingsCache).forEach(b => {
             if (!b || b.date !== currentDate || !isBlocking(b)) return;
             const [h, m] = String(b.time).split(':').map(Number);
             let start = h * 60 + m;
             if (start < 6 * 60) start += 24 * 60; // ночное время (00:00–05:00) — следующий день
-            const dur = (Number(b.hours) || 1) * 60;
-            for (let t = start; t < start + dur; t += STEP) {
-                const idx = Math.floor((t - OPEN_MIN) / COL_W);
-                if (idx >= 0 && idx < COLS && occ[b.table]) occ[b.table][idx] = true;
-            }
+            const end = start + (Number(b.hours) || 1) * 60;
+            if (res[b.table]) res[b.table].push({ from: start, to: end });
         });
-        return occ;
+        Object.values(res).forEach(list => list.sort((a, b) => a.from - b.from));
+        return res;
     }
 
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
-        const occ = buildGrid();
+        const intervals = buildIntervals();
 
-        let html = '<div class="sch-grid">';
-        // шапка времени
-        html += '<div class="sch-corner"></div>';
-        for (let c = 0; c < COLS; c++) {
-            const min = OPEN_MIN + c * STEP;
-            html += `<div class="sch-time">${min % 60 === 0 ? fmtTime(min) : ''}</div>`;
-        }
-        // строки столов
+        let html = '';
         TABLES.forEach(tw => {
-            html += `<div class="sch-table"><span class="sch-num">№${tw.num}</span><span class="sch-type">${tw.type}</span></div>`;
-            for (let c = 0; c < COLS; c++) {
-                html += `<div class="sch-cell${occ[tw.num][c] ? ' busy' : ''}"></div>`;
-            }
+            const list = intervals[tw.num];
+            const times = list.map(iv => `${fmtTime(iv.from)}–${fmtTime(iv.to)}`);
+            const free = times.length === 0;
+            html += `<div class="hotel-row">
+                <div class="hotel-table"><span class="ht-num">№${tw.num}</span><span class="ht-name">${tw.name}</span></div>
+                <div class="hotel-times${free ? ' free' : ''}">${free ? 'Свободен весь день' : times.map(t => `<span class="ht-slot">${t}</span>`).join('')}</div>
+            </div>`;
         });
-        html += '</div>';
-        wrap.innerHTML = html;
+        wrap.innerHTML = `<div class="hotel-schedule">${html}</div>`;
     }
 
     // график не интерактивен (кроме шапки со стрелками)

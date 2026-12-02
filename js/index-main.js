@@ -83,7 +83,7 @@
                     tableEl.className = 'table-option';
                     tableEl.innerHTML = `
                         <div class="table-number">${tableNum}</div>
-                        <div class="table-label">Стол</div>
+                        <div class="table-label">${tariff === 'standard' ? 'Русский' : 'Американский'}</div>
                     `;
                     tableEl.onclick = () => selectTable(tableEl, tableNum);
                     selector.appendChild(tableEl);

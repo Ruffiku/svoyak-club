@@ -145,7 +145,7 @@
                     <div class="form-group"><label>Дата</label><input type="date" id="nb-date"></div>
                     <div class="form-group"><label>Время</label><input type="time" id="nb-time" value="18:00" step="1800"></div>
                     <div class="form-group"><label>Длительность</label><select id="nb-hours"><option value="0.5">30 минут</option><option value="1">1 час</option><option value="1.5">1 ч 30 мин</option><option value="2" selected>2 часа</option><option value="2.5">2 ч 30 мин</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5 часов</option></select></div>
-                    <div class="form-group"><label>Стол</label><select id="nb-table"><option value="1">1 (Русский)</option><option value="2">2 (Русский)</option><option value="3">3 (Русский)</option><option value="4">4 (VIP)</option><option value="5">5 (Пул)</option><option value="6">6 (Пул)</option></select></div>
+                    <div class="form-group"><label>Стол</label><select id="nb-table"><option value="1">1 (Русский)</option><option value="2">2 (Русский)</option><option value="3">3 (Русский)</option><option value="4">4 (VIP)</option><option value="5">5 (Американский)</option><option value="6">6 (Американский)</option></select></div>
                 </div>
                 <button class="btn-save" onclick="createBookingAdmin()">💾 Забронировать (сразу подтверждено)</button>`;
             container.appendChild(formCard);
@@ -171,7 +171,14 @@
                 const dateStr = date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const card = document.createElement('div'); card.className = 'order-card';
                 const durText = (Number(b.hours) || 1) % 1 === 0 ? `${Number(b.hours) || 1} ч` : `${Math.floor(Number(b.hours))} ч ${Number(b.hours) % 1 * 60} мин`;
-                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time}</strong></div><div>⏱ Продолжительность: <strong>${durText}</strong></div><div>🎱 Стол: <strong>№${b.table}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button></div>` : ''}<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
+                const tblName = (typeof SCHEDULE_TABLES !== 'undefined' && SCHEDULE_TABLES.find(t => t.num == b.table)) ? SCHEDULE_TABLES.find(t => t.num == b.table).name : '';
+                let endStr = '';
+                if (b.time) {
+                    const [eh, em] = String(b.time).split(':').map(Number);
+                    const endMin = eh * 60 + em + Math.round((Number(b.hours) || 1) * 60);
+                    endStr = `–${String(Math.floor(endMin / 60) % 24).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+                }
+                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time} ${endStr}</strong> (${durText})</div><div>🎱 Стол: <strong>№${b.table}${tblName ? ' — ' + tblName : ''}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button></div>` : ''}<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
                 container.appendChild(card);
             });
         }

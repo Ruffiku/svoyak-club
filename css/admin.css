@@ -259,3 +259,24 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); opaci
     box-shadow: 0 8px 20px rgba(0,0,0,.4);
 }
 #toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== Крестик на экране входа (закрыть без пароля) ===== */
+.login-box { position: relative; }
+.login-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(96, 140, 106, 0.45);
+    border-radius: 50%;
+    color: rgba(245, 242, 237, 0.7);
+    font-size: 16px; line-height: 1; cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s;
+    z-index: 2;
+}
+.login-close:hover {
+    background: var(--c-green, #2f5d3a);
+    border-color: var(--c-green-light, #5f8a68);
+    color: #fff; transform: rotate(90deg);
+}
