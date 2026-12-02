@@ -179,45 +179,63 @@ const SCHEDULE_TABLES = [
 
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
-        const occ = buildOcc();
         const sel = currentSelection();
+        const range = CLOSE_MIN - OPEN_MIN; // общая длительность шкалы в минутах
+        const pct = min => ((min - OPEN_MIN) / range * 100).toFixed(3);
+
+        // Собираем брони на выбранный день, склеиваем смежные/пересекающиеся
+        const dayBookings = Object.values(bookingsCache)
+            .filter(b => b && b.date === currentDate && isBlocking(b) && SCHEDULE_TABLES.some(t => t.num === Number(b.table)))
+            .map(b => {
+                const s = Math.max(OPEN_MIN, toMin(b.time));
+                const e = Math.min(CLOSE_MIN, toMin(b.time) + (Number(b.hours) || 1) * 60);
+                return { table: Number(b.table), start: s, end: e };
+            })
+            .filter(b => b.end > b.start)
+            .sort((a, b) => a.table - b.table || a.start - b.start);
+
+        const merged = [];
+        dayBookings.forEach(b => {
+            const last = merged[merged.length - 1];
+            if (last && last.table === b.table && b.start <= last.end) {
+                last.end = Math.max(last.end, b.end);
+            } else {
+                merged.push({ ...b });
+            }
+        });
 
         let html = '<div class="bg-grid">';
 
-        // Верхняя строка: угол + шкала времени (подпись на каждом часу)
+        // Верхняя строка: угол + линейка часов
         html += '<div class="bg-corner">стол ↓</div>';
-        for (let si = 0; si < SLOTS; si++) {
-            const label = si % 2 === 0 ? fmtHour(slotMin(si)) : '';
-            const night = slotMin(si) >= 24 * 60;
-            html += `<div class="bg-hour${night ? ' nd' : ''}">${label}</div>`;
+        html += '<div class="bg-ruler">';
+        for (let m = OPEN_MIN; m <= CLOSE_MIN; m += 60) {
+            const night = m >= 24 * 60;
+            html += `<span class="bg-tick${night ? ' nd' : ''}" style="left:${pct(m)}%">${fmtHour(m)}</span>`;
         }
+        html += '</div>';
 
-        // Строки столов
+        // Строки столов: одна сплошная шкала, поверх — блоки брони
         SCHEDULE_TABLES.forEach(tw => {
             html += `<div class="bg-table">` +
                 `<span class="bg-tinfo"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></span></div>`;
-            for (let si = 0; si < SLOTS; si++) {
-                const b = occ[tw.num][si];
-                let cls = 'bg-cell';
-                let label = '';
-                if (b) {
-                    cls += ' busy';
-                    const bs = toMin(b.time), be = bs + (Number(b.hours) || 1) * 60;
-                    if (bs >= slotMin(si) && bs < slotMin(si) + STEP) {
-                        label = `<span class="bg-lbl">${fmtTime(bs)}–${fmtTime(be)}</span>`;
-                    }
-                } else if (sel && sel.table === tw.num && sel.start < slotMin(si) + STEP && sel.end > slotMin(si)) {
-                    cls += ' chosen';
-                } else {
-                    cls += ' free';
+            html += `<div class="bg-track">`;
+            merged.filter(b => b.table === tw.num).forEach(b => {
+                const left = pct(b.start), width = ((b.end - b.start) / range * 100).toFixed(3);
+                html += `<span class="bg-block" style="left:${left}%;width:${width}%" title="Занято ${fmtTime(b.start)}–${fmtTime(b.end)}">${fmtTime(b.start)}–${fmtTime(b.end)}</span>`;
+            });
+            if (sel && sel.table === tw.num) {
+                const s = Math.max(OPEN_MIN, sel.start), e = Math.min(CLOSE_MIN, sel.end);
+                if (e > s) {
+                    html += `<span class="bg-block chosen" style="left:${pct(s)}%;width:${((e - s) / range * 100).toFixed(3)}%" title="Ваша заявка ${fmtTime(s)}–${fmtTime(e)}">${fmtTime(s)}–${fmtTime(e)}</span>`;
                 }
-                html += `<div class="${cls}" data-t="${tw.num}" data-s="${si}" aria-label="Стол №${tw.num}, ${fmtTime(slotMin(si))}${b ? ', занято' : ', свободно'}">${label}</div>`;
             }
+            html += '</div>';
         });
 
         html += '</div>';
         wrap.innerHTML = html;
-        // График только для визуала: клики по ячейкам отключены
+        // График только для визуала: кликов нет
     }
 
     // Легенда статусов

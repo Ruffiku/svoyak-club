@@ -1656,3 +1656,68 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .bg-num, .bg-name { text-align: left; }
 #bookingTime { width: 100% !important; min-width: 0; padding: 10px 12px; font-size: 14px; }
 .form-row:has(#bookingTime) { grid-template-columns: 1fr; }
+
+/* ============================================================
+   ОБНОВЛЕНИЕ v9: график-шкала (timeline) вместо квадратиков.
+   Строка = сплошная «дорожка» сукна, брони — блоки поверх шкалы.
+   ============================================================ */
+.bg-grid {
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+    gap: 5px 8px !important;
+}
+.bg-ruler {
+    position: relative;
+    height: 16px;
+}
+.bg-tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(214, 231, 214, 0.75);
+    letter-spacing: .2px;
+    white-space: nowrap;
+}
+.bg-tick.nd { color: var(--c-gold, #a08a4e); }
+.bg-track {
+    position: relative;
+    height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    /* фон свободной шкалы — цвет сукна бильярдного стола */
+    background: linear-gradient(180deg, rgba(47, 93, 58, 0.62), rgba(34, 68, 43, 0.62));
+    box-shadow: inset 0 0 0 1px rgba(96, 140, 106, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.25);
+    background-image:
+        repeating-linear-gradient(90deg, transparent 0 calc(100% / 11 - 1px), rgba(214, 231, 214, 0.10) calc(100% / 11 - 1px) calc(100% / 11)),
+        linear-gradient(180deg, rgba(47, 93, 58, 0.62), rgba(34, 68, 43, 0.62));
+}
+.bg-block {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #4a4a4a, #353535);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #d8d8d8;
+    font-size: 8.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+}
+.bg-block.chosen {
+    background: linear-gradient(180deg, #c9962f, #9a6f1c);
+    border: 1px solid rgba(240, 223, 192, 0.8);
+    color: #fff8e8;
+    box-shadow: 0 0 8px rgba(201, 150, 47, 0.5);
+}
+@media (max-width: 900px) {
+    .bg-grid { grid-template-columns: 66px minmax(0, 1fr) !important; gap: 4px 6px !important; }
+    .bg-track { height: 24px; }
+    .bg-block { font-size: 7px; top: 2px; bottom: 2px; }
+    .bg-tick { font-size: 7.5px; }
+}
