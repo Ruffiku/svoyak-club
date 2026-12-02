@@ -40,17 +40,7 @@
         </button>
 
     </section>
-    <!-- Окошко ввода пароля админки (открывается шестеренкой в футере) -->
-    <div class="modal-overlay" id="adminPassModal">
-        <div class="modal admin-pass-box">
-            <button type="button" class="modal-close" onclick="closeAdminPass()" title="Закрыть и вернуться на сайт">✕</button>
-            <h2>🔐 Вход в админку</h2>
-            <p class="modal-subtitle" style="text-align:center;">Введите пароль администратора</p>
-            <input type="password" id="adminPassInput" placeholder="Пароль" onkeydown="if(event.key==='Enter'){event.preventDefault();checkAdminPass();}">
-            <div class="login-error" id="adminPassError" style="display:none;color:#e07a5f;margin:8px 0;text-align:center;">Неверный пароль</div>
-            <button type="button" class="btn-submit" id="adminPassBtn" onclick="checkAdminPass()">Войти</button>
-        </div>
-    </div>    
+
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-left">
@@ -67,6 +57,18 @@
             </div>
         </div>
     </footer>
+
+    <!-- Окошко ввода пароля админки (шестеренка в футере) — вынесено из footer, чтобы не прилипало к нему -->
+    <div class="modal-overlay" id="adminPassModal">
+        <div class="modal admin-pass-box">
+            <button type="button" class="modal-close" onclick="closeAdminPass()" title="Закрыть и вернуться на сайт">✕</button>
+            <h2>🔐 Вход в админку</h2>
+            <p class="modal-subtitle" style="text-align:center;">Введите пароль администратора</p>
+            <input type="password" id="adminPassInput" placeholder="Пароль" onkeydown="if(event.key==='Enter'){event.preventDefault();checkAdminPass();}">
+            <div class="login-error" id="adminPassError" style="display:none;color:#e07a5f;margin:8px 0;text-align:center;">Неверный пароль</div>
+            <button type="button" class="btn-submit" id="adminPassBtn" onclick="checkAdminPass()">Войти</button>
+        </div>
+    </div>
 
     <div class="modal-overlay" id="bookingModal">
         <div class="modal modal-wide">
@@ -234,10 +236,6 @@
     </div>
 
     <div id="toast"></div>
-
-
-
-
 
     <script src="js/firebase-config.js"></script>
     <script src="js/security.js"></script>
