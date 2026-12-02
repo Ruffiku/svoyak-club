@@ -181,7 +181,6 @@ const SCHEDULE_TABLES = [
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
         const occ = buildOcc();
         const sel = currentSelection();
-        const ps = pastSlots();
 
         let html = '<div class="bg-grid">';
 
@@ -207,14 +206,12 @@ const SCHEDULE_TABLES = [
                     if (bs >= slotMin(si) && bs < slotMin(si) + STEP) {
                         label = `<span class="bg-lbl">${fmtTime(bs)}–${fmtTime(be)}</span>`;
                     }
-                } else if (si < ps) {
-                    cls += ' past';
                 } else if (sel && sel.table === tw.num && sel.start < slotMin(si) + STEP && sel.end > slotMin(si)) {
                     cls += ' chosen';
                 } else {
                     cls += ' free';
                 }
-                html += `<button type="button" class="${cls}" data-t="${tw.num}" data-s="${si}" tabindex="-1" aria-label="Стол №${tw.num}, ${fmtTime(slotMin(si))}${b ? ', занято' : si < ps ? ', прошло' : ', свободно'}">${label}</button>`;
+                html += `<button type="button" class="${cls}" data-t="${tw.num}" data-s="${si}" tabindex="-1" aria-label="Стол №${tw.num}, ${fmtTime(slotMin(si))}${b ? ', занято' : ', свободно'}">${label}</button>`;
             }
         });
 
