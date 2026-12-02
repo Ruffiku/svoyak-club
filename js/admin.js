@@ -3,6 +3,7 @@
         let currentFilter = 'all';
         let allOrders = {};
         let allBookings = {};
+        let allFeedback = {}; // ===== НОВОЕ: кэш обращений из книги жалоб =====
         // Пароль НЕ хранится в коде: сверяем SHA-256 хэш введённого пароля
         // с хэшем в Firebase (config/adminPassHash). Логин не используется.
         const ADMIN_PASS_HASH_FALLBACK = '1b2affe7d6105a77316671bf5535349c1398b7dc05df0b8577d79a39cff2db17'; // sha256('svoyak2026') — только для сверки, пароль неизвестен из кода
@@ -52,6 +53,13 @@
             db.ref('orders').on('value', (snapshot) => { allOrders = snapshot.val() || {}; if (currentSection === 'orders') renderContent(); updateBadges(); });
             db.ref('menu').on('value', (snap) => { menuCache = normalizeMenu(snap.val()) || getDefaultMenu(); if (currentSection === 'menu') renderContent(); });
             db.ref('bookings').on('value', (snapshot) => { allBookings = snapshot.val() || {}; if (currentSection === 'bookings') renderContent(); updateBadges(); });
+            // ===== НОВОЕ: живой слушатель книги жалоб =====
+            db.ref('feedback').on('value', (snap) => {
+                allFeedback = snap.val() || {};
+                window._feedbackNew = Object.values(allFeedback).filter(f => f.status === 'new').length;
+                if (currentSection === 'feedback') renderContent();
+                updateBadges();
+            });
         }
         function updateBadges() {
             const ordersPending = Object.values(allOrders).filter(o => o.status === 'pending').length;
@@ -420,9 +428,8 @@
         }
         function deleteGalleryPhoto(photoId) { if (confirm('Удалить это фото?')) { db.ref('gallery/' + photoId).remove().then(() => showToast('🗑️ Фото удалено')).catch(() => showToast('❌ Ошибка')); } }
         function showToast(message) { const existing = document.getElementById('toast'); if (existing) existing.remove(); const toast = document.createElement('div'); toast.id = 'toast'; toast.textContent = message; document.body.appendChild(toast); requestAnimationFrame(() => toast.classList.add('show')); setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 2500); }
-    
 
-        // ===== КНИГА ЖАЛОБ =====
+        // ===== КНИГА ЖАЛОБ (теперь работает в реальном времени через кэш allFeedback) =====
         function renderFeedback(container) {
             const h2 = document.createElement('h2'); h2.textContent = 'Книга жалоб и отзывов'; container.appendChild(h2);
             const subtitle = document.createElement('div'); subtitle.className = 'subtitle'; subtitle.textContent = 'Обращения гостей с сайта'; container.appendChild(subtitle);
@@ -433,27 +440,27 @@
                 filters.appendChild(btn);
             });
             container.appendChild(filters);
-            db.ref('feedback').once('value').then(snap => {
-                const all = Object.values(snap.val() || {}).sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
-                const list = currentFilter === 'all' ? all : all.filter(f => f.status === currentFilter);
-                if (!list.length) { container.innerHTML += '<div class="empty-state"><div>📭</div><p>Обращений нет</p></div>'; return; }
-                list.forEach(fb => {
-                    const card = document.createElement('div'); card.className = 'order-card';
-                    const typeLabel = { complaint: '⚠️ Жалоба', review: '⭐ Отзыв', suggestion: '💡 Предложение', thanks: '🙏 Благодарность' }[fb.type] || '📩 Обращение';
-                    const date = fb.createdAt ? new Date(fb.createdAt).toLocaleString('ru-RU') : '';
-                    card.innerHTML = `<div class="order-header"><div><div class="order-id">${Security.esc(fb.name || 'Аноним')}</div><div class="order-date">${date} • ${typeLabel}</div></div><div class="order-status status-pending">${fb.status || 'new'}</div></div>
-                        <div class="order-customer">${fb.contact ? `<div>📞 ${Security.esc(fb.contact)}</div>` : ''}<div>💬 ${Security.esc(fb.message)}</div></div>
-                        <div class="order-actions">
-                            <button class="btn-accept" onclick="setFeedbackStatus('${fb.id}','read')">👁 Прочитано</button>
-                            <button class="btn-accept" onclick="setFeedbackStatus('${fb.id}','answered')">✅ Отвечено</button>
-                            <button class="btn-delete" onclick="deleteFeedback('${fb.id}')">🗑️ Удалить</button>
-                        </div>`;
-                    container.appendChild(card);
-                });
+
+            // ===== ИЗМЕНЕНО: читаем из кэша allFeedback вместо .once('value') =====
+            const all = Object.values(allFeedback || {}).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            const list = currentFilter === 'all' ? all : all.filter(f => f.status === currentFilter);
+            if (!list.length) { container.innerHTML += '<div class="empty-state"><div>📭</div><p>Обращений нет</p></div>'; return; }
+            list.forEach(fb => {
+                const card = document.createElement('div'); card.className = 'order-card';
+                const typeLabel = { complaint: '⚠️ Жалоба', review: '⭐ Отзыв', suggestion: '💡 Предложение', thanks: '🙏 Благодарность' }[fb.type] || '📩 Обращение';
+                const date = fb.createdAt ? new Date(fb.createdAt).toLocaleString('ru-RU') : '';
+                card.innerHTML = `<div class="order-header"><div><div class="order-id">${Security.esc(fb.name || 'Аноним')}</div><div class="order-date">${date} • ${typeLabel}</div></div><div class="order-status status-pending">${fb.status || 'new'}</div></div>
+                    <div class="order-customer">${fb.contact ? `<div>📞 ${Security.esc(fb.contact)}</div>` : ''}<div>💬 ${Security.esc(fb.message)}</div></div>
+                    <div class="order-actions">
+                        <button class="btn-accept" onclick="setFeedbackStatus('${fb.id}','read')">👁 Прочитано</button>
+                        <button class="btn-accept" onclick="setFeedbackStatus('${fb.id}','answered')">✅ Отвечено</button>
+                        <button class="btn-delete" onclick="deleteFeedback('${fb.id}')">🗑️ Удалить</button>
+                    </div>`;
+                container.appendChild(card);
             });
         }
         function setFeedbackStatus(id, status) { db.ref('feedback/' + id + '/status').set(status).then(() => showToast('✅ Обновлено')).catch(() => showToast('❌ Ошибка')); }
-        function deleteFeedback(id) { if (confirm('Удалить обращение?')) db.ref('feedback/' + id).remove().then(() => { showToast('🗑️ Удалено'); renderContent(); }); }
+        function deleteFeedback(id) { if (confirm('Удалить обращение?')) db.ref('feedback/' + id).remove().then(() => showToast('🗑️ Удалено')); }
 
         // ===== ДЕФОЛТНОЕ МЕНЮ (если Firebase пуст) — синхронизировано с data/menu.js =====
         function getDefaultMenu() {

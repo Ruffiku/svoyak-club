@@ -236,14 +236,19 @@ const SCHEDULE_TABLES = [
         html += '</div>';
         wrap.innerHTML = html;
         // График только для визуала: кликов нет
-    }
-        // авто-подгонка подписей: полный интервал → только начало → пусто
+
+        // ===== АВТО-ПОДГОНКА ПОДПИСЕЙ =====
+        // Если текст не влезает в блок — показываем только время начала;
+        // если и оно не влезает — убираем подпись совсем.
+        // Полный интервал остаётся в title (тултипе при наведении).
         wrap.querySelectorAll('.bg-block').forEach(el => {
-            if (el.scrollWidth <= el.clientWidth) return;
+            if (el.scrollWidth <= el.clientWidth) return; // влезает — ничего не делаем
             const m = (el.getAttribute('title') || '').match(/(\d{2}:\d{2})–/);
             el.textContent = m ? m[1] : '';
             if (el.scrollWidth > el.clientWidth) el.textContent = '';
         });
+    }
+
     // Легенда статусов
     if (legendEl) {
         legendEl.innerHTML =
