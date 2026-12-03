@@ -10,6 +10,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <link rel="stylesheet" href="css/menu.css">
+    <link rel="stylesheet" href="css/patch.css">
 </head>
 <body>
     <header class="menu-header">
@@ -31,12 +32,14 @@
 
     <div class="cart-modal" id="cartModal">
         <div class="cart-content">
+            <button type="button" class="cart-close-btn" onclick="toggleCart()" title="Закрыть корзину">✕</button>
             <h3>Ваш заказ</h3>
             <div id="cartItems"></div>
             <div class="cart-total">
                 <span>Итого:</span>
                 <span id="cartTotal">0 ₽</span>
             </div>
+            <button type="button" class="btn-clear-cart" onclick="clearCart()">🗑️ Очистить корзину</button>
             <div class="cart-form">
                 <input type="text" id="cartName" placeholder="Ваше имя *" required>
                 <input type="tel" id="cartPhone" placeholder="Телефон *" required oninput="formatPhone(this)">
@@ -47,12 +50,11 @@
         </div>
     </div>
 
-    <!-- Локальный fallback, если в БД пусто -->
     <script src="data/menu.js"></script>
-
     <script src="js/firebase-config.js"></script>
     <script src="js/security.js"></script>
     <script src="js/cloudflare-turnstile.js"></script>
     <script src="js/menu-page.js"></script>
+    <script src="js/patch-site.js"></script>
 </body>
 </html>
