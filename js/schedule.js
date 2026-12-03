@@ -1,18 +1,14 @@
-// ===== ИНТЕРАКТИВНАЯ ТАБЛИЦА БРОНЕЙ (booking grid) =====
-// По вертикали — 6 столов, по горизонтали — получасовые слоты 14:00–01:00.
-// Статусы ячеек: свободно (зелёное сукно), занято (серое + время брони),
-// прошло (затемнённая), выбрано пользователем (янтарный акцент).
-// Клик по свободной ячейке выбирает стол+время и синхронизирует форму;
-// при длительности 2ч подсвечиваются предпросмотром 4 смежные ячейки.
-// Данные — тот же массив броней из Firebase ("bookings").
+// ===== ГРАФИК БРОНЕЙ — основной сайт (v11) =====
+// Шкала 14:00 → 03:00. Полная синхронизация с формой (дата, время, длительность).
+// Клик по свободному месту графика подставляет стол и время в форму.
 
 const SCHEDULE_TABLES = [
-    { num: 1, name: 'Русский',      tariff: 'standard', color: '#e8c15a' },
-    { num: 2, name: 'Русский',      tariff: 'standard', color: '#4fa3d8' },
-    { num: 3, name: 'Русский',      tariff: 'standard', color: '#e05b52' },
-    { num: 4, name: 'VIP',          tariff: 'premium',  color: '#9b59b6' },
-    { num: 5, name: 'Американский', tariff: 'pool',     color: '#e08a3f' },
-    { num: 6, name: 'Американский', tariff: 'pool',     color: '#3fa464' }
+    { num: 1, name: 'Русский',      tariff: 'standard' },
+    { num: 2, name: 'Русский',      tariff: 'standard' },
+    { num: 3, name: 'Русский',      tariff: 'standard' },
+    { num: 4, name: 'VIP',          tariff: 'premium'  },
+    { num: 5, name: 'Американский', tariff: 'pool'     },
+    { num: 6, name: 'Американский', tariff: 'pool'     }
 ];
 
 (function () {
@@ -20,264 +16,146 @@ const SCHEDULE_TABLES = [
     if (!wrap || typeof db === 'undefined') return;
 
     const dateInput = document.getElementById('bookingDate');
-    const timeSel = document.getElementById('bookingTime');
-    const hoursSel = document.getElementById('bookingHours');
+    const timeSel   = document.getElementById('bookingTime');
+    const hoursSel  = document.getElementById('bookingHours');
     const schDateEl = document.getElementById('schDate');
-    const prevBtn = document.getElementById('schPrev');
-    const nextBtn = document.getElementById('schNext');
-    const legendEl = document.getElementById('schLegend');
-    const chipEl = document.getElementById('schChip');
+    const prevBtn   = document.getElementById('schPrev');
+    const nextBtn   = document.getElementById('schNext');
+    const legendEl  = document.getElementById('schLegend');
+    const chipEl    = document.getElementById('schChip');
 
-    const OPEN_MIN = 14 * 60;   // 14:00
-    const CLOSE_MIN = 25 * 60;  // 01:00 следующего дня
-    const STEP = 30;            // получасовые слоты
-    const SLOTS = (CLOSE_MIN - OPEN_MIN) / STEP; // 22 колонки
+    const OPEN = 14 * 60, CLOSE = 27 * 60, STEP = 30; // 14:00 → 03:00 следующего дня
+    const SLOTS = (CLOSE - OPEN) / STEP;
+    const WD = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 
-    const WEEKDAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const fromISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+    const fmtH = m => String(Math.floor(m/60)%24).padStart(2,'0');
+    const fmtT = m => `${fmtH(m)}:${String(m%60).padStart(2,'0')}`;
+    const toMin = t => { const [h,m] = String(t).split(':').map(Number); let x=h*60+m; if (x<6*60) x+=1440; return x; };
+    const fmtDateRu = iso => { const d=fromISO(iso); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} — ${WD[d.getDay()]}`; };
+    const isBlocking = b => !b.status || !['rejected','cancelled','archived','completed'].includes(b.status);
 
-    const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const fromISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-    const fmtHour = min => String(Math.floor(min / 60) % 24).padStart(2, '0');
-    const fmtTime = min => `${fmtHour(min)}:${min % 60 === 0 ? '00' : '30'}`;
-    const slotMin = s => OPEN_MIN + s * STEP;
-    const toSlot = min => Math.round((min - OPEN_MIN) / STEP);
-    const fmtDateRu = iso => {
-        const d = fromISO(iso);
-        return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()} — ${WEEKDAYS_FULL[d.getDay()]}`;
-    };
-    const toMin = t => {
-        const [h, m] = String(t).split(':').map(Number);
-        let min = h * 60 + m;
-        if (min < 6 * 60) min += 24 * 60; // ночное время после полуночи
-        return min;
-    };
+    let currentDate = (dateInput && dateInput.value) || toISO(new Date());
+    let cache = {};
 
-    let currentDate = dateInput && dateInput.value ? dateInput.value : toISO(new Date());
-    let bookingsCache = {};
+    function bounds() { const mx = new Date(); mx.setDate(mx.getDate()+30); return [toISO(new Date()), toISO(mx)]; }
 
-    function shiftDay(delta) {
-        const d = fromISO(currentDate);
-        d.setDate(d.getDate() + delta);
-        const iso = toISO(d);
-        const todayIso = toISO(new Date());
-        const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
-        if (iso < todayIso || iso > toISO(maxD)) return;
+    function setDate(iso) {
+        const [mn, mx] = bounds();
+        if (!iso || iso < mn || iso > mx) { render(); return; }
         currentDate = iso;
-        if (dateInput) dateInput.value = iso;
+        if (dateInput && dateInput.value !== iso) dateInput.value = iso;
         render();
-        if (typeof window.checkAvailability === 'function' && typeof window.__dpUpdateHint === 'function') {
-            window.checkAvailability();
-            window.__dpUpdateHint();
-        }
+        if (typeof window.__dpUpdateHint === 'function') window.__dpUpdateHint();
+        if (typeof window.checkAvailability === 'function') window.checkAvailability();
     }
 
-    if (prevBtn) prevBtn.addEventListener('click', () => shiftDay(-1));
-    if (nextBtn) nextBtn.addEventListener('click', () => shiftDay(1));
+    if (prevBtn) prevBtn.addEventListener('click', () => { const d=fromISO(currentDate); d.setDate(d.getDate()-1); setDate(toISO(d)); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { const d=fromISO(currentDate); d.setDate(d.getDate()+1); setDate(toISO(d)); });
+    // синхронизация: любое изменение даты в форме (календарь ИЛИ стрелки через patch) обновляет график
+    if (dateInput) dateInput.addEventListener('change', () => setDate(dateInput.value));
+    [timeSel, hoursSel].forEach(el => el && el.addEventListener('change', render));
+    db.ref('bookings').on('value', s => { cache = s.val() || {}; render(); });
 
-    if (dateInput) {
-        dateInput.addEventListener('change', () => {
-            if (dateInput.value) { currentDate = dateInput.value; render(); }
+    function occ() {
+        const o = {}; SCHEDULE_TABLES.forEach(t => o[t.num] = new Array(SLOTS).fill(null));
+        Object.values(cache).forEach(b => {
+            if (!b || b.date !== currentDate || !isBlocking(b) || !o[b.table]) return;
+            const s = toMin(b.time), e = s + (Number(b.hours)||1)*60;
+            for (let i=0;i<SLOTS;i++){ const a=OPEN+i*STEP; if (s<a+STEP && e>a) o[b.table][i]=b; }
         });
+        return o;
     }
-
-    db.ref('bookings').on('value', snap => {
-        bookingsCache = snap.val() || {};
-        render();
-    });
-
-    function isBlocking(b) {
-        const NON = ['rejected', 'cancelled', 'archived', 'completed'];
-        return !b.status || !NON.includes(b.status);
-    }
-
-    // Карта занятости: occ[tableNum][slotIdx] = booking | null (шаг 30 мин)
-    function buildOcc() {
-        const occ = {};
-        SCHEDULE_TABLES.forEach(t => occ[t.num] = new Array(SLOTS).fill(null));
-        Object.values(bookingsCache).forEach(b => {
-            if (!b || b.date !== currentDate || !isBlocking(b)) return;
-            const start = toMin(b.time);
-            const end = start + (Number(b.hours) || 1) * 60;
-            for (let si = 0; si < SLOTS; si++) {
-                const slotS = slotMin(si), slotE = slotS + STEP;
-                if (start < slotE && end > slotS && occ[b.table]) occ[b.table][si] = b;
-            }
-        });
-        return occ;
-    }
-
-    // Сколько слотов «уже прошло» для текущей даты (сегодня — по часам)
     function pastSlots() {
-        const todayIso = toISO(new Date());
-        if (currentDate === todayIso) {
-            const now = new Date();
-            let mins = now.getHours() * 60 + now.getMinutes();
-            if (now.getHours() < 6) mins += 24 * 60; // ночной игровой день
-            return Math.max(0, Math.min(SLOTS, Math.ceil((mins - OPEN_MIN) / STEP)));
+        const t = toISO(new Date());
+        if (currentDate < t) return SLOTS;
+        if (currentDate > t) return 0;
+        const n = new Date(); let m = n.getHours()*60+n.getMinutes(); if (n.getHours()<6) m+=1440;
+        return Math.max(0, Math.min(SLOTS, Math.ceil((m-OPEN)/STEP)));
+    }
+    function chip(html, cls){ if(chipEl){ chipEl.className='sch-chip'+(cls?' '+cls:''); chipEl.innerHTML=html; } }
+
+    function pick(tableNum, slotIdx) {
+        const o = occ(), dur = Number(hoursSel && hoursSel.value) || 2;
+        const span = Math.max(1, Math.round(dur*60/STEP)), ps = pastSlots();
+        for (let i=0;i<span;i++){
+            const si = slotIdx+i;
+            if (si>=SLOTS){ chip('Бронь должна заканчиваться до 03:00','bad'); return; }
+            if (o[tableNum][si]){ chip('Стол занят в это время','bad'); return; }
+            if (si<ps){ chip('Это время уже прошло','bad'); return; }
         }
-        return currentDate < todayIso ? SLOTS : 0;
-    }
-
-    // Текущий выбор пользователя (стол из скрытого поля + дата/время/длительность формы)
-    function currentSelection() {
-        const tableEl = document.getElementById('selectedTable');
-        const table = tableEl ? Number(tableEl.value) : 0;
-        const date = dateInput ? dateInput.value : '';
-        const time = timeSel ? timeSel.value : '';
-        const dur = hoursSel ? Number(hoursSel.value) : 2;
-        if (!table || date !== currentDate || !time) return null;
-        return { table, start: toMin(time), end: toMin(time) + dur * 60 };
-    }
-
-    function setChip(html, cls) {
-        if (!chipEl) return;
-        chipEl.className = 'sch-chip' + (cls ? ' ' + cls : '');
-        chipEl.innerHTML = html;
-    }
-
-    function syncFormFromCell(tableNum, slotIdx) {
-        const occ = buildOcc();
-        const dur = hoursSel ? Number(hoursSel.value) : 2;
-        const span = Math.max(1, Math.round(dur * 60 / STEP));
-        const ps = pastSlots();
-        // проверка: все выбранные слоты должны быть свободны и не в прошлом
-        for (let i = 0; i < span; i++) {
-            const si = slotIdx + i;
-            if (si >= SLOTS) { setChip('Бронь выходит за время работы клуба (до 01:00)', 'bad'); return; }
-            if (occ[tableNum][si]) { setChip('Стол занят в это время', 'bad'); return; }
-            if (si < ps) { setChip('Это время уже прошло', 'bad'); return; }
-        }
-        // синхронизация с формой
+        const start = OPEN+slotIdx*STEP, tVal = fmtT(start);
         if (dateInput) dateInput.value = currentDate;
-        const wantTime = fmtTime(slotMin(slotIdx));
+        const tw = SCHEDULE_TABLES.find(t=>t.num===tableNum);
+        if (tw && typeof window.selectTariff === 'function') {
+            const el = [...document.querySelectorAll('.tariff-option')].find(e => (e.getAttribute('onclick')||'').includes(`'${tw.tariff}'`));
+            const tm = window.__tariffMap && window.__tariffMap[tw.tariff];
+            const price = tm && tm.price != null ? Number(tm.price) : (tw.tariff==='premium'?650:550);
+            if (el) window.selectTariff(el, tw.tariff, price);
+        }
         if (timeSel) {
-            [...timeSel.options].forEach(o => { if (o.value === wantTime) timeSel.value = wantTime; });
+            if (![...timeSel.options].some(o2=>o2.value===tVal)) { const op=document.createElement('option'); op.value=tVal; op.textContent=tVal; timeSel.appendChild(op); }
+            timeSel.value = tVal;
         }
-        const selTable = document.getElementById('selectedTable');
-        if (selTable) selTable.value = tableNum;
-        // автовбор тарифа по столу
-        const tw = SCHEDULE_TABLES.find(t => t.num === tableNum);
-        if (tw) {
-            const tariffEl = document.getElementById('selectedTariff');
-            const priceEl = document.getElementById('selectedPrice');
-            if (tariffEl && !tariffEl.value) tariffEl.value = tw.tariff;
-            if (priceEl && !priceEl.value) priceEl.value = tw.tariff === 'premium' ? 650 : 550;
-            document.querySelectorAll('.tariff-option').forEach(el => {
-                el.classList.toggle('selected', el.onclick && el.getAttribute('onclick') &&
-                    el.getAttribute('onclick').includes(`'${tw.tariff}'`));
-            });
-        }
-        // подсветка кнопки стола в форме (если есть)
+        const st = document.getElementById('selectedTable'); if (st) st.value = tableNum;
         document.querySelectorAll('.table-option').forEach(el => {
             const n = el.querySelector('.table-number');
-            el.classList.toggle('selected', n && Number(n.textContent) === tableNum && !el.classList.contains('disabled'));
+            el.classList.toggle('selected', n && Number(n.textContent)===tableNum && !el.classList.contains('disabled'));
         });
-        if (typeof window.checkAvailability === 'function') window.checkAvailability();
-        setChip(`<b>№${tableNum} · ${tw ? tw.name : ''}</b> · ${fmtTime(slotMin(slotIdx))}–${fmtTime(slotMin(slotIdx) + dur * 60)}`, 'ok');
+        if (typeof window.checkAvailability==='function') window.checkAvailability();
+        chip(`<b>№${tableNum} · ${tw?tw.name:''}</b> · ${tVal}–${fmtT(start+dur*60)}`, 'ok');
         render();
     }
 
-function shiftDay(delta) {
-    const d = fromISO(currentDate);
-    d.setDate(d.getDate() + delta);
-    const iso = toISO(d);
-    const todayIso = toISO(new Date());
-    const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
-    if (iso < todayIso || iso > toISO(maxD)) return;
-    currentDate = iso;
-    if (dateInput) dateInput.value = iso; // ← Это уже есть
-    render();
-    // ↓ ДОБАВЬТЕ ЭТИ СТРОКИ для синхронизации
-    if (typeof window.checkAvailability === 'function') {
-        window.checkAvailability();
-    }
-    if (typeof window.__dpUpdateHint === 'function') {
-        window.__dpUpdateHint();
-    }
-}
-    
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
-        const sel = currentSelection();
-        const range = CLOSE_MIN - OPEN_MIN; // общая длительность шкалы в минутах
-        const pct = min => ((min - OPEN_MIN) / range * 100).toFixed(3);
+        const range = CLOSE-OPEN, pct = m => ((m-OPEN)/range*100).toFixed(3);
+        const day = Object.values(cache)
+            .filter(b => b && b.date===currentDate && isBlocking(b) && SCHEDULE_TABLES.some(t=>t.num===Number(b.table)))
+            .map(b => ({ table:Number(b.table), start:Math.max(OPEN,toMin(b.time)), end:Math.min(CLOSE,toMin(b.time)+(Number(b.hours)||1)*60) }))
+            .filter(x=>x.end>x.start).sort((a,b)=>a.table-b.table||a.start-b.start);
+        const merged=[]; day.forEach(x=>{ const l=merged[merged.length-1]; if(l&&l.table===x.table&&x.start<=l.end) l.end=Math.max(l.end,x.end); else merged.push({...x}); });
 
-        // Собираем брони на выбранный день, склеиваем смежные/пересекающиеся
-        const dayBookings = Object.values(bookingsCache)
-            .filter(b => b && b.date === currentDate && isBlocking(b) && SCHEDULE_TABLES.some(t => t.num === Number(b.table)))
-            .map(b => {
-                const s = Math.max(OPEN_MIN, toMin(b.time));
-                const e = Math.min(CLOSE_MIN, toMin(b.time) + (Number(b.hours) || 1) * 60);
-                return { table: Number(b.table), start: s, end: e };
-            })
-            .filter(b => b.end > b.start)
-            .sort((a, b) => a.table - b.table || a.start - b.start);
-
-        const merged = [];
-        dayBookings.forEach(b => {
-            const last = merged[merged.length - 1];
-            if (last && last.table === b.table && b.start <= last.end) {
-                last.end = Math.max(last.end, b.end);
-            } else {
-                merged.push({ ...b });
-            }
-        });
-
-        let html = '<div class="bg-grid">';
-
-        // Верхняя строка: угол + линейка часов
-        html += '<div class="bg-corner">стол ↓</div>';
-        html += '<div class="bg-ruler">';
-        for (let m = OPEN_MIN; m <= CLOSE_MIN; m += 60) {
-            const night = m >= 24 * 60;
-            html += `<span class="bg-tick${night ? ' nd' : ''}" style="left:${pct(m)}%">${fmtHour(m)}</span>`;
+        let sel=null;
+        const stEl=document.getElementById('selectedTable');
+        if (stEl&&stEl.value&&dateInput&&dateInput.value===currentDate&&timeSel&&timeSel.value){
+            const s=toMin(timeSel.value), d=Number(hoursSel&&hoursSel.value)||2;
+            sel={table:Number(stEl.value),start:s,end:s+d*60};
         }
-        html += '</div>';
 
-        // Строки столов: одна сплошная шкала, поверх — блоки брони
-        SCHEDULE_TABLES.forEach(tw => {
-            html += `<div class="bg-table">` +
-                `<span class="bg-tinfo"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></span></div>`;
-            html += `<div class="bg-track">`;
-            merged.filter(b => b.table === tw.num).forEach(b => {
-                const left = pct(b.start), width = ((b.end - b.start) / range * 100).toFixed(3);
-                html += `<span class="bg-block" style="left:${left}%;width:${width}%" title="Занято ${fmtTime(b.start)}–${fmtTime(b.end)}">${fmtTime(b.start)}–${fmtTime(b.end)}</span>`;
+        let html='<div class="bg-grid"><div class="bg-corner">стол ↓</div><div class="bg-ruler">';
+        for(let m=OPEN;m<=CLOSE;m+=60) html+=`<span class="bg-tick${m>=1440?' nd':''}" style="left:${pct(m)}%">${fmtH(m)}</span>`;
+        html+='</div>';
+        SCHEDULE_TABLES.forEach(tw=>{
+            html+=`<div class="bg-table"><span class="bg-tinfo"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></span></div><div class="bg-track" data-table="${tw.num}">`;
+            merged.filter(x=>x.table===tw.num).forEach(x=>{
+                html+=`<span class="bg-block" style="left:${pct(x.start)}%;width:${((x.end-x.start)/range*100).toFixed(3)}%" title="Занято ${fmtT(x.start)}–${fmtT(x.end)}">${fmtT(x.start)}–${fmtT(x.end)}</span>`;
             });
-            if (sel && sel.table === tw.num) {
-                const s = Math.max(OPEN_MIN, sel.start), e = Math.min(CLOSE_MIN, sel.end);
-                if (e > s) {
-                    html += `<span class="bg-block chosen" style="left:${pct(s)}%;width:${((e - s) / range * 100).toFixed(3)}%" title="Ваша заявка ${fmtTime(s)}–${fmtTime(e)}">${fmtTime(s)}–${fmtTime(e)}</span>`;
-                }
-            }
-            html += '</div>';
+            if(sel&&sel.table===tw.num){ const s=Math.max(OPEN,sel.start),e=Math.min(CLOSE,sel.end); if(e>s) html+=`<span class="bg-block chosen" style="left:${pct(s)}%;width:${((e-s)/range*100).toFixed(3)}%" title="Ваша заявка ${fmtT(s)}–${fmtT(e)}">${fmtT(s)}–${fmtT(e)}</span>`; }
+            html+='</div>';
         });
+        html+='</div>';
+        wrap.innerHTML=html;
 
-        html += '</div>';
-        wrap.innerHTML = html;
-        // График только для визуала: кликов нет
-
-        // ===== АВТО-ПОДГОНКА ПОДПИСЕЙ =====
-        // Если текст не влезает в блок — показываем только время начала;
-        // если и оно не влезает — убираем подпись совсем.
-        // Полный интервал остаётся в title (тултипе при наведении).
-        wrap.querySelectorAll('.bg-block').forEach(el => {
-            if (el.scrollWidth <= el.clientWidth) return; // влезает — ничего не делаем
-            const m = (el.getAttribute('title') || '').match(/(\d{2}:\d{2})–/);
-            el.textContent = m ? m[1] : '';
-            if (el.scrollWidth > el.clientWidth) el.textContent = '';
+        wrap.querySelectorAll('.bg-block').forEach(el=>{
+            if(el.scrollWidth<=el.clientWidth)return;
+            const m=(el.getAttribute('title')||'').match(/(\d{2}:\d{2})–/);
+            el.textContent=m?m[1]:'';
+            if(el.scrollWidth>el.clientWidth)el.textContent='';
+        });
+        wrap.querySelectorAll('.bg-track').forEach(tr=>{
+            tr.addEventListener('click',e=>{
+                if(e.target.closest('.bg-block'))return;
+                const r=tr.getBoundingClientRect();
+                let m=OPEN+((e.clientX-r.left)/r.width)*range;
+                m=Math.round(m/STEP)*STEP; m=Math.max(OPEN,Math.min(m,CLOSE-STEP));
+                pick(Number(tr.dataset.table),Math.round((m-OPEN)/STEP));
+            });
         });
     }
 
-    // Легенда статусов
-    if (legendEl) {
-        legendEl.innerHTML =
-            '<span><i class="sw sw-free"></i>свободно</span>' +
-            '<span><i class="sw sw-busy"></i>занято</span>';
-    }
-    if (chipEl) setChip('');
-
-    // перерисовка при смене времени/длительности в форме
-    [timeSel, hoursSel].forEach(el => el && el.addEventListener('change', render));
-
+    if (legendEl) legendEl.innerHTML='<span><i class="sw sw-free"></i>свободно</span><span><i class="sw sw-busy"></i>занято</span><span><i class="sw sw-chosen"></i>ваш выбор</span>';
+    chip('Кликните по свободному месту на графике — стол и время подставятся в форму');
     render();
 })();
