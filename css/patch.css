@@ -1,6 +1,21 @@
-/* ===== PATCH v2 03.12.2026 ===== */
+/* ===== PATCH v3 03.12.2026 ===== */
 
-/* --- Книга жалоб --- */
+/* --- 1. МОБИЛЬНЫЕ КНОПКИ: ровно по центру, чуть выше --- */
+@media(max-width:768px){
+  .hero-right{
+    position:absolute!important;
+    left:50%!important; right:auto!important;
+    transform:translate(-50%,-8vh)!important;
+    width:min(88vw,400px)!important;
+    display:flex!important; flex-direction:column!important;
+    align-items:stretch!important; gap:12px!important;
+    margin:0!important; z-index:5;
+  }
+  .hero-right .hero-btn{ width:100%!important; text-align:center!important; margin:0!important; box-sizing:border-box!important; }
+  .feedback-btn{ bottom:calc(5% + 5vh)!important; }
+}
+
+/* --- 2. Книга жалоб --- */
 .feedback-modal-wide{max-width:900px;}
 .feedback-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;text-align:left;}
 .feedback-history-col{max-height:420px;overflow-y:auto;border-right:1px solid rgba(255,255,255,.12);padding-right:16px;}
@@ -37,12 +52,6 @@
 .menu-item.stopped .menu-item-img{filter:grayscale(1);}
 .menu-item-stop-badge{position:absolute;top:10px;left:10px;background:#8b2a1a;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.5px;z-index:2;}
 .menu-item-add:disabled{opacity:.4;cursor:not-allowed;}
-
-/* --- Мобильные кнопки выше на 5% --- */
-@media(max-width:768px){
-  .hero-right{transform:translateY(-5vh);}
-  .feedback-btn{bottom:calc(5% + 5vh)!important;}
-}
 
 /* --- Тултип брони (админка) --- */
 #schTip{position:fixed;z-index:5000;max-width:300px;background:rgba(12,16,12,.97);border:1px solid rgba(96,140,106,.6);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#dfe8dd;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;white-space:pre-line;}
