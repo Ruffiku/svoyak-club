@@ -177,6 +177,25 @@ const SCHEDULE_TABLES = [
         render();
     }
 
+function shiftDay(delta) {
+    const d = fromISO(currentDate);
+    d.setDate(d.getDate() + delta);
+    const iso = toISO(d);
+    const todayIso = toISO(new Date());
+    const maxD = new Date(); maxD.setDate(maxD.getDate() + 30);
+    if (iso < todayIso || iso > toISO(maxD)) return;
+    currentDate = iso;
+    if (dateInput) dateInput.value = iso; // ← Это уже есть
+    render();
+    // ↓ ДОБАВЬТЕ ЭТИ СТРОКИ для синхронизации
+    if (typeof window.checkAvailability === 'function') {
+        window.checkAvailability();
+    }
+    if (typeof window.__dpUpdateHint === 'function') {
+        window.__dpUpdateHint();
+    }
+}
+    
     function render() {
         if (schDateEl) schDateEl.textContent = fmtDateRu(currentDate);
         const sel = currentSelection();
