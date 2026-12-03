@@ -1,4 +1,4 @@
-// ===== ПАТЧ АДМИНКИ 03.12.2026 =====
+// ===== ПАТЧ АДМИНКИ v2 03.12.2026 =====
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -8,13 +8,11 @@ const MONTHS = ['января','февраля','марта','апреля','м�
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const fromISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const toMin = t => { const [h,m] = String(t).split(':').map(Number); let x=h*60+m; if (x<6*60) x+=1440; return x; };
-const fmtH = m => String(Math.floor(m/60)%24).padStart(2,'0');
-const fmtT = m => `${fmtH(m)}:${String(m%60).padStart(2,'0')}`;
-const fmtDateRu = iso => { const d=fromISO(iso); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} — ${WD[d.getDay()]}`; };
+const fmtT = m => `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const isBlocking = b => !b.status || !['rejected','cancelled','archived','completed'].includes(b.status);
-const TABLES = SCHEDULE_TABLES; // из admin.js
+const TABLES = window.SVOYAK_TABLES || SCHEDULE_TABLES;
 
-/* ===== Маска телефона (стирается всё) ===== */
+/* ===== Маска телефона ===== */
 window.formatAdminPhone = function (input) {
     const prevDigits = input.dataset.digits || '';
     const prevLen = parseInt(input.dataset.len || '0', 10);
@@ -37,37 +35,30 @@ window.formatAdminPhone = function (input) {
     try { input.setSelectionRange(out.length, out.length); } catch (e) {}
 };
 
-/* ===== Тултип с полной информацией о брони ===== */
-const tip = document.createElement('div'); tip.id = 'schTip'; document.body.appendChild(tip);
-function moveTip(x, y) {
-    const r = tip.getBoundingClientRect();
-    let L = x + 14, T = y + 14;
-    if (L + r.width > innerWidth - 8) L = x - r.width - 14;
-    if (T + r.height > innerHeight - 8) T = y - r.height - 14;
-    tip.style.left = Math.max(8, L) + 'px'; tip.style.top = Math.max(8, T) + 'px';
-}
-function showTip(html, x, y) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(x, y); }
-function hideTip() { tip.style.display = 'none'; }
-
-/* ===== Раздел «Бронирования»: график + форма + список ===== */
+/* ===== Раздел «Бронирования» ===== */
 window.renderBookings = function (container) {
     const h2 = document.createElement('h2'); h2.textContent = 'Бронирования столов'; container.appendChild(h2);
 
+    const startDate = window.__admSchDate || toISO(new Date());
+    const mx = new Date(); mx.setDate(mx.getDate() + 30);
+
+    // График — та же структура, что на сайте
     const scheduleCard = document.createElement('div'); scheduleCard.className = 'edit-form';
     scheduleCard.innerHTML = `
-        <h3>📅 Интерактивный график (клик по свободному месту — заполнит форму)</h3>
-        <div class="schedule-header">
-            <button type="button" class="sch-arrow" id="adminSchPrev">‹</button>
-            <div class="sch-date" id="adminSchDate">—</div>
-            <button type="button" class="sch-arrow" id="adminSchNext">›</button>
-        </div>
-        <div class="sch-legend" id="adminSchLegend"></div>
-        <div class="schedule-wrap" id="adminScheduleWrap"></div>
-        <div class="sch-chip" id="adminSchChip"></div>`;
+        <h3>📅 Интерактивный график бронирований</h3>
+        <div class="admin-sch-host">
+            <div class="schedule-header">
+                <button type="button" class="sch-arrow" id="adminSchPrev" aria-label="Предыдущий день">‹</button>
+                <div class="sch-date" id="adminSchDate">—</div>
+                <button type="button" class="sch-arrow" id="adminSchNext" aria-label="Следующий день">›</button>
+            </div>
+            <div class="sch-legend" id="adminSchLegend"></div>
+            <div class="schedule-wrap" id="adminScheduleWrap"></div>
+            <div class="sch-chip" id="adminSchChip"></div>
+        </div>`;
     container.appendChild(scheduleCard);
 
-    const today = toISO(new Date());
-    const mx = new Date(); mx.setDate(mx.getDate() + 30);
+    // Форма ручного создания
     const formCard = document.createElement('div'); formCard.className = 'edit-form';
     formCard.innerHTML = `<h3>➕ Создать бронь вручную</h3>
 <div class="form-row">
@@ -75,7 +66,7 @@ window.renderBookings = function (container) {
 <div class="form-group"><label>Дата</label>
 <div class="admin-date-row">
 <button type="button" class="sch-arrow" id="nbDatePrev">‹</button>
-<input type="date" id="nb-date" value="${today}" min="${today}" max="${toISO(mx)}">
+<input type="date" id="nb-date" value="${startDate}" min="${toISO(new Date())}" max="${toISO(mx)}">
 <button type="button" class="sch-arrow" id="nbDateNext">›</button>
 </div>
 <div class="admin-date-hint" id="nbDateHint"></div></div>
@@ -92,27 +83,35 @@ window.renderBookings = function (container) {
     for (let m = OPEN; m <= CLOSE - 30; m += 30) {
         const o = document.createElement('option'); o.value = fmtT(m); o.textContent = fmtT(m); timeSel.appendChild(o);
     }
-    // удобная дата: стрелки + подсказка «сегодня/завтра»
+
     const dEl = formCard.querySelector('#nb-date'), hint = formCard.querySelector('#nbDateHint');
     const updHint = () => {
         if (!dEl.value) { hint.textContent = ''; return; }
         const d = fromISO(dEl.value);
+        const today = toISO(new Date());
         const tom = new Date(); tom.setDate(tom.getDate() + 1);
         const label = dEl.value === today ? 'сегодня' : dEl.value === toISO(tom) ? 'завтра' : WD[d.getDay()].toLowerCase();
         hint.textContent = `${label}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
     };
-    const shift = delta => {
-        const d = fromISO(dEl.value || today); d.setDate(d.getDate() + delta);
-        const iso = toISO(d);
-        if (iso < today || iso > toISO(mx)) return;
-        dEl.value = iso; updHint();
-        window.__admSchDate = iso; window.initAdminSchedule();
-    };
-    formCard.querySelector('#nbDatePrev').onclick = () => shift(-1);
-    formCard.querySelector('#nbDateNext').onclick = () => shift(1);
-    dEl.addEventListener('change', () => { updHint(); if (dEl.value) { window.__admSchDate = dEl.value; window.initAdminSchedule(); } });
     updHint();
 
+    // ТОТ ЖЕ график, что на сайте (единое ядро)
+    if (window.__admSchedule) { window.__admSchedule.destroy(); window.__admSchedule = null; }
+    window.__admSchedule = window.createSvoyakSchedule({
+        mode: 'admin',
+        initialDate: startDate,
+        onDateChange: iso => { window.__admSchDate = iso; updHint(); },
+        ids: {
+            wrap: 'adminScheduleWrap', date: 'nb-date', time: 'nb-time', hours: 'nb-hours',
+            label: 'adminSchDate', prev: 'adminSchPrev', next: 'adminSchNext',
+            legend: 'adminSchLegend', chip: 'adminSchChip',
+            manualTime: 'nb-time-manual', tableSel: 'nb-table'
+        }
+    });
+    formCard.querySelector('#nbDatePrev').onclick = () => { const d = fromISO(dEl.value || startDate); d.setDate(d.getDate() - 1); if (window.__admSchedule) window.__admSchedule.setDate(toISO(d)); };
+    formCard.querySelector('#nbDateNext').onclick = () => { const d = fromISO(dEl.value || startDate); d.setDate(d.getDate() + 1); if (window.__admSchedule) window.__admSchedule.setDate(toISO(d)); };
+
+    // Список броней
     const subtitle = document.createElement('div'); subtitle.className = 'subtitle'; subtitle.textContent = 'Заявки на бронь игрового стола'; container.appendChild(subtitle);
     const clearBtn = document.createElement('button'); clearBtn.className = 'btn-clear-all'; clearBtn.textContent = '🗑️ Очистить все бронирования';
     clearBtn.onclick = () => { if (confirm('Удалить ВСЕ бронирования?')) db.ref('bookings').remove().then(() => showToast('✅ Все бронирования удалены')); };
@@ -133,7 +132,6 @@ window.renderBookings = function (container) {
     filtered.forEach(b => {
         const statusClass = b.status==='pending'?'status-pending':b.status==='confirmed'?'status-confirmed':'status-rejected';
         const statusText = b.status==='pending'?'⏳ Ожидает':b.status==='confirmed'?'✅ Подтверждено':'❌ Отклонено';
-        // ФИКС «03:00»: дату брони показываем БЕЗ времени (new Date('YYYY-MM-DD') давал полночь UTC = 03:00 МСК)
         const [y, mo, da] = String(b.date || '').split('-');
         const dateStr = b.date ? `${da}.${mo}.${y}` : '—';
         const dur = Number(b.hours) || 1;
@@ -141,7 +139,6 @@ window.renderBookings = function (container) {
         const tw = TABLES.find(t => t.num == b.table);
         let endStr = '';
         if (b.time) { const e = toMin(b.time) + dur * 60; endStr = `–${fmtT(e)}`; }
-        // реальное время поступления заявки
         const createdStr = b.createdAt ? new Date(b.createdAt).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
         const card = document.createElement('div'); card.className = 'order-card';
         card.innerHTML = `<div class="order-header"><div><div class="order-id">${Security.esc(b.id)}</div><div class="order-date">${dateStr}${createdStr ? ` • 📥 заявка поступила: ${createdStr}` : ''}</div></div><div class="order-status ${statusClass}">${statusText}</div></div>
@@ -150,88 +147,9 @@ ${b.status==='pending' ? `<div class="order-actions"><button class="btn-accept" 
 <div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
         container.appendChild(card);
     });
-    setTimeout(() => window.initAdminSchedule(), 0);
 };
 
-/* ===== График админки ===== */
-window.initAdminSchedule = function () {
-    const wrap = $('adminScheduleWrap'); if (!wrap) return;
-    const dateEl = $('adminSchDate'), chip = $('adminSchChip'), legend = $('adminSchLegend');
-    if (!window.__admSchDate) window.__admSchDate = toISO(new Date());
-    let cur = window.__admSchDate;
-    const setD = iso => {
-        const t = toISO(new Date()); const mx = new Date(); mx.setDate(mx.getDate() + 30);
-        if (iso < t || iso > toISO(mx)) return;
-        cur = window.__admSchDate = iso; render();
-        const d = $('nb-date'); if (d) { d.value = iso; d.dispatchEvent(new Event('change')); }
-    };
-    const p = $('adminSchPrev'), n = $('adminSchNext');
-    if (p) p.onclick = () => { const d = fromISO(cur); d.setDate(d.getDate() - 1); setD(toISO(d)); };
-    if (n) n.onclick = () => { const d = fromISO(cur); d.setDate(d.getDate() + 1); setD(toISO(d)); };
-    if (legend) legend.innerHTML = '<span><i class="sw sw-free"></i>свободно</span><span><i class="sw sw-busy"></i>занято (наведите — вся информация)</span>';
-
-    function render() {
-        if (dateEl) dateEl.textContent = fmtDateRu(cur);
-        const range = CLOSE - OPEN, pct = m => ((m - OPEN) / range * 100).toFixed(3);
-        const day = Object.values(allBookings || {})
-            .filter(b => b && b.date === cur && isBlocking(b) && TABLES.some(t => t.num === Number(b.table)))
-            .map(b => ({ table: Number(b.table), start: Math.max(OPEN, toMin(b.time)), end: Math.min(CLOSE, toMin(b.time) + (Number(b.hours) || 1) * 60), b }))
-            .filter(x => x.end > x.start).sort((a, b) => a.table - b.table || a.start - b.start);
-        const merged = []; day.forEach(x => {
-            const l = merged[merged.length - 1];
-            if (l && l.table === x.table && x.start <= l.end) { l.end = Math.max(l.end, x.end); l.list.push(x.b); }
-            else merged.push({ table: x.table, start: x.start, end: x.end, list: [x.b] });
-        });
-        let bi = 0; const blocks = [];
-        let html = '<div class="bg-grid"><div class="bg-corner">стол ↓</div><div class="bg-ruler">';
-        for (let m = OPEN; m <= CLOSE; m += 60) html += `<span class="bg-tick${m >= 1440 ? ' nd' : ''}" style="left:${pct(m)}%">${fmtH(m)}</span>`;
-        html += '</div>';
-        TABLES.forEach(tw => {
-            html += `<div class="bg-table"><span class="bg-tinfo"><span class="bg-num">№${tw.num}</span><span class="bg-name">${tw.name}</span></span></div><div class="bg-track" data-table="${tw.num}">`;
-            merged.filter(x => x.table === tw.num).forEach(x => {
-                blocks.push(x);
-                html += `<span class="bg-block" data-bi="${bi++}" style="left:${pct(x.start)}%;width:${((x.end - x.start) / range * 100).toFixed(3)}%">${fmtT(x.start)}–${fmtT(x.end)}</span>`;
-            });
-            html += '</div>';
-        });
-        html += '</div>';
-        wrap.innerHTML = html;
-
-        wrap.querySelectorAll('.bg-block').forEach(el => {
-            const x = blocks[+el.dataset.bi];
-            const info = x.list.map(b => {
-                const s = toMin(b.time), e = s + (Number(b.hours) || 1) * 60;
-                const st = { pending: '⏳ ожидает', confirmed: '✅ подтверждена', rejected: '❌ отклонена' }[b.status] || b.status || '—';
-                const cr = b.createdAt ? new Date(b.createdAt).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
-                return `<b>${Security.esc(b.id || '')}</b> · ${st}\n📞 ${Security.esc(b.phone || '—')}\n🕐 ${fmtT(s)}–${fmtT(e)} (${b.hours} ч)\n🎱 Стол №${b.table}\n📥 Создано: ${cr}${b.byAdmin ? ' (админ)' : ''}${b.comment ? '\n💬 ' + Security.esc(b.comment) : ''}`;
-            }).join('\n──────────\n');
-            el.addEventListener('mouseenter', e => showTip(info, e.clientX, e.clientY));
-            el.addEventListener('mousemove', e => moveTip(e.clientX, e.clientY));
-            el.addEventListener('mouseleave', hideTip);
-            el.addEventListener('click', e => { showTip(info, e.clientX, e.clientY); setTimeout(hideTip, 3500); });
-            if (el.scrollWidth > el.clientWidth) { el.textContent = fmtT(x.start); if (el.scrollWidth > el.clientWidth) el.textContent = ''; }
-        });
-
-        wrap.querySelectorAll('.bg-track').forEach(tr => {
-            tr.addEventListener('click', e => {
-                if (e.target.closest('.bg-block')) return;
-                const r = tr.getBoundingClientRect();
-                let m = OPEN + ((e.clientX - r.left) / r.width) * range;
-                m = Math.round(m / 30) * 30; m = Math.max(OPEN, Math.min(m, CLOSE - 30));
-                const num = +tr.dataset.table, v = fmtT(m);
-                const d = $('nb-date'); if (d) { d.value = cur; d.dispatchEvent(new Event('change')); }
-                const ts = $('nb-time'), tm = $('nb-time-manual'), tb = $('nb-table');
-                if (ts) ts.value = [...ts.options].some(o => o.value === v) ? v : '';
-                if (tm && (!ts || ts.value !== v)) tm.value = v;
-                if (tb) tb.value = num;
-                if (chip) { const tw = TABLES.find(t => t.num === num); chip.className = 'sch-chip ok'; chip.innerHTML = `<b>№${num} · ${tw ? tw.name : ''}</b> · ${v} — заполните телефон и нажмите «Забронировать»`; }
-            });
-        });
-    }
-    render();
-};
-
-/* ===== Создание брони админом: с проверкой занятости (транзакция) ===== */
+/* ===== Создание брони админом (транзакция, без двойных броней) ===== */
 window.createBookingAdmin = function () {
     const g = id => ($(id) ? $(id).value.trim() : '');
     const date = g('nb-date'); if (!date) { showToast('⚠️ Укажите дату'); return; }
@@ -248,7 +166,7 @@ window.createBookingAdmin = function () {
         for (const b of Object.values(all)) {
             if (!b || b.date !== date || Number(b.table) !== table || !isBlocking(b)) continue;
             const bs = toMin(b.time), be = bs + (Number(b.hours) || 1) * 60;
-            if (s < be && e > bs) return; // занято — отмена
+            if (s < be && e > bs) return;
         }
         all[id] = rec; return all;
     }).then(r => {
