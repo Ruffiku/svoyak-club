@@ -219,6 +219,46 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
+        // ===== ОЧИСТКА КОРЗИНЫ =====
+function clearCart() {
+    if (cart.length === 0) {
+        showToast('📭 Корзина уже пуста');
+        return;
+    }
+    if (confirm('Очистить всю корзину?')) {
+        cart = [];
+        saveCart();
+        renderCart();
+        showToast('🗑️ Корзина очищена');
+    }
+}
+
+// Модифицируем функцию renderCart для добавления кнопки очистки
+const originalRenderCart = renderCart;
+renderCart = function() {
+    const container = document.getElementById('cartItems');
+    if (cart.length === 0) {
+        container.innerHTML = '<p style="color:var(--c-text-dim);text-align:center;padding:40px 0;">Корзина пуста</p>';
+        document.getElementById('cartTotal').textContent = '0 ₽';
+        // Убираем кнопку очистки если корзина пуста
+        const clearBtn = document.querySelector('.btn-clear-cart');
+        if (clearBtn) clearBtn.remove();
+        return;
+    }
+    
+    // Добавляем кнопку очистки если её нет
+    let clearBtn = document.querySelector('.btn-clear-cart');
+    if (!clearBtn) {
+        clearBtn = document.createElement('button');
+        clearBtn.className = 'btn-clear-cart';
+        clearBtn.textContent = '🗑️ Очистить корзину';
+        clearBtn.onclick = clearCart;
+        container.parentNode.insertBefore(clearBtn, container);
+    }
+    
+    originalRenderCart();
+};
+
         loadMenu();
         updateCartUI();
     
