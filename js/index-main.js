@@ -512,3 +512,28 @@
                 btn.disabled = false; btn.textContent = 'Войти';
             }
         }
+// ===== ПОЛНОЭКРАННАЯ ГАЛЕРЕЯ В КОНТАКТАХ =====
+(function() {
+    const gallery = document.getElementById('galleryContainer');
+    if (!gallery) return;
+    
+    // Создаем модальное окно для полноэкранного просмотра
+    const fullscreenModal = document.createElement('div');
+    fullscreenModal.className = 'modal-overlay fullscreen-gallery-modal';
+    fullscreenModal.innerHTML = `
+        <div class="modal" style="max-width:95vw;max-height:95vh;padding:0;background:rgba(0,0,0,0.95);">
+            <button class="modal-close" onclick="this.closest('.modal-overlay').classList.remove('active');document.body.style.overflow='';">✕</button>
+            <img id="fullscreenImg" style="width:100%;height:auto;max-height:90vh;object-fit:contain;border-radius:12px;">
+        </div>
+    `;
+    document.body.appendChild(fullscreenModal);
+    
+    // Делаем картинки кликабельными
+    gallery.addEventListener('click', (e) => {
+        if (e.target.tagName === 'IMG') {
+            document.getElementById('fullscreenImg').src = e.target.src;
+            fullscreenModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    });
+})();
