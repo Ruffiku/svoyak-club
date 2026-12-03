@@ -1,0 +1,89 @@
+/* ===== PATCH 03.12.2026 — все недостающие стили ===== */
+
+/* --- Книга жалоб: история слева, счётчик, перенос длинного текста --- */
+.feedback-modal-wide{max-width:900px;}
+.feedback-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;text-align:left;}
+.feedback-history-col{max-height:420px;overflow-y:auto;border-right:1px solid rgba(255,255,255,.12);padding-right:16px;}
+.feedback-history-col h3{font-size:15px;margin:0 0 10px;color:#dfe8dd;}
+.feedback-history-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);}
+.feedback-history-item:last-child{border-bottom:none;}
+.feedback-history-item .fb-name{font-weight:700;color:#a9c8ab;font-size:13px;margin-bottom:4px;}
+.feedback-history-item .fb-meta{font-size:10px;color:rgba(188,211,189,.55);margin-bottom:4px;}
+.feedback-history-item .fb-msg{font-size:13px;line-height:1.45;color:#cfdccf;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
+.feedback-history-empty{color:rgba(188,211,189,.6);font-style:italic;font-size:13px;text-align:center;padding:20px 0;}
+.char-counter{float:right;font-size:11px;color:rgba(188,211,189,.6);font-weight:400;}
+.char-counter.limit{color:#e07a5f;}
+@media(max-width:768px){
+  .feedback-layout{grid-template-columns:1fr;}
+  .feedback-history-col{max-height:180px;border-right:none;border-bottom:1px solid rgba(255,255,255,.12);padding:0 0 12px;margin-bottom:4px;}
+}
+
+/* --- Полноэкранная галерея в контактах --- */
+#galleryContainer img{cursor:zoom-in;}
+#lightboxOverlay{z-index:4000;}
+.lightbox-modal{max-width:96vw!important;width:auto!important;padding:12px!important;background:rgba(10,12,10,.92)!important;}
+.lightbox-modal img{display:block;max-width:92vw;max-height:86vh;object-fit:contain;border-radius:10px;}
+
+/* --- Корзина: крестик и очистка --- */
+.cart-content{position:relative;}
+.cart-close-btn{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:2;}
+.cart-close-btn:hover{background:#8b2a1a;border-color:#8b2a1a;}
+.btn-clear-cart{width:100%;padding:11px;margin:0 0 12px;background:transparent;border:1px solid #c0392b;border-radius:8px;color:#e07a5f;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.25s;}
+.btn-clear-cart:hover{background:#8b2a1a;color:#fff;}
+
+/* --- Стоп-позиции на сайте меню --- */
+.menu-item{position:relative;}
+.menu-item.stopped{opacity:.55;}
+.menu-item.stopped .menu-item-img{filter:grayscale(1);}
+.menu-item-stop-badge{position:absolute;top:10px;left:10px;background:#8b2a1a;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.5px;z-index:2;}
+.menu-item-add:disabled{opacity:.4;cursor:not-allowed;}
+
+/* --- Мобильные кнопки выше на 5% (положение, не размер) --- */
+@media(max-width:768px){
+  .hero-right{transform:translateY(-5vh);}
+  .feedback-btn{bottom:calc(5% + 5vh)!important;}
+}
+
+/* --- Легенда/выбор на графике основного сайта --- */
+.sch-legend .sw-chosen{background:linear-gradient(180deg,#e8c15a,#c9a23f);}
+#scheduleWrap .bg-track{cursor:pointer;}
+#scheduleWrap .bg-block.chosen{background:linear-gradient(180deg,rgba(232,193,90,.9),rgba(201,162,63,.9));color:#1d1a10;}
+
+/* --- Интерактивный график в АДМИНКЕ --- */
+.admin-content .schedule-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+.admin-content .sch-arrow{border:1px solid rgba(96,140,106,.55);background:rgba(45,74,50,.35);color:#bcd3bd;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:18px;line-height:1;}
+.admin-content .sch-arrow:hover{background:#2f5d3a;color:#fff;}
+.admin-content .sch-date{color:#dfe8dd;font-weight:800;}
+.admin-content .sch-legend{display:flex;gap:14px;font-size:11px;color:rgba(188,211,189,.75);margin-bottom:8px;}
+.admin-content .sch-legend .sw{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px;}
+.admin-content .sw-free{background:linear-gradient(180deg,rgba(47,93,58,.75),rgba(38,76,47,.75));border:1px solid rgba(96,140,106,.5);}
+.admin-content .sw-busy{background:repeating-linear-gradient(45deg,#4a4a4a 0 3px,#353535 3px 6px);border:1px solid rgba(255,255,255,.1);}
+.admin-content .bg-grid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 8px;width:100%;}
+.admin-content .bg-corner{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(188,211,189,.5);display:flex;align-items:flex-end;padding-bottom:3px;}
+.admin-content .bg-ruler{position:relative;height:16px;}
+.admin-content .bg-tick{position:absolute;top:0;transform:translateX(-50%);font-size:10px;font-weight:600;color:rgba(214,231,214,.75);white-space:nowrap;}
+.admin-content .bg-tick.nd{color:#c9a86a;}
+.admin-content .bg-table{display:flex;align-items:center;padding:2px 6px;background:rgba(47,93,58,.16);border-left:3px solid #2f5d3a;border-radius:6px;}
+.admin-content .bg-tinfo{display:flex;flex-direction:column;line-height:1.1;}
+.admin-content .bg-num{font-size:12px;font-weight:800;color:#e6efe6;}
+.admin-content .bg-name{font-size:8px;text-transform:uppercase;letter-spacing:.4px;color:rgba(188,211,189,.65);}
+.admin-content .bg-track{position:relative;height:32px;border-radius:8px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,rgba(47,93,58,.55),rgba(34,68,43,.55));}
+.admin-content .bg-block{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(-45deg,rgba(18,18,18,.88) 0 6px,rgba(42,42,42,.88) 6px 12px);border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14);color:#d8d8d8;font-size:9px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:help;}
+.admin-content .bg-block:hover{filter:brightness(1.25);}
+.admin-content .sch-chip{margin-top:10px;padding:8px 12px;border-radius:9px;border:1px dashed rgba(96,140,106,.45);font-size:12px;color:rgba(200,220,200,.85);background:rgba(15,22,16,.5);}
+.admin-content .sch-chip:empty{display:none;}
+.admin-content .sch-chip.ok{border-style:solid;border-color:rgba(143,180,147,.7);color:#dfe8dd;}
+.admin-content .sch-chip.bad{border-style:solid;border-color:rgba(139,42,26,.7);color:#eba49e;}
+.admin-date-row{display:flex;align-items:center;gap:6px;}
+.admin-date-row input{flex:1;}
+.admin-date-hint{font-size:11px;color:rgba(188,211,189,.6);margin-top:4px;}
+
+/* --- Всплывающая карточка брони при наведении (админка) --- */
+#schTip{position:fixed;z-index:5000;max-width:300px;background:rgba(12,16,12,.97);border:1px solid rgba(96,140,106,.6);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:#dfe8dd;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;white-space:pre-line;}
+#schTip b{color:#e8c15a;}
+
+/* --- Кнопка «Стоп» в меню админки --- */
+.btn-stop{padding:6px 12px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(45,74,50,.3);color:#a9c8ab;font-size:12px;cursor:pointer;transition:.2s;white-space:nowrap;}
+.btn-stop:hover{background:rgba(45,74,50,.6);}
+.btn-stop.stopped{background:rgba(139,42,26,.4);color:#eba49e;border-color:rgba(139,42,26,.6);}
+.btn-stop.stopped:hover{background:rgba(139,42,26,.6);}
