@@ -1,4 +1,4 @@
-// ===== ПАТЧ АДМИНКИ v3 (автономный) =====
+// ===== js/patch-admin.js — ЗАМЕНИТЬ ЦЕЛИКОМ (v4: меню с добавлением и порядком) =====
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -21,8 +21,9 @@ const setFilter = v => { if (typeof currentFilter!=='undefined') currentFilter=v
 const getSec = () => (typeof currentSection!=='undefined'?currentSection:(window.__sec||'orders'));
 const setSec = v => { window.__sec=v; if (typeof currentSection!=='undefined') currentSection=v; };
 const rerender = () => { if (typeof renderContent==='function') renderContent(); else myContent(); };
+const move = (arr,from,to) => { const [x]=arr.splice(from,1); arr.splice(to,0,x); };
 
-/* маска телефона */
+/* ===== маска телефона ===== */
 function mask(input){
   const pd=input.dataset.digits||'', pl=parseInt(input.dataset.len||'0',10);
   let d=input.value.replace(/\D/g,'');
@@ -37,7 +38,7 @@ function mask(input){
 }
 window.formatAdminPhone=mask;
 
-/* ===== 4. САЙДБАР: без «Контент» и «Галерея» ===== */
+/* ===== САЙДБАР: без «Контент» и «Галерея» ===== */
 function mySidebar(){
   const sb=$('adminSidebar'); if(!sb)return;
   sb.innerHTML='<div class="admin-sidebar-title">Разделы</div>';
@@ -51,7 +52,7 @@ function mySidebar(){
   if(typeof updateBadges==='function')updateBadges();
 }
 
-/* ===== 5. ТАРИФЫ: рабочий раздел ===== */
+/* ===== ТАРИФЫ ===== */
 function defaultTariffs(){return[
  {id:'standard',name:'СТАНДАРТ',type:'Русский бильярд',price:550,period:'час',description:'Стандартный стол для русского бильярда',featured:false},
  {id:'premium',name:'ПРЕМИУМ',type:'VIP-зона',price:650,period:'час',description:'VIP-стол с повышенным комфортом',featured:true},
@@ -60,9 +61,7 @@ function myTariffs(container){
   container.innerHTML='<h2>Редактирование тарифов</h2><div class="subtitle">Цена, название и описание. Сохраняется в Firebase и применяется на сайте.</div>';
   const wrap=document.createElement('div');container.appendChild(wrap);
   db.ref('tariffs').once('value').then(snap=>{
-    let t=snap.val();
-    let arr=t?Object.values(t):defaultTariffs();
-    arr=arr.filter(Boolean);
+    let arr=snap.val()?Object.values(snap.val()).filter(Boolean):defaultTariffs();
     if(!arr.length)arr=defaultTariffs();
     draw(arr);
   }).catch(()=>draw(defaultTariffs()));
@@ -79,12 +78,7 @@ function myTariffs(container){
       <div class="form-group"><label>Хит?</label><select data-i="${i}" data-f="featured"><option value="false" ${!t.featured?'selected':''}>Нет</option><option value="true" ${t.featured?'selected':''}>Да</option></select></div>`;
       const save=document.createElement('button');save.className='btn-save';save.textContent='💾 Сохранить тариф';
       save.onclick=()=>{
-        card.querySelectorAll('[data-i]').forEach(inp=>{
-          const f=inp.dataset.f;let v=inp.value;
-          if(f==='price')v=parseInt(v)||0;
-          if(f==='featured')v=(v==='true');
-          arr[i][f]=v;
-        });
+        card.querySelectorAll('[data-i]').forEach(inp=>{const f=inp.dataset.f;let v=inp.value;if(f==='price')v=parseInt(v)||0;if(f==='featured')v=(v==='true');arr[i][f]=v;});
         if(!arr[i].id)arr[i].id='tariff_'+Date.now().toString(36);
         const obj={};arr.forEach(x=>{obj[x.id]=x;});
         db.ref('tariffs').set(obj).then(()=>toast('✅ Тариф сохранён')).catch(()=>toast('❌ Ошибка'));
@@ -99,7 +93,7 @@ function myTariffs(container){
   }
 }
 
-/* ===== 3. МЕНЮ: кнопка «Стоп» ===== */
+/* ===== МЕНЮ: общая нормализация и запись ===== */
 function normMenu(raw){
   if(!raw)return[];
   let cats=Array.isArray(raw)?raw:Object.values(raw);
@@ -110,51 +104,190 @@ function normMenu(raw){
     return{icon:c.icon||'🍽️',name:c.name||'Меню',items:it.map(x=>({code:x.code||'',name:x.name||'',price:Number(x.price)||0,image:x.image||'',stopped:!!x.stopped}))};
   });
 }
-function myMenu(container){
-  container.innerHTML='<h2>Редактирование меню</h2><div class="subtitle">«Стоп» временно скрывает позицию из продажи (без удаления).</div>';
-  db.ref('menu').once('value').then(snap=>{
-    const menu=normMenu(snap.val());
-    if(!menu.length){container.innerHTML+='<div class="empty-state"><div>📭</div><p>Меню пусто</p></div>';return;}
-    menu.forEach((cat,ci)=>{
-      const card=document.createElement('div');card.className='edit-form';
-      card.innerHTML=`<h3>${esc(cat.icon)} ${esc(cat.name)}</h3>`;
-      const table=document.createElement('table');table.className='admin-table';
-      table.innerHTML='<thead><tr><th>Наименование</th><th>Цена</th><th>Фото</th><th>Стоп</th><th></th></tr></thead>';
-      const tb=document.createElement('tbody');
-      cat.items.forEach((item,ii)=>{
-        const tr=document.createElement('tr');
-        tr.innerHTML=`<td><input type="text" value="${esc(item.name)}" data-c="${ci}" data-i="${ii}" data-f="name"></td>
-        <td><input type="number" value="${item.price}" data-c="${ci}" data-i="${ii}" data-f="price"></td>
-        <td><input type="text" value="${esc(item.image)}" data-c="${ci}" data-i="${ii}" data-f="image" placeholder="file.png"></td>
-        <td><button class="btn-stop ${item.stopped?'stopped':''}" data-stop="${ci}:${ii}">${item.stopped?'🚫 В стопе':'✓ Доступно'}</button></td>
-        <td><button class="btn-remove" data-del="${ci}:${ii}">✕</button></td>`;
-        tb.appendChild(tr);
-      });
-      table.appendChild(tb);card.appendChild(table);
-      const save=document.createElement('button');save.className='btn-save';save.textContent='💾 Сохранить категорию';
-      save.onclick=()=>{
-        card.querySelectorAll('[data-c]').forEach(inp=>{
-          const c=+inp.dataset.c,i=+inp.dataset.i,f=inp.dataset.f;
-          menu[c].items[i][f]= f==='price'?(parseInt(inp.value)||0):inp.value;
-        });
-        saveMenu(menu);
-      };
-      card.appendChild(save);container.appendChild(card);
-    });
-    container.onclick=e=>{
-      const st=e.target.closest('[data-stop]');
-      if(st){const[c,i]=st.dataset.stop.split(':').map(Number);menu[c].items[i].stopped=!menu[c].items[i].stopped;saveMenu(menu);return;}
-      const dl=e.target.closest('[data-del]');
-      if(dl){const[c,i]=dl.dataset.del.split(':').map(Number);if(confirm('Удалить позицию?')){menu[c].items.splice(i,1);saveMenu(menu);}}
-    };
-  });
-  function saveMenu(menu){
-    const obj={};menu.forEach((c,idx)=>{obj['cat_'+idx]={icon:c.icon,name:c.name,order:idx,items:c.items};});
-    db.ref('menu').set(obj).then(()=>{toast('✅ Меню сохранено');myMenu(container);}).catch(()=>toast('❌ Ошибка'));
-  }
+function buildMenuObj(menu){
+  const obj={};
+  menu.forEach((c,ci)=>{obj['cat_'+ci]={icon:c.icon||'🍽️',name:c.name||'Категория',order:ci,
+    items:c.items.map((it,ii)=>({code:it.code||('item-'+Date.now().toString(36)+'-'+ii),name:it.name||'',price:Number(it.price)||0,image:it.image||'',stopped:!!it.stopped,order:ii}))};});
+  return obj;
+}
+function writeMenu(menu){ return db.ref('menu').set(buildMenuObj(menu)); }
+
+/* ===== Стили и undo-панель редактора меню (один раз) ===== */
+function ensureMenuUi(){
+  if(document.getElementById('mx-style'))return;
+  const st=document.createElement('style');st.id='mx-style';
+  st.textContent=`
+  .mx-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:rgba(10,14,11,.94);backdrop-filter:blur(6px);padding:10px 12px;border:1px solid rgba(96,140,106,.35);border-radius:12px;margin:0 0 16px;}
+  .mx-hint{font-size:11px;color:rgba(188,211,189,.6);}
+  .mx-dirty{box-shadow:0 0 0 2px rgba(232,193,90,.55);}
+  .mx-cat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .mx-grip{cursor:grab;user-select:none;color:rgba(188,211,189,.55);font-size:14px;padding:2px 5px;border-radius:6px;}
+  .mx-grip:hover{color:#e8c15a;background:rgba(232,193,90,.12);}
+  .mx-grip:active{cursor:grabbing;}
+  .mx-pos{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:rgba(188,211,189,.6);}
+  .mx-pos input,.mx-td-pos input{width:52px;padding:4px 6px;text-align:center;}
+  .mx-icon{width:52px;text-align:center;font-size:16px;}
+  .mx-catname{flex:1;min-width:160px;font-weight:700;}
+  .mx-count{font-size:11px;color:rgba(188,211,189,.55);white-space:nowrap;}
+  .mx-mv{display:inline-flex;gap:4px;}
+  .mx-mv button,.mx-td-mv button{padding:3px 8px;border:1px solid rgba(96,140,106,.45);background:rgba(45,74,50,.3);color:#bcd3bd;border-radius:6px;cursor:pointer;font-size:11px;line-height:1;}
+  .mx-mv button:hover:not(:disabled),.mx-td-mv button:hover:not(:disabled){background:#2f5d3a;color:#fff;}
+  .mx-mv button:disabled,.mx-td-mv button:disabled{opacity:.3;cursor:default;}
+  .mx-td-pos,.mx-td-mv{white-space:nowrap;}
+  .mx-card.mx-over,.mx-table tr.mx-over{outline:2px dashed rgba(232,193,90,.7);outline-offset:-2px;}
+  .mx-dragging{opacity:.45;}
+  .mx-empty{padding:14px;text-align:center;color:rgba(188,211,189,.55);font-size:12px;font-style:italic;}
+  .mx-table input{width:100%;box-sizing:border-box;}
+  .mx-table .mx-td-pos input{width:52px;}
+  .mx-undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);display:flex;gap:12px;align-items:center;background:rgba(12,16,12,.97);border:1px solid rgba(96,140,106,.6);color:#dfe8dd;padding:10px 16px;border-radius:12px;font-size:13px;z-index:6000;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+  .mx-undo.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+  .mx-undo button{border:1px solid rgba(232,193,90,.6);background:rgba(232,193,90,.15);color:#e8c15a;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;}
+  .mx-undo button:hover{background:rgba(232,193,90,.3);}`;
+  document.head.appendChild(st);
+  const bar=document.createElement('div');bar.className='mx-undo';bar.id='mxUndo';
+  bar.innerHTML='<span id="mxUndoText"></span><button type="button" id="mxUndoBtn">↩ Вернуть</button>';
+  document.body.appendChild(bar);
+}
+let undoTimer=null;
+function offerUndo(text,restore){
+  ensureMenuUi();
+  const bar=$('mxUndo');$('mxUndoText').textContent=text;bar.classList.add('show');
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>bar.classList.remove('show'),6000);
+  $('mxUndoBtn').onclick=()=>{bar.classList.remove('show');clearTimeout(undoTimer);restore();};
 }
 
-/* ===== Роутинг разделов ===== */
+/* ===== МЕНЮ: редактор с добавлением категорий/товаров и порядком ===== */
+function myMenu(container){
+  ensureMenuUi();
+  container.innerHTML=`<h2>Редактирование меню</h2>
+  <div class="subtitle">«Стоп» скрывает позицию из продажи без удаления. Порядок категорий и товаров меняется стрелками, полем «№» или перетаскиванием за ⠿.</div>
+  <div class="mx-bar">
+    <button type="button" class="btn-add" id="mxAddCat">＋ Добавить категорию</button>
+    <button type="button" class="btn-save" id="mxSave">💾 Сохранить меню</button>
+    <span class="mx-hint">Изменения порядка сохраняются сразу</span>
+  </div>
+  <div id="mxRoot"><div class="empty-state"><div>⏳</div><p>Загрузка меню…</p></div></div>`;
+  const root=container.querySelector('#mxRoot');
+  const saveBtn=container.querySelector('#mxSave');
+  let menu=[], drag=null;
+
+  db.ref('menu').once('value').then(s=>{menu=normMenu(s.val());draw();}).catch(()=>{menu=[];draw();});
+
+  function collect(){
+    root.querySelectorAll('[data-catf]').forEach(inp=>{const c=+inp.dataset.cat;if(menu[c])menu[c][inp.dataset.catf]=inp.value;});
+    root.querySelectorAll('[data-c][data-i][data-f]').forEach(inp=>{const c=+inp.dataset.c,i=+inp.dataset.i,f=inp.dataset.f;
+      if(menu[c]&&menu[c].items[i])menu[c].items[i][f]= f==='price'?(parseInt(inp.value)||0):inp.value;});
+  }
+  function markDirty(){saveBtn.classList.add('mx-dirty');saveBtn.textContent='💾 Сохранить меню •';}
+  function clearDirty(){saveBtn.classList.remove('mx-dirty');saveBtn.textContent='💾 Сохранить меню';}
+  function save(silent){
+    collect();
+    return writeMenu(menu).then(()=>{clearDirty();if(!silent)toast('✅ Меню сохранено');}).catch(()=>toast('❌ Ошибка сохранения'));
+  }
+  function focusSel(sel){window.__mxFocus=sel;}
+  function applyFocus(){
+    if(!window.__mxFocus)return;
+    const el=root.querySelector(window.__mxFocus);window.__mxFocus=null;
+    if(el){el.focus();if(el.select)el.select();el.scrollIntoView({block:'center',behavior:'smooth'});}
+  }
+
+  function draw(){
+    if(!menu.length){root.innerHTML='<div class="empty-state"><div>📭</div><p>Меню пусто — добавьте первую категорию</p></div>';return;}
+    root.innerHTML=menu.map((cat,ci)=>`
+    <div class="edit-form mx-card" data-card data-cat="${ci}">
+      <div class="mx-cat-head">
+        <span class="mx-grip" draggable="true" data-drag="cat" data-cat="${ci}" title="Перетащить категорию">⠿</span>
+        <span class="mx-pos">№<input type="number" min="1" max="${menu.length}" value="${ci+1}" data-pos="cat" data-cat="${ci}"></span>
+        <input class="mx-icon" type="text" value="${esc(cat.icon)}" data-catf="icon" data-cat="${ci}" title="Иконка">
+        <input class="mx-catname" type="text" value="${esc(cat.name)}" data-catf="name" data-cat="${ci}" placeholder="Название категории">
+        <span class="mx-count">${cat.items.length} поз.</span>
+        <span class="mx-mv">
+          <button type="button" data-act="cat-up" data-cat="${ci}" ${ci===0?'disabled':''} title="Выше">▲</button>
+          <button type="button" data-act="cat-down" data-cat="${ci}" ${ci===menu.length-1?'disabled':''} title="Ниже">▼</button>
+        </span>
+        <button type="button" class="btn-remove" data-act="cat-del" data-cat="${ci}" title="Удалить категорию">🗑️</button>
+      </div>
+      ${cat.items.length?`<table class="admin-table mx-table"><thead><tr><th>№</th><th>Наименование</th><th>Цена</th><th>Фото</th><th>Стоп</th><th></th><th></th></tr></thead><tbody>
+      ${cat.items.map((it,ii)=>`<tr data-row data-c="${ci}" data-i="${ii}">
+        <td class="mx-td-pos"><span class="mx-grip" draggable="true" data-drag="item" data-c="${ci}" data-i="${ii}" title="Перетащить товар">⠿</span><input type="number" min="1" max="${cat.items.length}" value="${ii+1}" data-pos="item" data-c="${ci}" data-i="${ii}"></td>
+        <td><input type="text" value="${esc(it.name)}" data-c="${ci}" data-i="${ii}" data-f="name"></td>
+        <td><input type="number" value="${it.price}" data-c="${ci}" data-i="${ii}" data-f="price"></td>
+        <td><input type="text" value="${esc(it.image)}" data-c="${ci}" data-i="${ii}" data-f="image" placeholder="file.png"></td>
+        <td><button type="button" class="btn-stop ${it.stopped?'stopped':''}" data-act="stop" data-c="${ci}" data-i="${ii}">${it.stopped?'🚫 В стопе':'✓ Доступно'}</button></td>
+        <td class="mx-td-mv"><button type="button" data-act="item-up" data-c="${ci}" data-i="${ii}" ${ii===0?'disabled':''}>▲</button><button type="button" data-act="item-down" data-c="${ci}" data-i="${ii}" ${ii===cat.items.length-1?'disabled':''}>▼</button></td>
+        <td><button type="button" class="btn-remove" data-act="item-del" data-c="${ci}" data-i="${ii}">✕</button></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="mx-empty">В категории пока нет товаров</div>'}
+      <button type="button" class="btn-add" data-act="item-add" data-cat="${ci}">＋ Добавить товар</button>
+    </div>`).join('');
+    applyFocus();
+  }
+
+  /* --- действия --- */
+  saveBtn.onclick=()=>save(false);
+  container.querySelector('#mxAddCat').onclick=()=>{
+    collect();menu.push({icon:'🍽️',name:'Новая категория',items:[]});
+    focusSel(`[data-cat="${menu.length-1}"][data-catf="name"]`);
+    draw();save(true);toast('✅ Категория добавлена');
+  };
+  root.addEventListener('input',e=>{if(e.target.matches('[data-catf],[data-f]'))markDirty();});
+  root.addEventListener('change',e=>{
+    const p=e.target.dataset.pos;if(!p)return;
+    const v=parseInt(e.target.value,10);if(isNaN(v))return;
+    collect();
+    if(p==='cat'){const from=+e.target.dataset.cat;const to=Math.max(0,Math.min(menu.length-1,v-1));if(from!==to){move(menu,from,to);draw();save(true);toast('✅ Порядок категорий обновлён');}}
+    else{const c=+e.target.dataset.c,from=+e.target.dataset.i;const arr=menu[c].items;const to=Math.max(0,Math.min(arr.length-1,v-1));if(from!==to){move(arr,from,to);draw();save(true);toast('✅ Порядок товаров обновлён');}}
+  });
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const act=b.dataset.act;collect();
+    if(act==='item-add'){const c=+b.dataset.cat;menu[c].items.push({code:'item-'+Date.now().toString(36),name:'Новый товар',price:0,image:'',stopped:false});
+      focusSel(`[data-c="${c}"][data-i="${menu[c].items.length-1}"][data-f="name"]`);draw();save(true);toast('✅ Товар добавлен');}
+    else if(act==='stop'){const c=+b.dataset.c,i=+b.dataset.i;menu[c].items[i].stopped=!menu[c].items[i].stopped;draw();save(true);toast(menu[c].items[i].stopped?'🚫 Позиция в стопе':'✅ Позиция в продаже');}
+    else if(act==='cat-up'){const c=+b.dataset.cat;if(c>0){move(menu,c,c-1);draw();save(true);}}
+    else if(act==='cat-down'){const c=+b.dataset.cat;if(c<menu.length-1){move(menu,c,c+1);draw();save(true);}}
+    else if(act==='item-up'){const c=+b.dataset.c,i=+b.dataset.i;if(i>0){move(menu[c].items,i,i-1);draw();save(true);}}
+    else if(act==='item-down'){const c=+b.dataset.c,i=+b.dataset.i;if(i<menu[c].items.length-1){move(menu[c].items,i,i+1);draw();save(true);}}
+    else if(act==='item-del'){const c=+b.dataset.c,i=+b.dataset.i;const removed=menu[c].items.splice(i,1)[0];draw();save(true);
+      offerUndo(`Товар «${removed.name||'без названия'}» удалён`,()=>{
+        db.ref('menu').once('value').then(s=>{const m=normMenu(s.val());if(!m[c])m[c]={icon:'🍽️',name:'Категория',items:[]};m[c].items.splice(Math.min(i,m[c].items.length),0,removed);writeMenu(m).then(()=>{toast('↩ Товар возвращён');rerender();});});
+      });}
+    else if(act==='cat-del'){const c=+b.dataset.cat;const removed=menu[c];
+      if(!confirm(`Удалить категорию «${removed.name}» и все её товары (${removed.items.length})?`))return;
+      menu.splice(c,1);draw();save(true);
+      offerUndo(`Категория «${removed.name}» удалена`,()=>{
+        db.ref('menu').once('value').then(s=>{const m=normMenu(s.val());m.splice(Math.min(c,m.length),0,removed);writeMenu(m).then(()=>{toast('↩ Категория возвращена');rerender();});});
+      });}
+  });
+
+  /* --- drag & drop --- */
+  root.addEventListener('dragstart',e=>{
+    const g=e.target.closest('.mx-grip');if(!g)return;
+    drag={type:g.dataset.drag,c:g.dataset.drag==='cat'?+g.dataset.cat:+g.dataset.c,i:g.dataset.drag==='item'?+g.dataset.i:-1};
+    e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','mx');}catch(err){}
+    const holder=g.closest('[data-card],[data-row]');if(holder)holder.classList.add('mx-dragging');
+  });
+  root.addEventListener('dragend',()=>{drag=null;root.querySelectorAll('.mx-dragging,.mx-over').forEach(x=>x.classList.remove('mx-dragging','mx-over'));});
+  root.addEventListener('dragover',e=>{
+    if(!drag)return;
+    const target=drag.type==='cat'?e.target.closest('[data-card]'):e.target.closest('[data-row]');
+    root.querySelectorAll('.mx-over').forEach(x=>x.classList.remove('mx-over'));
+    if(!target)return;
+    if(drag.type==='item'&&+target.dataset.c!==drag.c)return;
+    e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('mx-over');
+  });
+  root.addEventListener('drop',e=>{
+    if(!drag)return;
+    const target=drag.type==='cat'?e.target.closest('[data-card]'):e.target.closest('[data-row]');
+    if(!target)return;
+    if(drag.type==='item'&&+target.dataset.c!==drag.c)return;
+    e.preventDefault();collect();
+    if(drag.type==='cat'){const to=+target.dataset.cat;if(to!==drag.c)move(menu,drag.c,to);}
+    else{const to=+target.dataset.i;if(to!==drag.i)move(menu[drag.c].items,drag.i,to);}
+    drag=null;draw();save(true);toast('✅ Порядок обновлён');
+  });
+}
+
+/* ===== Роутинг ===== */
 function myContent(){
   const c=$('adminContent');if(!c)return;c.innerHTML='';
   const s=getSec();
@@ -165,7 +298,7 @@ function myContent(){
   else if(s==='feedback'){ if(typeof renderFeedback==='function')renderFeedback(c); else c.innerHTML='<div class="empty-state"><p>Раздел жалоб</p></div>'; }
 }
 
-/* ===== Бронирования (график + форма + список) ===== */
+/* ===== БРОНИРОВАНИЯ ===== */
 function myBookings(container){
   const h2=document.createElement('h2');h2.textContent='Бронирования столов';container.appendChild(h2);
   const startDate=window.__admSchDate||toISO(new Date());
@@ -247,7 +380,7 @@ window.createBookingAdmin=function(){
   }).then(r=>{if(r.committed){toast('✅ Бронь создана');['nb-phone','nb-comment','nb-time-manual'].forEach(i=>{if($(i)){$(i).value='';$(i).dataset.digits='';$(i).dataset.len='0';}});if($('nb-time'))$('nb-time').value='';}else toast('❌ Стол занят');}).catch(()=>toast('❌ Ошибка'));
 };
 
-/* ===== Переопределение (работает и для function, и для let-объявлений) ===== */
+/* ===== Переопределение ===== */
 function override(name,fn){ window[name]=fn; try{ (0,eval)(name+' = window["'+name+'"]'); }catch(e){} }
 override('renderSidebar',mySidebar);
 override('renderContent',myContent);
@@ -255,7 +388,6 @@ override('renderBookings',myBookings);
 override('renderTariffs',myTariffs);
 override('renderMenu',myMenu);
 
-/* Если админка уже открыта (авто-вход) — перерисовать сразу */
 const panel=$('adminPanel');
 if(panel&&panel.style.display!=='none'){ mySidebar(); myContent(); }
 })();
