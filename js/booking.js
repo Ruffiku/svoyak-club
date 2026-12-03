@@ -49,3 +49,23 @@ const Booking = {
         return min;
     }
 };
+// ===== ПРОВЕРКА ВРЕМЕНИ РАБОТЫ КЛУБА =====
+function isOutsideWorkingHours(time) {
+    const [h, m] = String(time).split(':').map(Number);
+    let min = h * 60 + m;
+    // Время 03:00-14:00 - клуб закрыт
+    // 00:00-02:59 = ночное время (после полуночи) - это продолжение предыдущего дня
+    // 14:00-02:59 следующего дня = рабочее время
+    return min >= 3 * 60 && min < 14 * 60; // 180-840 минут
+}
+
+// Модифицируем существующую функцию submitBooking
+const originalDoSubmitBooking = doSubmitBooking;
+doSubmitBooking = function(form, formData) {
+    const time = formData.get('time');
+    if (isOutsideWorkingHours(time)) {
+        showToast('❌ Клуб работает с 14:00 до 03:00. Выберите другое время.');
+        return;
+    }
+    originalDoSubmitBooking(form, formData);
+};
