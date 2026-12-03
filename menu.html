@@ -1,58 +1,49 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Меню — СВОЯК</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <link rel="stylesheet" href="css/menu.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Меню — СВОЯК</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
-    <header class="menu-header">
-        <h1>Наше меню</h1>
-        <a href="index.html" class="menu-back">← Назад</a>
-    </header>
+<header class="menu-header">
+<h1>Наше меню</h1>
+<a href="index.html" class="menu-back">← Назад</a>
+</header>
 
-    <div class="menu-container" id="menuContainer">
-        <div class="menu-loader">
-            <div class="spinner"></div>
-            <span>Загружаем меню...</span>
-        </div>
-    </div>
+<div class="menu-container" id="menuContainer">
+<div class="menu-loader"><div class="spinner"></div><span>Загружаем меню...</span></div>
+</div>
 
-    <div class="cart-fab" onclick="toggleCart()">
-        🛒
-        <span class="cart-count" id="cartCount">0</span>
-    </div>
+<div class="cart-fab" onclick="toggleCart()">🛒<span class="cart-count" id="cartCount">0</span></div>
 
-    <div class="cart-modal" id="cartModal">
-        <div class="cart-content">
-            <h3>Ваш заказ</h3>
-            <div id="cartItems"></div>
-            <div class="cart-total">
-                <span>Итого:</span>
-                <span id="cartTotal">0 ₽</span>
-            </div>
-            <div class="cart-form">
-                <input type="text" id="cartName" placeholder="Ваше имя *" required>
-                <input type="tel" id="cartPhone" placeholder="Телефон *" required oninput="formatPhone(this)">
-                <input type="text" id="cartTable" placeholder="Номер стола">
-                <textarea id="cartComment" placeholder="Комментарий"></textarea>
-            </div>
-            <button class="btn-checkout" onclick="submitOrder()">Оформить заказ</button>
-        </div>
-    </div>
+<div class="cart-modal" id="cartModal">
+<div class="cart-content">
+<button class="cart-close-btn" onclick="toggleCart()">✕</button>
+<h3>Ваш заказ</h3>
+<div id="cartItems"></div>
+<div class="cart-total"><span>Итого:</span><span id="cartTotal">0 ₽</span></div>
+<div class="cart-form">
+<input type="text" id="cartName" placeholder="Ваше имя *" required>
+<input type="tel" id="cartPhone" placeholder="Телефон *" required oninput="formatPhone(this)">
+<input type="text" id="cartTable" placeholder="Номер стола">
+<textarea id="cartComment" placeholder="Комментарий"></textarea>
+</div>
+<button class="btn-clear-cart" onclick="clearCart()">🗑️ Очистить корзину</button>
+<button class="btn-checkout" onclick="submitOrder()">Оформить заказ</button>
+</div>
+</div>
 
-    <!-- Локальный fallback, если в БД пусто -->
-    <script src="data/menu.js"></script>
-
-    <script src="js/firebase-config.js"></script>
-    <script src="js/security.js"></script>
-    <script src="js/cloudflare-turnstile.js"></script>
-    <script src="js/menu-page.js"></script>
+<script src="data/menu.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/security.js"></script>
+<script src="js/cloudflare-turnstile.js"></script>
+<script src="js/menu-page.js"></script>
 </body>
 </html>

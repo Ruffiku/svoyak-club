@@ -1,249 +1,168 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СВОЯК — Бильярдный клуб в Чехове</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <link rel="stylesheet" href="css/index.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СВОЯК — Бильярдный клуб в Чехове</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Oswald:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="css/index.css">
 </head>
 <body>
-    <section class="hero">
-        <div class="hero-bg"></div>
+<section class="hero">
+<div class="hero-bg"></div>
+<div class="smoke-layer"><canvas id="hookahSmoke"></canvas></div>
+<div class="hero-logo-wrap"><img src="logo.png" alt="СВОЯК" class="hero-logo"></div>
+<div class="hero-center"><div class="hero-slogan">ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.</div></div>
+<div class="hero-right">
+<button class="hero-btn" onclick="openModal('booking')">Забронировать</button>
+<button class="hero-btn" onclick="openModal('contacts')">Контакты</button>
+<a href="menu.html" class="hero-btn">Меню</a>
+<button class="hero-btn feedback-btn-mobile" onclick="openModal('feedback')">📮 Книга жалоб</button>
+</div>
+<button class="feedback-btn" onclick="openModal('feedback')" title="Книга жалоб и отзывов">
+<span class="fb-icon">📮</span><span class="fb-text">Книга жалоб</span>
+</button>
+</section>
 
-        <!-- Кальянный дым — рассеяная дымка по всей странице (только ПК, canvas + JS) -->
-        <div class="smoke-layer">
-            <canvas id="hookahSmoke"></canvas>
-        </div>
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-left">
+<div class="footer-copy">© 2026 Бильярдный клуб СВОЯК, Чехов</div>
+<div class="footer-tagline">СВОЯК — больше, чем просто бильярд</div>
+</div>
+<div class="footer-socials">
+<a href="#" title="Telegram">✈️</a>
+<a href="#" title="WhatsApp">📱</a>
+<button type="button" class="admin-gear" id="adminGearBtn" title="Админ-панель">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
+</div>
+</div>
+</footer>
 
-        <div class="hero-logo-wrap">
-            <img src="logo.png" alt="СВОЯК" class="hero-logo">
-        </div>
+<div class="modal-overlay" id="adminPassModal">
+<div class="modal admin-pass-box">
+<button type="button" class="modal-close" onclick="closeAdminPass()" title="Закрыть и вернуться на сайт">✕</button>
+<h2>🔐 Вход в админку</h2>
+<p class="modal-subtitle" style="text-align:center;">Введите пароль администратора</p>
+<input type="password" id="adminPassInput" placeholder="Пароль" onkeydown="if(event.key==='Enter'){event.preventDefault();checkAdminPass();}">
+<div class="login-error" id="adminPassError" style="display:none;color:#e07a5f;margin:8px 0;text-align:center;">Неверный пароль</div>
+<button type="button" class="btn-submit" id="adminPassBtn" onclick="checkAdminPass()">Войти</button>
+</div>
+</div>
 
-        <div class="hero-center">
-            <div class="hero-slogan">ИГРАЙ. ОТДЫХАЙ. ПОБЕЖДАЙ.</div>
-        </div>
+<div class="modal-overlay" id="bookingModal">
+<div class="modal modal-wide">
+<button class="modal-close" onclick="closeModal('booking')">✕</button>
+<h2>Забронировать стол</h2>
+<p class="modal-subtitle">Можете оставить заявку на бронь или позвонить нам — <a href="tel:+79150668686" class="modal-phone-link">+7 (915) 066-86-86 <span class="phone-ico">📞</span></a></p>
+<div class="booking-layout">
+<div class="schedule-col" id="scheduleCol">
+<div class="schedule-header">
+<button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
+<div class="sch-date" id="schDate">—</div>
+<button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
+</div>
+<div class="sch-legend" id="schLegend"></div>
+<div class="schedule-wrap" id="scheduleWrap"></div>
+<div class="sch-chip" id="schChip"></div>
+</div>
+<div class="booking-form-col">
+<form class="booking-form" onsubmit="submitBooking(event)">
+<div class="form-group"><label>Телефон *</label><input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)"></div>
+<div class="form-group"><label>Дата *</label>
+<div class="date-picker">
+<button type="button" class="dp-arrow" id="dpPrev" aria-label="Предыдущий день">‹</button>
+<input type="date" name="date" id="bookingDate" required>
+<button type="button" class="dp-arrow" id="dpNext" aria-label="Следующий день">›</button>
+</div>
+<div class="dp-weekdays" id="dpWeekdays"></div>
+</div>
+<div class="form-group"><label>Время *</label><select name="time" id="bookingTime" required onchange="checkAvailability()"><option value="">Выберите время</option></select></div>
+<div class="form-group"><label>Длительность *</label>
+<select name="hours" id="bookingHours" onchange="checkAvailability()">
+<option value="0.5">30 минут</option><option value="1">1 час</option><option value="1.5">1 час 30 мин</option><option value="2" selected>2 часа</option><option value="2.5">2 часа 30 мин</option><option value="3">3 часа</option><option value="4">4 часа</option><option value="5">5 часов</option>
+</select></div>
+<div class="form-group"><label>Выберите тариф *</label>
+<div class="tariff-selector">
+<div class="tariff-option" onclick="selectTariff(this, 'standard', 550)"><div class="tariff-option-name">Стандарт</div><div class="tariff-option-type">Русский бильярд</div><div class="tariff-option-price">550 ₽/ч</div></div>
+<div class="tariff-option" onclick="selectTariff(this, 'premium', 650)"><div class="tariff-option-name">Премиум</div><div class="tariff-option-type">VIP-зона</div><div class="tariff-option-price">650 ₽/ч</div></div>
+<div class="tariff-option" onclick="selectTariff(this, 'pool', 550)"><div class="tariff-option-name">Пул</div><div class="tariff-option-type">Американский</div><div class="tariff-option-price">550 ₽/ч</div></div>
+</div>
+<input type="hidden" name="tariff" id="selectedTariff" required><input type="hidden" name="price" id="selectedPrice">
+</div>
+<div class="form-group"><label>Выберите стол *</label><div class="table-selector" id="tableSelector"></div><input type="hidden" name="table" id="selectedTable" required></div>
+<div class="form-group"><label>Комментарий</label><textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea></div>
+<div id="turnstileWidget"></div>
+<button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
+</form>
+</div>
+</div>
+</div>
+</div>
 
-        <div class="hero-right">
-            <button class="hero-btn" onclick="openModal('booking')">Забронировать</button>
-            <button class="hero-btn" onclick="openModal('contacts')">Контакты</button>
-            <a href="menu.html" class="hero-btn">Меню</a>
-            <button class="hero-btn feedback-btn-mobile" onclick="openModal('feedback')">📮 Книга жалоб</button>
-        </div>
+<div class="modal-overlay" id="contactsModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('contacts')">✕</button>
+<h2>Контакты</h2>
+<p class="modal-subtitle">Ждём вас каждый день с 14:00 до 3:00</p>
+<div class="contacts-modal-content">
+<div class="contact-info-grid">
+<div class="contact-info-item"><h4>Адрес</h4><p id="contactAddress">Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б</p></div>
+<div class="contact-info-item"><h4>Телефон</h4><p><a id="contactPhone" href="tel:+79150668686">+7 (915) 066-86-86</a></p></div>
+<div class="contact-info-item"><h4>Часы работы</h4><p id="contactHours">Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0</p></div>
+<div class="contact-info-item"><h4>Мессенджеры</h4><p><a href="#">Telegram</a> / <a href="#">WhatsApp</a></p></div>
+</div>
+<div class="modal-video">
+<video id="clubVideo" controls autoplay muted playsinline preload="auto" loop><source src="video.mp4" type="video/mp4">Ваш браузер не поддерживает видео.</video>
+</div>
+<div class="modal-gallery" id="galleryContainer"></div>
+</div>
+</div>
+</div>
 
-        <button class="feedback-btn" onclick="openModal('feedback')" title="Книга жалоб и отзывов">
-            <span class="fb-icon">📮</span> <span class="fb-text">Книга жалоб</span>
-        </button>
+<div class="modal-overlay" id="feedbackModal">
+<div class="modal feedback-modal-wide">
+<button class="modal-close" onclick="closeModal('feedback')">✕</button>
+<div class="feedback-layout">
+<div class="feedback-history-col">
+<h3>📜 История обращений</h3>
+<div class="feedback-history-list" id="feedbackHistoryList"><p class="feedback-history-empty">Пока нет обращений</p></div>
+</div>
+<div class="feedback-form-col">
+<h2>Книга жалоб и отзывов</h2>
+<p class="modal-subtitle">Напишите нам — мы читаем каждое обращение и отвечаем на него</p>
+<form class="booking-form" onsubmit="submitFeedback(event)">
+<div class="form-row">
+<div class="form-group"><label>Ваше имя</label><input type="text" name="name" placeholder="Как к вам обращаться"></div>
+<div class="form-group"><label>Контакт (телефон / e-mail)</label><input type="text" name="contact" placeholder="+7 ... или mail@mail.ru"></div>
+</div>
+<div class="form-group"><label>Тип обращения</label>
+<select name="type"><option value="complaint">Жалоба</option><option value="review">Отзыв</option><option value="suggestion">Предложение</option><option value="thanks">Благодарность</option></select>
+</div>
+<div class="form-group">
+<label>Сообщение * <span class="char-counter" id="fbCharCounter">0/500</span></label>
+<textarea name="message" required style="min-height:100px" maxlength="500" oninput="updateFbCounter(this)" placeholder="Опишите, что произошло или что вам понравилось..."></textarea>
+</div>
+<button type="submit" class="btn-submit" id="feedbackSubmitBtn">Отправить</button>
+</form>
+</div>
+</div>
+</div>
+</div>
 
-    </section>
-
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-left">
-                <div class="footer-copy">© 2026 Бильярдный клуб СВОЯК, Чехов</div>
-                <div class="footer-tagline">СВОЯК — больше, чем просто бильярд</div>
-            </div>
-            <div class="footer-socials">
-                <a href="#" title="Telegram">✈️</a>
-                <a href="#" title="WhatsApp">📱</a>
-                <!-- Вход в админку — в футере: окошко с вводом пароля, крестик закрывает без пароля -->
-                <button type="button" class="admin-gear" id="adminGearBtn" title="Админ-панель">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                </button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Окошко ввода пароля админки (шестеренка в футере) — вынесено из footer, чтобы не прилипало к нему -->
-    <div class="modal-overlay" id="adminPassModal">
-        <div class="modal admin-pass-box">
-            <button type="button" class="modal-close" onclick="closeAdminPass()" title="Закрыть и вернуться на сайт">✕</button>
-            <h2>🔐 Вход в админку</h2>
-            <p class="modal-subtitle" style="text-align:center;">Введите пароль администратора</p>
-            <input type="password" id="adminPassInput" placeholder="Пароль" onkeydown="if(event.key==='Enter'){event.preventDefault();checkAdminPass();}">
-            <div class="login-error" id="adminPassError" style="display:none;color:#e07a5f;margin:8px 0;text-align:center;">Неверный пароль</div>
-            <button type="button" class="btn-submit" id="adminPassBtn" onclick="checkAdminPass()">Войти</button>
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="bookingModal">
-        <div class="modal modal-wide">
-            <button class="modal-close" onclick="closeModal('booking')">✕</button>
-            <h2>Забронировать стол</h2>
-            <p class="modal-subtitle">Можете оставить заявку на бронь или позвонить нам —
-                <a href="tel:+79150668686" class="modal-phone-link">+7 (915) 066-86-86 <span class="phone-ico">📞</span></a>
-            </p>
-            <div class="booking-layout">
-              <div class="schedule-col" id="scheduleCol">
-                  <!-- Интерактивная таблица броней: слева столы, сверху время -->
-                  <div class="schedule-header">
-                      <button type="button" class="sch-arrow" id="schPrev" aria-label="Предыдущий день">‹</button>
-                      <div class="sch-date" id="schDate">—</div>
-                      <button type="button" class="sch-arrow" id="schNext" aria-label="Следующий день">›</button>
-                  </div>
-                  <div class="sch-legend" id="schLegend"></div>
-                  <div class="schedule-wrap" id="scheduleWrap"></div>
-                  <div class="sch-chip" id="schChip"></div>
-              </div>
-              <div class="booking-form-col">
-                <form class="booking-form" onsubmit="submitBooking(event)">
-                <div class="form-group">
-                    <label>Телефон *</label>
-                    <input type="tel" name="phone" id="phoneInput" required placeholder="+7 (___) ___-__-__" oninput="formatPhone(this)">
-                </div>
-                <div class="form-group">
-                    <label>Дата *</label>
-                    <!-- Стрелки ‹ › листают дни; дату можно выбрать и в списке -->
-                    <div class="date-picker">
-                        <button type="button" class="dp-arrow" id="dpPrev" aria-label="Предыдущий день">‹</button>
-                        <input type="date" name="date" id="bookingDate" required>
-                        <button type="button" class="dp-arrow" id="dpNext" aria-label="Следующий день">›</button>
-                    </div>
-                    <div class="dp-weekdays" id="dpWeekdays"></div>
-                </div>
-                <div class="form-group">
-                    <label>Время *</label>
-                    <select name="time" id="bookingTime" required onchange="checkAvailability()">
-                        <option value="">Выберите время</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Длительность *</label>
-                    <select name="hours" id="bookingHours" onchange="checkAvailability()">
-                        <option value="0.5">30 минут</option>
-                        <option value="1">1 час</option>
-                        <option value="1.5">1 час 30 мин</option>
-                        <option value="2" selected>2 часа</option>
-                        <option value="2.5">2 часа 30 мин</option>
-                        <option value="3">3 часа</option>
-                        <option value="4">4 часа</option>
-                        <option value="5">5 часов</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Выберите тариф *</label>
-                    <div class="tariff-selector">
-                        <div class="tariff-option" onclick="selectTariff(this, 'standard', 550)">
-                            <div class="tariff-option-name">Стандарт</div>
-                            <div class="tariff-option-type">Русский бильярд</div>
-                            <div class="tariff-option-price">550 ₽/ч</div>
-                        </div>
-                        <div class="tariff-option" onclick="selectTariff(this, 'premium', 650)">
-                            <div class="tariff-option-name">Премиум</div>
-                            <div class="tariff-option-type">VIP-зона</div>
-                            <div class="tariff-option-price">650 ₽/ч</div>
-                        </div>
-                        <div class="tariff-option" onclick="selectTariff(this, 'pool', 550)">
-                            <div class="tariff-option-name">Пул</div>
-                            <div class="tariff-option-type">Американский</div>
-                            <div class="tariff-option-price">550 ₽/ч</div>
-                        </div>
-                    </div>
-                    <input type="hidden" name="tariff" id="selectedTariff" required>
-                    <input type="hidden" name="price" id="selectedPrice">
-                </div>
-                
-                <!-- Выбор стола -->
-                <div class="form-group">
-                    <label>Выберите стол *</label>
-                    <div class="table-selector" id="tableSelector"></div>
-                    <input type="hidden" name="table" id="selectedTable" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Комментарий</label>
-                    <textarea name="comment" placeholder="Пожелания, повод, особый запрос..."></textarea>
-                </div>
-                <div id="turnstileWidget"></div>
-                <button type="submit" class="btn-submit" id="bookingSubmitBtn">Забронировать</button>
-                </form>
-              </div>
-            </div><!-- /booking-layout -->
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="contactsModal">
-        <div class="modal">
-            <button class="modal-close" onclick="closeModal('contacts')">✕</button>
-            <h2>Контакты</h2>
-            <p class="modal-subtitle">Ждём вас каждый день с 14:00 до 3:00</p>
-            <div class="contacts-modal-content">
-                <div class="contact-info-grid">
-                    <div class="contact-info-item">
-                        <h4>Адрес</h4>
-                        <p id="contactAddress">Московская область, г. Чехов,<br>улица Полиграфистов, 1, стр. 2Б</p>
-                    </div>
-                    <div class="contact-info-item">
-                        <h4>Телефон</h4>
-                        <p><a id="contactPhone" href="tel:+79150668686">+7 (915) 066-86-86</a></p>
-                    </div>
-                    <div class="contact-info-item">
-                        <h4>Часы работы</h4>
-                        <p id="contactHours">Ежедневно: 14:00 — 3:00<br>Без выходных, 7/0</p>
-                    </div>
-                    <div class="contact-info-item">
-                        <h4>Мессенджеры</h4>
-                        <p><a href="#">Telegram</a> / <a href="#">WhatsApp</a></p>
-                    </div>
-                </div>
-                <div class="modal-video">
-                    <video id="clubVideo" controls autoplay muted playsinline preload="auto" loop>
-                        <source src="video.mp4" type="video/mp4">
-                        Ваш браузер не поддерживает видео.
-                    </video>
-                </div>
-                <div class="modal-gallery" id="galleryContainer"></div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="feedbackModal">
-        <div class="modal">
-            <button class="modal-close" onclick="closeModal('feedback')">✕</button>
-            <h2>Книга жалоб и отзывов</h2>
-            <p class="modal-subtitle">Напишите нам — мы читаем каждое обращение и отвечаем на него</p>
-            <form class="booking-form" onsubmit="submitFeedback(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Ваше имя</label>
-                        <input type="text" name="name" placeholder="Как к вам обращаться">
-                    </div>
-                    <div class="form-group">
-                        <label>Контакт (телефон / e-mail)</label>
-                        <input type="text" name="contact" placeholder="+7 ... или mail@mail.ru">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Тип обращения</label>
-                    <select name="type">
-                        <option value="complaint">Жалоба</option>
-                        <option value="review">Отзыв</option>
-                        <option value="suggestion">Предложение</option>
-                        <option value="thanks">Благодарность</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Сообщение *</label>
-                    <textarea name="message" required style="min-height:100px" placeholder="Опишите, что произошло или что вам понравилось..."></textarea>
-                </div>
-                <button type="submit" class="btn-submit" id="feedbackSubmitBtn">Отправить</button>
-            </form>
-        </div>
-    </div>
-
-    <div id="toast"></div>
-
-    <script src="js/firebase-config.js"></script>
-    <script src="js/security.js"></script>
-    <script src="js/cloudflare-turnstile.js"></script>
-    <script src="js/booking.js"></script>
-    <script src="js/schedule.js"></script>
-    <script src="js/feedback.js"></script>
-    <script src="js/index-main.js"></script>
-    <script src="js/smoke.js"></script>
+<div id="toast"></div>
+<script src="js/firebase-config.js"></script>
+<script src="js/security.js"></script>
+<script src="js/cloudflare-turnstile.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/index-main.js"></script>
+<script src="js/smoke.js"></script>
 </body>
 </html>
