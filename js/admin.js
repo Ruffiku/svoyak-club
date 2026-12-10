@@ -252,7 +252,9 @@
                 saveMenuNow(); showToast('✅ Меню сохранено в Firebase');
             });
             root.querySelectorAll('[data-action="upload-photo"]').forEach(b => b.onclick = () => {
-                document.getElementById('ghImgFile')?.click();
+                const fi = document.getElementById('ghImgFile');
+                if (fi) fi.click();
+                else if (typeof window.__ghUploadPhoto === 'function') window.__ghUploadPhoto();
             });
         }
 
@@ -262,7 +264,8 @@
             subtitle.textContent = 'Правки сохраняются в Firebase автоматически; картинки — из папки menu-images на GitHub'; container.appendChild(subtitle);
 
             const menu = menuCache || getDefaultMenu();
-            if (!menuCache) loadMenuImages().then(() => { if (currentSection === 'menu') renderContent(); });
+            // всегда подтягиваем актуальный список фото из GitHub (без него блок загрузки не появлялся)
+            loadMenuImages().then(() => { if (currentSection === 'menu') renderContent(); });
 
             // ===== ПАНЕЛЬ ИНСТРУМЕНТОВ ВВЕРХУ: добавить категорию / загрузить фото / сохранить меню =====
             const toolbar = document.createElement('div'); toolbar.className = 'menu-toolbar';
@@ -304,84 +307,70 @@
                 container.appendChild(card);
             });
 
-            // ===== ЗАГРУЗКА ФОТО НАПРЯМУЮ В menu-images (через GitHub API) =====
-            const upCard = document.createElement('div'); upCard.className = 'edit-form'; upCard.style.marginTop = '20px';
-            upCard.innerHTML = `<h3>📸 Загрузить фото блюда в меню</h3>
-                <div class="subtitle" style="margin-bottom:10px">⚠️ Примечание: название файла — <b>только на английском языке</b> (без пробелов, кириллицы и спецсимволов), желательно совпадающее с названием позиции из меню, например: <b>margarita.png</b>, <b>beer-bavaria.jpg</b>. Файл будет сохранён в папку <b>menu-images</b> репозитория.</div>
-                <div class="form-row" style="align-items:center;gap:10px;flex-wrap:wrap">
-                    <input type="file" id="ghImgFile" accept="image/png,image/jpeg,image/webp,image/gif" style="color:#e8d9a8">
-                    <input type="text" id="ghImgName" placeholder="Имя файла (англ.), напр. pepperoni.png" style="min-width:220px">
-                    <button class="btn-save" id="ghImgUploadBtn">⬆ Загрузить</button>
-                    <button class="btn-add" id="ghImgRefreshBtn">🔄 Обновить список фото</button>
-                </div>
-                <div class="subtitle" id="ghImgStatus" style="margin-top:8px"></div>`;
-            container.appendChild(upCard);
+            // ===== СКРЫТЫЙ INPUT ФАЙЛА (активируется кнопкой в тулбаре) =====
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file'; fileInput.id = 'ghImgFile';
+            fileInput.accept = 'image/png,image/jpeg,image/webp,image/gif';
+            fileInput.style.display = 'none';
+            container.appendChild(fileInput);
 
-            // переносим скрытый input файла в панель инструментов,
-            // чтобы кнопка «📸 Загрузить фото» сверху работала напрямую
-            const fileInputTop = document.getElementById('ghImgFile');
-            if (fileInputTop) {
-                fileInputTop.style.display = 'none';
-                toolbar.appendChild(fileInputTop);
-            }
+            // статус-строка под панелью инструментов
+            const statusEl = document.createElement('div');
+            statusEl.className = 'subtitle'; statusEl.id = 'ghImgStatus';
+            statusEl.style.cssText = 'margin:-6px 0 14px';
+            statusEl.textContent = '⚠️ Примечание: название файла — только на английском (без пробелов и кириллицы), желательно совпадающее с позицией меню, напр. margarita.png. Фото сохранится в папку menu-images.';
+            container.appendChild(statusEl);
 
-            const statusEl = upCard.querySelector('#ghImgStatus');
-            (document.getElementById('ghImgFile') || upCard.querySelector('#ghImgFile')).addEventListener('change', e => {
-                const f = e.target.files[0];
-                if (!f) return;
-                upCard.querySelector('#ghImgName').value = f.name;
-                // автозапуск загрузки после выбора файла
-                upCard.querySelector('#ghImgUploadBtn').click();
-            });
             bindMenuActions(container);
-            upCard.querySelector('#ghImgRefreshBtn').onclick = async () => { await loadMenuImages(); showToast('✅ Список фото обновлён'); renderContent(); };
-            upCard.querySelector('#ghImgUploadBtn').onclick = async () => {
-                const fileInput = document.getElementById('ghImgFile') || upCard.querySelector('#ghImgFile');
-                const nameInput = upCard.querySelector('#ghImgName');
-                const token = sessionStorage.getItem('gh_token') || '';
-                const file = fileInput.files[0];
-                const fname = (nameInput.value || '').trim().replace(/\s+/g, '-');
+
+            // загрузка по клику на «📸 Загрузить фото» в тулбаре
+            const doUpload = async () => {
+                const f = fileInput.files && fileInput.files[0];
+                if (!f) return;
+                const name = (f.name || '').trim();
+                if (!/^[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(name)) {
+                    statusEl.textContent = '❌ Имя файла должно быть на английском (без пробелов/кириллицы), напр. pepperoni.png';
+                    fileInput.value = ''; return;
+                }
+                if (f.size > 4 * 1024 * 1024) {
+                    statusEl.textContent = '❌ Файл больше 4 МБ — сожмите изображение';
+                    fileInput.value = ''; return;
+                }
+                let token = sessionStorage.getItem('gh_token') || '';
                 if (!token) {
-                    const t = prompt('Введите GitHub-токен (fine-grained, права Contents: Read/Write) для загрузки фото:');
-                    if (!t) return;
-                    sessionStorage.setItem('gh_token', t.trim());
+                    token = prompt('Введите GitHub токен (fine-grained, права Contents: Read/Write):');
+                    if (!token || !token.trim()) { statusEl.textContent = '❌ Токен не введен — загрузка отменена'; fileInput.value = ''; return; }
+                    sessionStorage.setItem('gh_token', token.trim()); token = token.trim();
                 }
-                if (!file) { statusEl.textContent = '❌ Выберите файл с картинкой'; return; }
-                if (!/^[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(fname)) {
-                    statusEl.textContent = '❌ Имя файла должно быть на английском (латиница, цифры, - _ .) и с расширением png/jpg/webp/gif';
-                    return;
-                }
-                if (file.size > 4 * 1024 * 1024) { statusEl.textContent = '❌ Файл больше 4 МБ — сожмите его'; return; }
-                const tok = sessionStorage.getItem('gh_token');
-                statusEl.textContent = '⏳ Загрузка на GitHub...';
+                statusEl.textContent = '⏳ Загружаем фото в menu-images...';
                 try {
-                    const buf = await file.arrayBuffer();
+                    const buf = await f.arrayBuffer();
                     let bin = ''; const bytes = new Uint8Array(buf);
-                    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-                    const base64 = btoa(bin);
-                    const owner = 'Ruffiku', repo = 'svoyak-club';
-                    const api = `https://api.github.com/repos/${owner}/${repo}/contents/menu-images/${encodeURIComponent(fname)}`;
-                    const headers = { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
-                    // проверка существующего файла (для update нужен sha)
+                    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                    const b64 = btoa(bin);
+                    const { owner, repo } = { owner: 'Ruffiku', repo: 'svoyak-club' };
+                    const api = `https://api.github.com/repos/${owner}/${repo}/contents/menu-images/${encodeURIComponent(name)}`;
+                    const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
                     let sha = null;
-                    const getRes = await fetch(api, { headers });
-                    if (getRes.ok) sha = (await getRes.json()).sha;
-                    const putRes = await fetch(api, {
-                        method: 'PUT', headers,
-                        body: JSON.stringify({ message: `Add menu image ${fname}`, content: base64, branch: 'main', sha })
+                    const exists = await fetch(api, { headers });
+                    if (exists.ok) sha = (await exists.json()).sha;
+                    const res = await fetch(api, {
+                        method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: `Add menu photo ${name}`, content: b64, branch: 'main', sha })
                     });
-                    if (!putRes.ok) {
-                        const err = await putRes.json().catch(() => ({}));
-                        throw new Error(err.message || ('HTTP ' + putRes.status));
-                    }
+                    if (!res.ok) throw new Error('GitHub API: ' + res.status);
                     await loadMenuImages();
-                    statusEl.textContent = `✅ Фото «${fname}» загружено в menu-images`;
+                    statusEl.textContent = `✅ Фото «${name}» загружено в menu-images`;
                     showToast('✅ Фото загружено');
-                    setTimeout(renderContent, 1200);
+                    setTimeout(renderContent, 900);
                 } catch (err) {
                     statusEl.textContent = '❌ Ошибка загрузки: ' + (/Bad credentials|401|403/i.test(String(err)) ? 'проверьте токен (права Contents: Read/Write)' : err.message);
+                } finally {
+                    fileInput.value = '';
                 }
             };
+            window.__ghUploadPhoto = doUpload;
+            fileInput.addEventListener('change', () => { if (fileInput.files[0]) doUpload(); });
 
             // делегирование событий: автосохранение при правке
             container.oninput = (e) => {

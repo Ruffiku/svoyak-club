@@ -187,13 +187,60 @@ function myMenu(container){
   <div class="subtitle">«Стоп» скрывает позицию из продажи без удаления. Порядок категорий и товаров меняется стрелками, полем «№» или перетаскиванием за ⠿.</div>
   <div class="mx-bar">
     <button type="button" class="btn-add" id="mxAddCat">＋ Добавить категорию</button>
+    <button type="button" class="btn-add" id="mxUploadPhoto">📸 Загрузить фото</button>
     <button type="button" class="btn-save" id="mxSave">💾 Сохранить меню</button>
     <span class="mx-hint">Изменения порядка сохраняются сразу</span>
   </div>
+  <input type="file" id="mxPhotoFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none">
+  <div class="mx-hint" id="mxUploadStatus" style="margin:-8px 0 14px">⚠️ Примечание: называйте фото на английском (без пробелов и кириллицы), желательно по имени позиции из меню — например, margarita.png. Файлы загружаются в папку menu-images.</div>
   <div id="mxRoot"><div class="empty-state"><div>⏳</div><p>Загрузка меню…</p></div></div>`;
   const root=container.querySelector('#mxRoot');
   const saveBtn=container.querySelector('#mxSave');
   let menu=[], drag=null;
+
+  /* ===== ЗАГРУЗКА ФОТО В menu-images (GitHub Contents API) ===== */
+  const uploadBtn=container.querySelector('#mxUploadPhoto');
+  const fileInput=container.querySelector('#mxPhotoFile');
+  const statusEl=container.querySelector('#mxUploadStatus');
+  const doUpload=async()=>{
+    const f=fileInput.files&&fileInput.files[0];
+    if(!f)return;
+    const name=(f.name||'').trim();
+    if(!/^[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(name)){
+      statusEl.textContent='❌ Название файла должно быть на английском (без пробелов и кириллицы), напр. pepperoni.png';
+      fileInput.value='';return;
+    }
+    if(f.size>4*1024*1024){statusEl.textContent='❌ Файл больше 4 МБ — сожмите изображение';fileInput.value='';return;}
+    let token=sessionStorage.getItem('gh_token')||'';
+    if(!token){
+      token=prompt('Введите GitHub токен (fine-grained, права Contents: Read/Write) для загрузки фото:');
+      if(!token||!token.trim()){statusEl.textContent='❌ Токен не введён — загрузка отменена';fileInput.value='';return;}
+      token=token.trim();sessionStorage.setItem('gh_token',token);
+    }
+    statusEl.textContent='⏳ Загружаем «'+name+'» в menu-images...';
+    try{
+      const buf=await f.arrayBuffer();
+      const bytes=new Uint8Array(buf);let bin='';
+      for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+      const b64=btoa(bin);
+      const api='https://api.github.com/repos/Ruffiku/svoyak-club/contents/menu-images/'+encodeURIComponent(name);
+      const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+      let sha=null;
+      const exists=await fetch(api,{headers});
+      if(exists.ok)sha=(await exists.json()).sha;
+      const res=await fetch(api,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},
+        body:JSON.stringify({message:'Add menu photo '+name,content:b64,branch:'main',sha})});
+      if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.message||('HTTP '+res.status));}
+      window.__menuImages=[...new Set(window.__menuImages.concat([name]))].sort((a,b)=>a.localeCompare(b,'ru'));
+      statusEl.textContent='✅ Фото «'+name+'» загружено в menu-images';
+      toast('✅ Фото загружено');
+      setTimeout(()=>myMenu(root.closest('#adminContent')||root.parentElement),1200);
+    }catch(err){
+      statusEl.textContent='❌ Ошибка загрузки: '+(/Bad credentials|401|403/i.test(String(err))?'проверьте токен (права Contents: Read/Write)':err.message);
+    }finally{fileInput.value='';}
+  };
+  uploadBtn.onclick=()=>fileInput.click();
+  fileInput.onchange=doUpload;
 
   db.ref('menu').once('value').then(s=>{menu=normMenu(s.val());draw();}).catch(()=>{menu=[];draw();});
 
