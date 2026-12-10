@@ -370,7 +370,7 @@ function myBookings(container){
     b.onclick=()=>{setFilter(f.id);rerender();};filters.appendChild(b);
   });
   container.appendChild(filters);
-  const bookings=Object.entries(getBookings()).map(([k,b])=>({...b,id:b.id||'BK-'+k}));
+  const bookings=Object.entries(getBookings()).map(([k,b])=>({...b,key:k,id:b.id||k}));
   const filtered=getFilter()==='all'?bookings:bookings.filter(b=>b.status===getFilter());
   filtered.sort((a,b)=>{if(a.status==='pending'&&b.status!=='pending')return -1;if(a.status!=='pending'&&b.status==='pending')return 1;return (b.createdAt||'').localeCompare(a.createdAt||'');});
   if(!filtered.length)container.innerHTML+='<div class="empty-state"><div>📭</div><p>Бронирований нет</p></div>';
@@ -385,11 +385,24 @@ function myBookings(container){
     const card=document.createElement('div');card.className='order-card';
     card.innerHTML=`<div class="order-header"><div><div class="order-id">${esc(b.id)}</div><div class="order-date">${dateStr}${cr?` • 📥 ${cr}`:''}</div></div><div class="order-status ${sc2}">${st}</div></div>
     <div class="order-customer"><div>📞 <a href="tel:${esc(b.phone||'')}">${esc(b.phone||'—')}</a></div><div>🕐 <strong>${esc(b.time||'')}${endStr}</strong> (${durText})</div><div>🎱 Стол №${b.table}${tw?' — '+tw.name:''}</div>${b.comment?`<div>💬 ${esc(b.comment)}</div>`:''}</div>
-    ${b.status==='pending'?`<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}','confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}','rejected')">❌ Отклонить</button></div>`:''}
-    <div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
+    ${b.status==='pending'?`<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.key}','confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="rejectBooking('${b.key}')">❌ Отклонить (удалит бронь)</button></div>`:''}
+    ${b.status==='confirmed'?`<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.key}')">🗑️ Удалить</button></div>`:''}`;
     container.appendChild(card);
   });
 }
+
+/* ===== Управление бронями: ключ БД = идентификатор, отклонение = удаление ===== */
+window.updateBookingStatus=function(key,status){
+  if(!key){toast('❌ Не найден ID брони');return;}
+  db.ref('bookings/'+key+'/status').set(status).then(()=>toast('✅ Бронь подтверждена')).catch(()=>toast('❌ Ошибка записи в базу'));
+};
+window.rejectBooking=function(key){ window.deleteBooking(key,true); }; // отклонение = удаление
+window.deleteBooking=function(key,skipConfirm){
+  if(!key){toast('❌ Не найден ID брони');return;}
+  if(skipConfirm||confirm('Удалить это бронирование?')){
+    db.ref('bookings/'+key).remove().then(()=>toast('🗑️ Бронирование удалено')).catch(()=>toast('❌ Ошибка удаления'));
+  }
+};
 
 window.createBookingAdmin=function(){
   const g=id=>($(id)?$(id).value.trim():'');

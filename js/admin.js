@@ -168,7 +168,8 @@
                 filters.appendChild(btn);
             });
             container.appendChild(filters);
-            const bookings = Object.entries(allBookings).map(([key, b]) => ({ ...b, id: b.id || 'BK-' + key }));
+            // Ключ в БД — единственный надёжный идентификатор записи (id в данных мог не записаться)
+            const bookings = Object.entries(allBookings).map(([key, b]) => ({ ...b, key, id: b.id || key }));
             const filtered = currentFilter === 'all' ? bookings : bookings.filter(b => b.status === currentFilter);
             filtered.sort((a, b) => { if (a.status === 'pending' && b.status !== 'pending') return -1; if (a.status !== 'pending' && b.status === 'pending') return 1; return new Date(b.date) - new Date(a.date); });
             if (filtered.length === 0) { container.innerHTML += `<div class="empty-state"><div>📭</div><p>Бронирований ${currentFilter === 'all' ? 'пока нет' : 'в этой категории нет'}</p></div>`; return; }
@@ -186,16 +187,16 @@
                     const endMin = eh * 60 + em + Math.round((Number(b.hours) || 1) * 60);
                     endStr = `–${String(Math.floor(endMin / 60) % 24).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
                 }
-                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time} ${endStr}</strong> (${durText})</div><div>🎱 Стол: <strong>№${b.table}${tblName ? ' — ' + tblName : ''}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.id}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="updateBookingStatus('${b.id}', 'rejected')">❌ Отклонить</button></div>` : ''}<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.id}')">🗑️ Удалить</button></div>`;
+                card.innerHTML = `<div class="order-header"><div><div class="order-id">${b.id}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${statusText}</div></div><div class="order-customer"><div>📞 <a href="tel:${b.phone}">${b.phone}</a></div><div>📅 Дата: <strong>${b.date}</strong></div><div>🕐 Время: <strong>${b.time} ${endStr}</strong> (${durText})</div><div>🎱 Стол: <strong>№${b.table}${tblName ? ' — ' + tblName : ''}</strong></div>${b.comment ? `<div>💬 ${b.comment}</div>` : ''}</div>${b.status === 'pending' ? `<div class="order-actions"><button class="btn-accept" onclick="updateBookingStatus('${b.key}', 'confirmed')">✅ Подтвердить</button><button class="btn-reject" onclick="rejectBooking('${b.key}')">❌ Отклонить (удалит бронь)</button></div>` : ''}${b.status === 'confirmed' ? `<div class="order-actions"><button class="btn-delete" onclick="deleteBooking('${b.key}')">🗑️ Удалить</button></div>` : ''}`;
                 container.appendChild(card);
             });
         }
         function updateBookingStatus(bookingId, status) {
-            // Отклонение = удаление брони (архивации больше нет)
-            if (status === 'rejected') { deleteBooking(bookingId, true); return; }
             db.ref('bookings/' + bookingId + '/status').set(status).then(() => showToast('✅ Бронь подтверждена')).catch(() => showToast('❌ Ошибка'));
         }
-        function deleteBooking(bookingId, skipConfirm) { if (skipConfirm || confirm('Удалить это бронирование?')) { db.ref('bookings/' + bookingId).remove().then(() => showToast('🗑️ Бронирование удалено')).catch(() => showToast('❌ Ошибка')); } }
+        // Отклонение = удаление брони (архивации и отдельной кнопки удаления для ожидающих нет)
+        function rejectBooking(bookingId) { deleteBooking(bookingId, true); }
+        function deleteBooking(bookingId, skipConfirm) { if (!bookingId) return; if (skipConfirm || confirm('Удалить это бронирование?')) { db.ref('bookings/' + bookingId).remove().then(() => showToast('🗑️ Бронирование удалено')).catch(() => showToast('❌ Ошибка')); } }
 
         function createBookingAdmin() {
             const g = id => document.getElementById(id).value.trim();
