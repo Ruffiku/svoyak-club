@@ -13,7 +13,7 @@
             return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        if (sessionStorage.getItem('admin_auth') === 'true') showAdmin();
+        if (localStorage.getItem("admin_auth") === "true") showAdmin();
 
         async function checkPassword() {
             const input = document.getElementById('passwordInput').value;
@@ -29,7 +29,7 @@
                 const expected = hashFromDb || ADMIN_PASS_HASH_FALLBACK;
                 const actual = await sha256Hex(input);
                 if (actual === expected) {
-                    sessionStorage.setItem('admin_auth', 'true');
+                    localStorage.setItem("admin_auth", "true");
                     showAdmin();
                 } else {
                     const err = document.getElementById('loginError');
@@ -48,7 +48,7 @@
             renderSection('orders');
             listenToData();
         }
-        function logout() { sessionStorage.removeItem('admin_auth'); location.reload(); }
+        function logout() { localStorage.removeItem("admin_auth"); location.reload(); }
         function listenToData() {
             db.ref('orders').on('value', (snapshot) => { allOrders = snapshot.val() || {}; if (currentSection === 'orders') renderContent(); updateBadges(); });
             db.ref('menu').on('value', (snap) => { menuCache = normalizeMenu(snap.val()) || getDefaultMenu(); if (currentSection === 'menu') renderContent(); });
@@ -229,7 +229,7 @@
         // Получаем список картинок из репозитория GitHub (папка menu-images)
         async function loadMenuImages() {
             try {
-                const owner = 'svoyak-club', repo = 'svoyak-site'; // при смене репо — обновите или оставьте fallback ниже
+                const owner = 'Ruffiku', repo = 'svoyak-club';
                 const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/menu-images`);
                 if (!res.ok) throw new Error();
                 const data = await res.json();

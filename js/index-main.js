@@ -526,7 +526,7 @@ function formatPhone(input) {
                     if (snap.val()) expected = snap.val();
                 } catch (e) { /* fallback на константу */ }
                 if (await sha256Hex(input) === expected) {
-                    sessionStorage.setItem('admin_auth', 'true');
+                    localStorage.setItem('admin_auth', 'true');
                     location.href = 'admin.html';
                 } else {
                     const err = document.getElementById('adminPassError');

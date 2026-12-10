@@ -138,6 +138,9 @@ function ensureMenuUi(){
   .mx-dragging{opacity:.45;}
   .mx-empty{padding:14px;text-align:center;color:rgba(188,211,189,.55);font-size:12px;font-style:italic;}
   .mx-table input{width:100%;box-sizing:border-box;}
+  .mx-imgcell{display:flex;align-items:center;gap:6px;min-width:150px;}
+  .mx-thumb{flex:none;width:34px;height:34px;border-radius:8px;background:#1a241b center/cover no-repeat;border:1px solid rgba(96,140,106,.4);}
+  .mx-imgsel{width:100%;box-sizing:border-box;padding:5px 6px;font-size:12px;background:#141c15;color:#dfe8dd;border:1px solid rgba(96,140,106,.45);border-radius:8px;}
   .mx-table .mx-td-pos input{width:52px;}
   .mx-undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);display:flex;gap:12px;align-items:center;background:rgba(12,16,12,.97);border:1px solid rgba(96,140,106,.6);color:#dfe8dd;padding:10px 16px;border-radius:12px;font-size:13px;z-index:6000;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.5);}
   .mx-undo.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
@@ -156,7 +159,28 @@ function offerUndo(text,restore){
   $('mxUndoBtn').onclick=()=>{bar.classList.remove('show');clearTimeout(undoTimer);restore();};
 }
 
+/* ===== Список фото для выбора (GitHub API + локальный список) ===== */
+window.__menuImages = (window.MENU_IMAGES || []).slice();
+(function loadImgList(){
+  const api='https://api.github.com/repos/Ruffiku/svoyak-club/contents/menu-images';
+  fetch(api,{headers:{'Accept':'application/vnd.github+json'}}).then(r=>{if(!r.ok)throw 0;return r.json();})
+   .then(d=>{const arr=d.filter(f=>/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)).map(f=>f.name);
+     if(arr.length)window.__menuImages=arr.sort((a,b)=>a.localeCompare(b,'ru'));})
+   .catch(()=>{});
+})();
+
 /* ===== МЕНЮ: редактор с добавлением категорий/товаров и порядком ===== */
+function imgPickerCell(c,i,it){
+  const cur=it.image||'';
+  const known=window.__menuImages.includes(cur);
+  const opts=['<option value="">— без фото —</option>']
+    .concat(window.__menuImages.map(f=>`<option value="${esc(f)}" ${cur===f?'selected':''}>${esc(f)}</option>`));
+  if(cur&&!known)opts.splice(1,0,`<option value="${esc(cur)}" selected>${esc(cur)} (своя)</option>`);
+  return `<div class="mx-imgcell">
+    <span class="mx-thumb" style="background-image:url('menu-images/${esc(cur)}')"></span>
+    <select class="mx-imgsel" data-c="${c}" data-i="${i}" data-f="image">${opts.join('')}</select>
+  </div>`;
+}
 function myMenu(container){
   ensureMenuUi();
   container.innerHTML=`<h2>Редактирование меню</h2>
@@ -212,7 +236,7 @@ function myMenu(container){
         <td class="mx-td-pos"><span class="mx-grip" draggable="true" data-drag="item" data-c="${ci}" data-i="${ii}" title="Перетащить товар">⠿</span><input type="number" min="1" max="${cat.items.length}" value="${ii+1}" data-pos="item" data-c="${ci}" data-i="${ii}"></td>
         <td><input type="text" value="${esc(it.name)}" data-c="${ci}" data-i="${ii}" data-f="name"></td>
         <td><input type="number" value="${it.price}" data-c="${ci}" data-i="${ii}" data-f="price"></td>
-        <td><input type="text" value="${esc(it.image)}" data-c="${ci}" data-i="${ii}" data-f="image" placeholder="file.png"></td>
+        <td>${imgPickerCell(ci,ii,it)}</td>
         <td><button type="button" class="btn-stop ${it.stopped?'stopped':''}" data-act="stop" data-c="${ci}" data-i="${ii}">${it.stopped?'🚫 В стопе':'✓ Доступно'}</button></td>
         <td class="mx-td-mv"><button type="button" data-act="item-up" data-c="${ci}" data-i="${ii}" ${ii===0?'disabled':''}>▲</button><button type="button" data-act="item-down" data-c="${ci}" data-i="${ii}" ${ii===cat.items.length-1?'disabled':''}>▼</button></td>
         <td><button type="button" class="btn-remove" data-act="item-del" data-c="${ci}" data-i="${ii}">✕</button></td>
@@ -231,6 +255,10 @@ function myMenu(container){
   };
   root.addEventListener('input',e=>{if(e.target.matches('[data-catf],[data-f]'))markDirty();});
   root.addEventListener('change',e=>{
+    if(e.target.matches('.mx-imgsel')){collect();markDirty();
+      const th=e.target.closest('.mx-imgcell')?.querySelector('.mx-thumb');
+      if(th)th.style.backgroundImage=`url('menu-images/${e.target.value}')`;
+      return;}
     const p=e.target.dataset.pos;if(!p)return;
     const v=parseInt(e.target.value,10);if(isNaN(v))return;
     collect();
