@@ -267,7 +267,7 @@
             // ===== ПАНЕЛЬ ИНСТРУМЕНТОВ ВВЕРХУ: добавить категорию / загрузить фото / сохранить меню =====
             const toolbar = document.createElement('div'); toolbar.className = 'menu-toolbar';
             toolbar.innerHTML = `<button class="btn-add" data-action="add-cat">➕ Добавить категорию</button>
-                <button class="btn-save" data-action="upload-photo">📸 Загрузить фото</button>
+                <button class="btn-add" data-action="upload-photo">📸 Загрузить фото</button>
                 <button class="btn-save" data-action="save-menu">💾 Сохранить меню</button>`;
             container.appendChild(toolbar);
 
@@ -317,8 +317,16 @@
                 <div class="subtitle" id="ghImgStatus" style="margin-top:8px"></div>`;
             container.appendChild(upCard);
 
+            // переносим скрытый input файла в панель инструментов,
+            // чтобы кнопка «📸 Загрузить фото» сверху работала напрямую
+            const fileInputTop = document.getElementById('ghImgFile');
+            if (fileInputTop) {
+                fileInputTop.style.display = 'none';
+                toolbar.appendChild(fileInputTop);
+            }
+
             const statusEl = upCard.querySelector('#ghImgStatus');
-            upCard.querySelector('#ghImgFile').addEventListener('change', e => {
+            (document.getElementById('ghImgFile') || upCard.querySelector('#ghImgFile')).addEventListener('change', e => {
                 const f = e.target.files[0];
                 if (!f) return;
                 upCard.querySelector('#ghImgName').value = f.name;
@@ -328,7 +336,7 @@
             bindMenuActions(container);
             upCard.querySelector('#ghImgRefreshBtn').onclick = async () => { await loadMenuImages(); showToast('✅ Список фото обновлён'); renderContent(); };
             upCard.querySelector('#ghImgUploadBtn').onclick = async () => {
-                const fileInput = upCard.querySelector('#ghImgFile');
+                const fileInput = document.getElementById('ghImgFile') || upCard.querySelector('#ghImgFile');
                 const nameInput = upCard.querySelector('#ghImgName');
                 const token = sessionStorage.getItem('gh_token') || '';
                 const file = fileInput.files[0];
