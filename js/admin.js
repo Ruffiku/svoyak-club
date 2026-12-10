@@ -241,6 +241,21 @@
             }
         }
 
+        // общие действия для панели инструментов и карточек категорий
+        function bindMenuActions(root) {
+            root.querySelectorAll('[data-action="add-cat"]').forEach(b => b.onclick = () => {
+                if (!menuCache) return;
+                menuCache.push({ icon: '🍽️', name: 'Новая категория', order: menuCache.length, items: [] });
+                saveMenuNow(); showToast('✅ Категория добавлена'); renderContent();
+            });
+            root.querySelectorAll('[data-action="save-menu"]').forEach(b => b.onclick = () => {
+                saveMenuNow(); showToast('✅ Меню сохранено в Firebase');
+            });
+            root.querySelectorAll('[data-action="upload-photo"]').forEach(b => b.onclick = () => {
+                document.getElementById('ghImgFile')?.click();
+            });
+        }
+
         function renderMenu(container) {
             const h2 = document.createElement('h2'); h2.textContent = 'Редактирование меню'; container.appendChild(h2);
             const subtitle = document.createElement('div'); subtitle.className = 'subtitle';
@@ -248,6 +263,13 @@
 
             const menu = menuCache || getDefaultMenu();
             if (!menuCache) loadMenuImages().then(() => { if (currentSection === 'menu') renderContent(); });
+
+            // ===== ПАНЕЛЬ ИНСТРУМЕНТОВ ВВЕРХУ: добавить категорию / загрузить фото / сохранить меню =====
+            const toolbar = document.createElement('div'); toolbar.className = 'menu-toolbar';
+            toolbar.innerHTML = `<button class="btn-add" data-action="add-cat">➕ Добавить категорию</button>
+                <button class="btn-save" data-action="upload-photo">📸 Загрузить фото</button>
+                <button class="btn-save" data-action="save-menu">💾 Сохранить меню</button>`;
+            container.appendChild(toolbar);
 
             menu.forEach((cat, catIdx) => {
                 const card = document.createElement('div'); card.className = 'edit-form';
@@ -298,8 +320,12 @@
             const statusEl = upCard.querySelector('#ghImgStatus');
             upCard.querySelector('#ghImgFile').addEventListener('change', e => {
                 const f = e.target.files[0];
-                if (f) upCard.querySelector('#ghImgName').value = f.name;
+                if (!f) return;
+                upCard.querySelector('#ghImgName').value = f.name;
+                // автозапуск загрузки после выбора файла
+                upCard.querySelector('#ghImgUploadBtn').click();
             });
+            bindMenuActions(container);
             upCard.querySelector('#ghImgRefreshBtn').onclick = async () => { await loadMenuImages(); showToast('✅ Список фото обновлён'); renderContent(); };
             upCard.querySelector('#ghImgUploadBtn').onclick = async () => {
                 const fileInput = upCard.querySelector('#ghImgFile');

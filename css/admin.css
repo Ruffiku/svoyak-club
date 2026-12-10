@@ -280,3 +280,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); opaci
     border-color: var(--c-green-light, #5f8a68);
     color: #fff; transform: rotate(90deg);
 }
+
+/* ===== Панель инструментов меню ===== */
+.menu-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
+.menu-toolbar button { padding: 10px 18px; font-size: 15px; border-radius: 10px; cursor: pointer; }
